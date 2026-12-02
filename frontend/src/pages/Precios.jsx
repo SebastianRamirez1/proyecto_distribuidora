@@ -27,8 +27,8 @@ const TIPOS_COSTO = [
 ]
 
 const colorMap = {
-  amber: { bg: 'bg-amber-100', text: 'text-amber-600' },
-  yellow: { bg: 'bg-yellow-100', text: 'text-yellow-600' },
+  amber: { bg: 'bg-amber-100', text: 'text-amber-700' },
+  yellow: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
   blue: { bg: 'bg-blue-100', text: 'text-blue-600' },
   slate: { bg: 'bg-slate-100', text: 'text-slate-600' },
 }
@@ -153,7 +153,7 @@ export default function Precios() {
                       <div>
                         <p className="text-slate-500 text-sm">Canasta {label}</p>
                         <p className={`text-3xl font-bold ${text}`}>{fmt(precios?.[key] ?? 0)}</p>
-                        <p className="text-xs text-slate-400 mt-1">precio por canasta</p>
+                        <p className="text-xs text-slate-500 mt-1">precio por canasta</p>
                       </div>
                     </Card>
                   )
@@ -164,7 +164,7 @@ export default function Precios() {
                     label: '½ EXTRA',
                     precio: Number(precios?.precioExtra ?? 0) / 2,
                     bg: 'bg-orange-100',
-                    text: 'text-orange-500',
+                    text: 'text-orange-700',
                   },
                   {
                     label: '½ AA',
@@ -187,7 +187,7 @@ export default function Precios() {
                         <div>
                           <p className="text-slate-500 text-sm">Media canasta {label}</p>
                           <p className={`text-3xl font-bold ${text}`}>{fmt(precio)}</p>
-                          <p className="text-xs text-slate-400 mt-1">derivado automático (÷ 2)</p>
+                          <p className="text-xs text-slate-500 mt-1">derivado automático (÷ 2)</p>
                         </div>
                       </Card>
                     ),
@@ -253,7 +253,7 @@ export default function Precios() {
                       <div>
                         <p className="text-slate-500 text-sm">Canasta {label}</p>
                         <p className={`text-3xl font-bold ${text}`}>{fmt(costos?.[key] ?? 0)}</p>
-                        <p className="text-xs text-slate-400 mt-1">costo por canasta</p>
+                        <p className="text-xs text-slate-500 mt-1">costo por canasta</p>
                       </div>
                     </Card>
                   )
@@ -263,7 +263,7 @@ export default function Precios() {
                     label: '½ EXTRA',
                     costo: Number(costos?.costoExtra ?? 0) / 2,
                     bg: 'bg-orange-100',
-                    text: 'text-orange-500',
+                    text: 'text-orange-700',
                   },
                   {
                     label: '½ AA',
@@ -286,7 +286,7 @@ export default function Precios() {
                         <div>
                           <p className="text-slate-500 text-sm">Media canasta {label}</p>
                           <p className={`text-3xl font-bold ${text}`}>{fmt(costo)}</p>
-                          <p className="text-xs text-slate-400 mt-1">costo derivado (÷ 2)</p>
+                          <p className="text-xs text-slate-500 mt-1">costo derivado (÷ 2)</p>
                         </div>
                       </Card>
                     ),

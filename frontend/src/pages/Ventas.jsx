@@ -325,7 +325,7 @@ export default function Ventas() {
               </div>
               <button
                 onClick={() => setModalLiquidar(true)}
-                className="ml-1 px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors"
+                className="ml-1 px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-lg transition-colors"
               >
                 Liquidar
               </button>
@@ -339,9 +339,9 @@ export default function Ventas() {
         <Alert type="success" message={success} onClose={() => setSuccess('')} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-1 min-h-0">
+      <div className="grid grid-cols-1 lg:grid-cols-[19rem_minmax(0,1fr)] gap-6 flex-1 min-h-0">
         {/* ── Panel izquierdo: formularios (scroll interno si desborda) ── */}
-        <div className="lg:col-span-1 lg:self-start lg:overflow-y-auto lg:max-h-full">
+        <div className="lg:self-start lg:overflow-y-auto lg:max-h-full">
           <Card className="p-0 overflow-hidden">
             {/* Tabs */}
             <div className="flex border-b border-slate-100">
@@ -349,8 +349,8 @@ export default function Ventas() {
                 onClick={() => setTab('venta')}
                 className={`flex-1 py-3 text-sm font-medium transition-colors ${
                   tab === 'venta'
-                    ? 'bg-amber-50 text-amber-600 border-b-2 border-amber-400'
-                    : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                    ? 'bg-amber-50 text-amber-700 border-b-2 border-amber-400'
+                    : 'text-slate-600 hover:text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 🛒 Venta
@@ -360,7 +360,7 @@ export default function Ventas() {
                 className={`flex-1 py-3 text-sm font-medium transition-colors ${
                   tab === 'abono'
                     ? 'bg-purple-50 text-purple-600 border-b-2 border-purple-400'
-                    : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                    : 'text-slate-600 hover:text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 💳 Abono
@@ -444,7 +444,7 @@ export default function Ventas() {
                       className={`flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
                         mostrarPrecioManual
                           ? 'bg-orange-100 border-orange-300 text-orange-700'
-                          : 'bg-slate-100 border-slate-300 text-slate-500 hover:text-slate-700'
+                          : 'bg-slate-100 border-slate-300 text-slate-600 hover:text-slate-700'
                       }`}
                     >
                       <span>{mostrarPrecioManual ? '✕' : '🏷️'}</span>
@@ -552,7 +552,7 @@ export default function Ventas() {
         </div>
 
         {/* ── Panel derecho: tabla de ventas (scroll solo aquí) ── */}
-        <div className="lg:col-span-3 flex flex-col min-h-0">
+        <div className="flex flex-col min-h-0">
           <div className="flex items-center justify-between mb-3 gap-3 flex-wrap flex-shrink-0">
             <div className="flex items-center gap-2 flex-wrap">
               {/* Switch rápido de hojas — aparece solo cuando hay dos jornadas activas */}
@@ -607,7 +607,7 @@ export default function Ventas() {
                         setFechaSeleccionada(f)
                         loadVentas(f)
                       }}
-                      className="ml-3 text-xs text-amber-600 hover:text-amber-700 font-medium"
+                      className="ml-3 text-xs text-amber-700 hover:text-amber-700 font-medium"
                     >
                       ← Volver a hoy
                     </button>
@@ -654,7 +654,7 @@ export default function Ventas() {
                   <tbody className="divide-y divide-slate-100">
                     {ventas.length === 0 ? (
                       <tr>
-                        <td colSpan={9} className="text-center text-slate-400 py-8">
+                        <td colSpan={9} className="text-center text-slate-500 py-8">
                           {fechaSeleccionada === (jornada?.fecha ?? hoy)
                             ? 'No hay ventas hoy'
                             : 'No hay ventas en esta fecha'}
@@ -677,17 +677,17 @@ export default function Ventas() {
                             {fmt(v.precioUnitario)}
                           </td>
                           <td className="table-cell text-right font-semibold">{fmt(v.total)}</td>
-                          <td className="table-cell text-right text-emerald-600 text-xs">
+                          <td className="table-cell text-right text-emerald-700 text-xs">
                             {v.ganancia != null ? (
                               fmt(v.ganancia)
                             ) : (
-                              <span className="text-slate-300">—</span>
+                              <span className="text-slate-500">—</span>
                             )}
                           </td>
                           <td className="table-cell">
                             <Badge color={tipoPagoColor[v.tipoPago]}>{v.tipoPago}</Badge>
                           </td>
-                          <td className="table-cell text-slate-400 text-xs">
+                          <td className="table-cell text-slate-500 text-xs">
                             {v.fecha
                               ? new Date(v.fecha).toLocaleTimeString('es-PE', {
                                   hour: '2-digit',
@@ -712,7 +712,7 @@ export default function Ventas() {
                                     }))
                                   }}
                                   title="Generar factura"
-                                  className="text-slate-300 hover:text-amber-500 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
+                                  className="text-slate-500 hover:text-amber-500 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
                                 >
                                   🧾
                                 </button>
@@ -725,7 +725,7 @@ export default function Ventas() {
                                     })
                                   }
                                   title="Anular venta"
-                                  className="text-slate-300 hover:text-rose-500 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
+                                  className="text-slate-500 hover:text-rose-500 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
                                 >
                                   🗑️
                                 </button>
@@ -756,7 +756,7 @@ export default function Ventas() {
             </p>
             <p className="text-sm text-slate-500 mb-4">
               Total:{' '}
-              <span className="font-semibold text-amber-600">{fmt(ventaAFacturar.total)}</span>
+              <span className="font-semibold text-amber-700">{fmt(ventaAFacturar.total)}</span>
             </p>
             <form onSubmit={handleFacturar} className="space-y-3">
               <div>
@@ -764,7 +764,7 @@ export default function Ventas() {
                   htmlFor="vent-nombre-en-la-factura"
                   className="block text-xs font-medium text-slate-600 mb-1"
                 >
-                  Nombre en la factura <span className="text-slate-400">(opcional)</span>
+                  Nombre en la factura <span className="text-slate-500">(opcional)</span>
                 </label>
                 <input
                   id="vent-nombre-en-la-factura"
@@ -776,7 +776,7 @@ export default function Ventas() {
                   onChange={(e) => setFacturaForm((p) => ({ ...p, nombreCliente: e.target.value }))}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
                 />
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   Si lo dejas vacío se usará "
                   {!ventaAFacturar?.clienteId ? 'Consumidor Final' : ventaAFacturar?.nombreCliente}"
                 </p>
@@ -786,7 +786,7 @@ export default function Ventas() {
                   htmlFor="vent-nit-cc-del-comprador"
                   className="block text-xs font-medium text-slate-600 mb-1"
                 >
-                  NIT / CC del comprador <span className="text-slate-400">(opcional)</span>
+                  NIT / CC del comprador <span className="text-slate-500">(opcional)</span>
                 </label>
                 <input
                   id="vent-nit-cc-del-comprador"
@@ -831,7 +831,7 @@ export default function Ventas() {
                 <button
                   type="submit"
                   disabled={generandoFactura}
-                  className="flex-1 py-2 rounded-lg bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 transition-colors disabled:opacity-60"
+                  className="flex-1 py-2 rounded-lg bg-amber-500 text-slate-900 text-sm font-medium hover:bg-amber-600 transition-colors disabled:opacity-60"
                 >
                   {generandoFactura ? 'Generando…' : 'Generar factura'}
                 </button>
@@ -848,7 +848,7 @@ export default function Ventas() {
             <div className="text-4xl mb-3">✅</div>
             <h3 className="text-lg font-bold text-slate-800 mb-1">¡Factura generada!</h3>
             <p className="text-sm text-slate-500 mb-1">Número de factura:</p>
-            <p className="text-xl font-bold text-amber-600 mb-5">{facturaGenerada.numero}</p>
+            <p className="text-xl font-bold text-amber-700 mb-5">{facturaGenerada.numero}</p>
             <div className="flex gap-3">
               <button
                 onClick={cerrarModalFactura}
@@ -864,7 +864,7 @@ export default function Ventas() {
                     setError('Error al descargar PDF: ' + (e.message || 'Error desconocido'))
                   }
                 }}
-                className="flex-1 py-2 rounded-lg bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 transition-colors"
+                className="flex-1 py-2 rounded-lg bg-amber-500 text-slate-900 text-sm font-medium hover:bg-amber-600 transition-colors"
               >
                 📥 Descargar PDF
               </button>
@@ -949,7 +949,7 @@ export default function Ventas() {
               <button
                 onClick={handleLiquidar}
                 disabled={liquidando}
-                className="flex-1 py-2 rounded-lg bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 transition-colors disabled:opacity-60"
+                className="flex-1 py-2 rounded-lg bg-amber-500 text-slate-900 text-sm font-medium hover:bg-amber-600 transition-colors disabled:opacity-60"
               >
                 {liquidando ? 'Liquidando…' : 'Sí, liquidar'}
               </button>

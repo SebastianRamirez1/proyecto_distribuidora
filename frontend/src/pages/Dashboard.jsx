@@ -20,8 +20,8 @@ function StatCard({ icon, label, value, sub, color = 'amber' }) {
     purple: 'border-l-purple-500',
   }
   const texts = {
-    amber: 'text-amber-600',
-    emerald: 'text-emerald-600',
+    amber: 'text-amber-700',
+    emerald: 'text-emerald-700',
     blue: 'text-blue-600',
     rose: 'text-rose-600',
     purple: 'text-purple-600',
@@ -32,7 +32,7 @@ function StatCard({ icon, label, value, sub, color = 'amber' }) {
         <div>
           <p className="text-slate-500 text-xs font-medium uppercase tracking-wide mb-1">{label}</p>
           <p className={`text-2xl font-bold ${texts[color]}`}>{value}</p>
-          {sub && <p className="text-slate-400 text-xs mt-1">{sub}</p>}
+          {sub && <p className="text-slate-500 text-xs mt-1">{sub}</p>}
         </div>
         <span className="text-2xl">{icon}</span>
       </div>
@@ -148,7 +148,7 @@ export default function Dashboard() {
       </h2>
       <Card className="p-0 overflow-hidden">
         {ventas.length === 0 ? (
-          <p className="text-slate-400 text-sm text-center py-8">No hay ventas registradas hoy</p>
+          <p className="text-slate-500 text-sm text-center py-8">No hay ventas registradas hoy</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
@@ -177,7 +177,7 @@ export default function Dashboard() {
                   <td className="table-cell">
                     <Badge color={tipoPagoColor[v.tipoPago]}>{v.tipoPago}</Badge>
                   </td>
-                  <td className="table-cell text-slate-400">
+                  <td className="table-cell text-slate-500">
                     {v.fecha
                       ? new Date(v.fecha).toLocaleTimeString('es-PE', {
                           hour: '2-digit',

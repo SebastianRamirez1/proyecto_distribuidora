@@ -168,13 +168,13 @@ export default function Facturas() {
       <div className="flex mb-6 bg-slate-100 rounded-lg p-1 max-w-sm">
         <button
           onClick={() => setTab('facturas')}
-          className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'facturas' ? 'bg-white shadow text-amber-600' : 'text-slate-500'}`}
+          className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'facturas' ? 'bg-white shadow text-amber-700' : 'text-slate-600'}`}
         >
           🧾 Facturas
         </button>
         <button
           onClick={() => setTab('config')}
-          className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'config' ? 'bg-white shadow text-amber-600' : 'text-slate-500'}`}
+          className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'config' ? 'bg-white shadow text-amber-700' : 'text-slate-600'}`}
         >
           ⚙️ Configuración
         </button>
@@ -199,7 +199,7 @@ export default function Facturas() {
             </div>
 
             {filtradas.length === 0 ? (
-              <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-400">
+              <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500">
                 {busqueda
                   ? 'No se encontraron facturas con ese criterio.'
                   : '🧾 No hay facturas emitidas aún. Genera facturas desde la página de Ventas.'}
@@ -234,12 +234,12 @@ export default function Facturas() {
                     <tbody className="divide-y divide-slate-100">
                       {filtradas.map((f, i) => (
                         <tr key={f.id} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}>
-                          <td className="px-2 py-2.5 font-mono font-semibold text-amber-600">
+                          <td className="px-2 py-2.5 font-mono font-semibold text-amber-700">
                             {f.numero}
                           </td>
                           <td className="px-2 py-2.5">
                             <p className="font-medium text-slate-800">{f.nombreCliente}</p>
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-slate-500">
                               {f.nitCliente !== 'Sin NIT' ? `NIT: ${f.nitCliente}` : 'Sin NIT'}
                             </p>
                           </td>
@@ -515,13 +515,13 @@ export default function Facturas() {
                   aria-pressed={tipoFactura === op.val}
                   className={`flex-1 py-2 rounded-lg text-xs font-medium border transition-colors text-center ${
                     tipoFactura === op.val
-                      ? 'bg-amber-500 border-amber-500 text-white'
+                      ? 'bg-amber-500 border-amber-500 text-slate-900'
                       : 'border-slate-300 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
                   <div>{op.label}</div>
                   <div
-                    className={`text-xs mt-0.5 ${tipoFactura === op.val ? 'text-amber-100' : 'text-slate-400'}`}
+                    className={`text-xs mt-0.5 ${tipoFactura === op.val ? 'text-slate-800' : 'text-slate-500'}`}
                   >
                     {op.desc}
                   </div>

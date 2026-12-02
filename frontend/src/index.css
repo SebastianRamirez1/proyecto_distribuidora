@@ -7,6 +7,16 @@
     @apply bg-slate-100 text-slate-800 font-sans;
     overflow-wrap: break-word;
   }
+  /* Placeholder legible: slate-500 da 4,8:1 sobre blanco (el de Tailwind, 2,5:1) */
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-slate-500;
+  }
+  /* Foco visible para cualquier control enfocable con teclado (WCAG 2.4.7) */
+  :focus-visible {
+    outline: 2px solid theme('colors.amber.700');
+    outline-offset: 2px;
+  }
 }
 
 /* Respeta la preferencia del sistema operativo de reducir movimiento [P8.5] */
@@ -27,16 +37,16 @@
     min-height: 44px; /* touch target mínimo [P7.2] */
   }
   .btn-primary {
-    @apply btn bg-amber-500 hover:bg-amber-600 text-white focus:ring-amber-500;
+    @apply btn bg-amber-500 hover:bg-amber-600 text-slate-900 focus:ring-amber-600;
   }
   .btn-secondary {
     @apply btn bg-slate-200 hover:bg-slate-300 text-slate-700 focus:ring-slate-400;
   }
   .btn-danger {
-    @apply btn bg-red-500 hover:bg-red-600 text-white focus:ring-red-500;
+    @apply btn bg-red-600 hover:bg-red-700 text-white focus:ring-red-600;
   }
   .btn-success {
-    @apply btn bg-emerald-500 hover:bg-emerald-600 text-white focus:ring-emerald-500;
+    @apply btn bg-emerald-700 hover:bg-emerald-800 text-white focus:ring-emerald-700;
   }
   .input {
     @apply w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent bg-white;
