@@ -59,11 +59,10 @@ jobs:
       - name: Resumen de cobertura
         if: always()
         run: |
-          if [ -f target/site/jacoco/jacoco.csv ]; then
-            awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "### Cobertura de líneas (backend)
-
-%.1f %% (%d de %d líneas)
-", c*100/(m+c), c, m+c}'               target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+          CSV=target/site/jacoco/jacoco.csv
+          if [ -f "$CSV" ]; then
+            echo "### Cobertura de líneas (backend)" >> "$GITHUB_STEP_SUMMARY"
+            awk -F, 'NR>1 {m+=$8; c+=$9} END {printf "%.1f %% (%d de %d líneas)\n", c*100/(m+c), c, m+c}' "$CSV" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Subir reporte de tests
