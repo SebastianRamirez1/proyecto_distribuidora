@@ -69,8 +69,9 @@ public class Inventario {
         switch (tipo) {
             case EXTRA, EXTRA_MEDIA -> stockExtra -= delta;
             case AA,    AA_MEDIA    -> stockAA    -= delta;
-            case A                  -> stockA     -= (int) delta;
-            case B                  -> stockB     -= (int) delta;
+            // A y B se venden solo por canasta entera: se usa el entero sin conversiones.
+            case A                  -> stockA     = Math.subtractExact(stockA, cantidad.getValor());
+            case B                  -> stockB     = Math.subtractExact(stockB, cantidad.getValor());
         }
     }
 
@@ -80,8 +81,8 @@ public class Inventario {
         switch (tipo) {
             case EXTRA, EXTRA_MEDIA -> stockExtra += delta;
             case AA,    AA_MEDIA    -> stockAA    += delta;
-            case A                  -> stockA     += (int) delta;
-            case B                  -> stockB     += (int) delta;
+            case A                  -> stockA     = Math.addExact(stockA, cantidad.getValor());
+            case B                  -> stockB     = Math.addExact(stockB, cantidad.getValor());
         }
     }
 

@@ -134,4 +134,20 @@ class InventarioTest {
         inventario.agregar(TipoProducto.EXTRA_MEDIA, new Cantidad(1));
         assertThat(inventario.getStockExtra()).isEqualTo(10.0);
     }
+
+    @Test
+    void agregarYDescontarTipoBUsaCanastasEnteras() {
+        Inventario inventario = new Inventario(1L, 0, 0, 0, 7);
+        inventario.agregar(TipoProducto.B, new Cantidad(3));
+        inventario.descontar(TipoProducto.B, new Cantidad(4));
+        assertThat(inventario.getStockB()).isEqualTo(6);
+    }
+
+    @Test
+    void agregarStockAQueDesbordaElEnteroFallaEnVezDeCorromperElStock() {
+        Inventario inventario = new Inventario(1L, 0, 0, Integer.MAX_VALUE, 0);
+        assertThatThrownBy(() -> inventario.agregar(TipoProducto.A, new Cantidad(1)))
+                .isInstanceOf(ArithmeticException.class);
+        assertThat(inventario.getStockA()).isEqualTo(Integer.MAX_VALUE);
+    }
 }
