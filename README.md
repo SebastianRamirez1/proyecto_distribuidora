@@ -167,6 +167,14 @@ mvn spring-boot:run
 
 La app queda disponible en `http://localhost:8080`.
 
+Si no defines `APP_PASSWORD`, al arrancar se genera una contraseña y se muestra en el log (`APP_PASSWORD no está definida. Valor generado…`). Usuario: `admin`.
+
+Antes del primer commit, activa el escaneo de secretos local:
+
+```bash
+pip install pre-commit && pre-commit install
+```
+
 ---
 
 ### Opción B — PostgreSQL real con Docker
@@ -243,8 +251,8 @@ El repositorio incluye configuración lista para Railway.
 | `DB_USERNAME` | Usuario de la base de datos |
 | `DB_PASSWORD` | Contraseña de la base de datos |
 | `APP_USERNAME` | Usuario de login de la aplicación (default: `admin`) |
-| `APP_PASSWORD` | Contraseña de login (default: `admin123`) |
-| `JWT_SECRET` | Cadena aleatoria de 64+ chars hex para firmar los tokens JWT |
+| `APP_PASSWORD` | Contraseña de login. Obligatoria en `prod`; en local, si falta, se genera una y se muestra en el log al arrancar |
+| `JWT_SECRET` | Cadena aleatoria de 64+ chars hex para firmar los tokens JWT (`openssl rand -hex 64`). Obligatoria en `prod`; en local, si falta, se genera una por arranque |
 | `SPRING_PROFILES_ACTIVE` | `prod` (ya configurado en `railway.toml`) |
 
 ### Flujo de ramas
@@ -279,7 +287,7 @@ Content-Type: application/json
 
 {
   "username": "admin",
-  "password": "admin123"
+  "password": "<APP_PASSWORD>"
 }
 ```
 

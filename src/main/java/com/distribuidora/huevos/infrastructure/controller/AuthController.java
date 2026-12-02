@@ -4,14 +4,19 @@ import com.distribuidora.huevos.application.dto.command.LoginRequest;
 import com.distribuidora.huevos.application.dto.response.AuthResponse;
 import com.distribuidora.huevos.infrastructure.security.JwtUtil;
 import com.distribuidora.huevos.infrastructure.security.LoginRateLimiter;
+import com.distribuidora.huevos.infrastructure.security.SecretoLocal;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -28,11 +33,12 @@ public class AuthController {
             JwtUtil jwtUtil,
             LoginRateLimiter rateLimiter,
             @Value("${app.username}") String appUsername,
-            @Value("${app.password}") String appPassword) {
+            @Value("${app.password:}") String appPassword,
+            Environment env) {
         this.jwtUtil      = jwtUtil;
         this.rateLimiter  = rateLimiter;
         this.appUsername  = appUsername;
-        this.appPassword  = appPassword;
+        this.appPassword  = SecretoLocal.resolver(appPassword, "APP_PASSWORD", 12, env, true);
     }
 
     @PostMapping("/login")
@@ -48,8 +54,10 @@ public class AuthController {
         }
 
         // ── Validación de credenciales ────────────────────────────────────────
-        if (!appUsername.equals(request.getUsername()) ||
-            !appPassword.equals(request.getPassword())) {
+        // Comparación en tiempo constante: no filtra por tiempo cuántos caracteres coinciden.
+        boolean usuarioOk  = iguales(appUsername, request.getUsername());
+        boolean passwordOk = iguales(appPassword, request.getPassword());
+        if (!usuarioOk || !passwordOk) {
             log.warn("[SECURITY] Login fallido — IP: {}, usuario: '{}'", ip, request.getUsername());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ErrorMsg("Usuario o contraseña incorrectos"));
@@ -60,6 +68,15 @@ public class AuthController {
         log.info("[SECURITY] Login exitoso — IP: {}, usuario: '{}'", ip, request.getUsername());
         String token = jwtUtil.generarToken(request.getUsername());
         return ResponseEntity.ok(new AuthResponse(token, request.getUsername()));
+    }
+
+    private static boolean iguales(String esperado, String recibido) {
+        if (recibido == null) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                esperado.getBytes(StandardCharsets.UTF_8),
+                recibido.getBytes(StandardCharsets.UTF_8));
     }
 
     /** Resuelve la IP real considerando proxies (Railway usa proxy). */
