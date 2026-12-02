@@ -4,7 +4,7 @@
 
 Sistema de gestión para la distribuidora de huevos La Golondrina:
 ventas por jornada, inventario, precios, clientes, fiados, reportes y facturas.
-Stack: Java 21 + Spring Boot 3.3, PostgreSQL (H2 en local), React 19 + Vite + Tailwind, JWT.
+Stack: Java 21 + Spring Boot 3.5, PostgreSQL (H2 en local), React 19 + Vite + Tailwind, JWT.
 
 ## Comandos
 
@@ -12,6 +12,7 @@ Stack: Java 21 + Spring Boot 3.3, PostgreSQL (H2 en local), React 19 + Vite + Ta
 - Levantar backend (H2 en memoria): `mvn spring-boot:run`
 - Levantar frontend: `cd frontend && pnpm dev` (proxy a :8080)
 - Tests backend: `mvn test` · uno solo: `mvn test -Dtest=NombreTest`
+- Tests + cobertura (gate JaCoCo, igual que el CI): `mvn verify` → reporte en `target/site/jacoco/index.html`
 - Build frontend: `cd frontend && pnpm build`
 - Build completo: `mvn package -DskipTests` (empaqueta el frontend ya construido)
 
