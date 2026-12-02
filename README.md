@@ -249,17 +249,17 @@ El repositorio incluye configuración lista para Railway.
 
 ### Flujo de ramas
 
+Trunk-based: ramas cortas (horas o pocos días) que salen de `main` y vuelven a `main`.
+
 ```
-feature/<nombre>  /  fix/<nombre>  /  test/<nombre>  /  docs/<nombre>
-        ↓  Pull Request
-      develop
-        ↓  Pull Request (release)
+feat/<nombre>  /  fix/<nombre>  /  chore/<nombre>  /  docs/<nombre>
+        ↓  Pull Request (CI en verde)
         main
         ↓  Railway redespliega automáticamente al detectar merge
     producción
 ```
 
-Nunca se hace commit directo a `main` ni a `develop`. Todo entra por Pull Request.
+Nunca se hace commit directo a `main`. Todo entra por Pull Request.
 
 ---
 
