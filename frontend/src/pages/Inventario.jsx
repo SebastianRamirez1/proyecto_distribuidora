@@ -231,13 +231,14 @@ export default function Inventario() {
                     const nuevoTotal = stockActual + (aAgregar > 0 ? aAgregar : 0)
                     return (
                       <div key={tipo} className="mb-3">
-                        <label className="label">
+                        <label htmlFor={`inv-agregar-${tipo}`} className="label">
                           Canastas {label} a agregar
                           <span className="ml-2 text-xs font-normal text-slate-400">
                             (actual: {stockActual})
                           </span>
                         </label>
                         <input
+                          id={`inv-agregar-${tipo}`}
                           className="input"
                           type="number"
                           min="0"
@@ -281,13 +282,14 @@ export default function Inventario() {
                       diff > 0 ? 'text-emerald-600' : diff < 0 ? 'text-rose-600' : ''
                     return (
                       <div key={key} className="mb-3">
-                        <label className="label">
+                        <label htmlFor={`inv-ajustar-${key}`} className="label">
                           Canastas {label}
                           <span className="ml-2 text-xs font-normal text-slate-400">
                             (actual: {fmtStock(actual)})
                           </span>
                         </label>
                         <input
+                          id={`inv-ajustar-${key}`}
                           className="input"
                           type="number"
                           min="0"

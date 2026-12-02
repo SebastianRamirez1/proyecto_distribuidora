@@ -618,6 +618,7 @@ export default function Ventas() {
             <div className="flex items-center gap-3">
               <input
                 type="date"
+                aria-label="Fecha de las ventas a consultar"
                 value={fechaSeleccionada}
                 max={jornada?.fecha ?? hoy}
                 onChange={handleFechaChange}
@@ -759,10 +760,14 @@ export default function Ventas() {
             </p>
             <form onSubmit={handleFacturar} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label
+                  htmlFor="vent-nombre-en-la-factura"
+                  className="block text-xs font-medium text-slate-600 mb-1"
+                >
                   Nombre en la factura <span className="text-slate-400">(opcional)</span>
                 </label>
                 <input
+                  id="vent-nombre-en-la-factura"
                   type="text"
                   placeholder={
                     !ventaAFacturar?.clienteId ? 'Consumidor Final' : ventaAFacturar.nombreCliente
@@ -777,10 +782,14 @@ export default function Ventas() {
                 </p>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label
+                  htmlFor="vent-nit-cc-del-comprador"
+                  className="block text-xs font-medium text-slate-600 mb-1"
+                >
                   NIT / CC del comprador <span className="text-slate-400">(opcional)</span>
                 </label>
                 <input
+                  id="vent-nit-cc-del-comprador"
                   type="text"
                   placeholder="Ej: 900123456-1"
                   value={facturaForm.nitCliente}
@@ -789,10 +798,14 @@ export default function Ventas() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label
+                  htmlFor="vent-tipo-de-factura"
+                  className="block text-xs font-medium text-slate-600 mb-1"
+                >
                   Tipo de factura
                 </label>
                 <select
+                  id="vent-tipo-de-factura"
                   value={facturaForm.tipo}
                   onChange={(e) => setFacturaForm((p) => ({ ...p, tipo: e.target.value }))}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"

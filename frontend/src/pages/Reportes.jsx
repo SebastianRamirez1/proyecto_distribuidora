@@ -205,8 +205,14 @@ export default function Reportes() {
         onSubmit={handleBuscar}
         className="flex items-center gap-3 mb-6 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm"
       >
-        <span className="text-slate-500 text-sm font-medium whitespace-nowrap">📅 Ver fecha:</span>
+        <label
+          htmlFor="repo-fecha"
+          className="text-slate-500 text-sm font-medium whitespace-nowrap"
+        >
+          <span aria-hidden="true">📅</span> Ver fecha:
+        </label>
         <input
+          id="repo-fecha"
           type="date"
           max={maxFecha}
           value={fecha}

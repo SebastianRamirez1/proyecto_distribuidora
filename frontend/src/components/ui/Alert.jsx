@@ -17,16 +17,19 @@ export default function Alert({ type = 'error', message, onClose }) {
 
   return (
     <div
+      role={type === 'error' ? 'alert' : 'status'}
       className={`flex items-start gap-2 border rounded-lg px-4 py-3 text-sm mb-4 ${styles[type]}`}
     >
-      <span>{icons[type]}</span>
+      <span aria-hidden="true">{icons[type]}</span>
       <span className="flex-1">{message}</span>
       {onClose && (
         <button
+          type="button"
           onClick={onClose}
-          className="ml-2 opacity-60 hover:opacity-100 text-lg leading-none"
+          aria-label="Cerrar aviso"
+          className="ml-2 opacity-70 hover:opacity-100 text-lg leading-none min-w-6 min-h-6 rounded"
         >
-          ×
+          <span aria-hidden="true">×</span>
         </button>
       )}
     </div>
