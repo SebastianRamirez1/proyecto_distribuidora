@@ -96,7 +96,7 @@ jobs:
       - name: Configurar Node.js 20
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: '20'
+          node-version-file: frontend/.nvmrc   # Node 24 LTS (Vitest y ESLint requieren >= 22)
           cache: 'pnpm'
           cache-dependency-path: frontend/pnpm-lock.yaml
 
@@ -111,6 +111,10 @@ jobs:
       - name: Formato (Prettier)
         working-directory: frontend
         run: pnpm run format:check
+
+      - name: Tests (Vitest)
+        working-directory: frontend
+        run: pnpm test
 
       - name: Build de producción
         working-directory: frontend
