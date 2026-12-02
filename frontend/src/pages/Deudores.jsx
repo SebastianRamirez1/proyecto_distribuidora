@@ -149,7 +149,8 @@ export default function Deudores() {
           {/* Buscador */}
           <div className="mb-4">
             <input
-              type="text"
+              type="search"
+              aria-label="Buscar cliente"
               className="input max-w-sm"
               placeholder="🔍 Buscar cliente..."
               value={busqueda}
@@ -273,13 +274,16 @@ export default function Deudores() {
               <span className="font-bold text-red-600 text-lg">{fmt(modal.saldo)}</span>
             </div>
 
-            <label className="label">Medio de pago</label>
-            <div className="flex gap-2 mb-4">
+            <p id="deud-medio-de-pago" className="label">
+              Medio de pago
+            </p>
+            <div role="group" aria-labelledby="deud-medio-de-pago" className="flex gap-2 mb-4">
               {['EFECTIVO', 'TRANSFERENCIA'].map((op) => (
                 <button
                   key={op}
                   type="button"
                   onClick={() => setMedioPago(op)}
+                  aria-pressed={medioPago === op}
                   className={`flex-1 py-2 rounded-lg text-sm font-medium border transition-colors ${
                     medioPago === op
                       ? 'bg-amber-500 border-amber-500 text-white'
@@ -291,8 +295,11 @@ export default function Deudores() {
               ))}
             </div>
 
-            <label className="label">Monto del abono</label>
+            <label htmlFor="deud-monto-del-abono" className="label">
+              Monto del abono
+            </label>
             <input
+              id="deud-monto-del-abono"
               type="number"
               min="1"
               max={modal.saldo}

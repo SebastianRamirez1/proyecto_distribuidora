@@ -189,7 +189,8 @@ export default function Facturas() {
             {/* Buscador */}
             <div className="mb-4">
               <input
-                type="text"
+                type="search"
+                aria-label="Buscar factura por número o cliente"
                 className="input max-w-sm"
                 placeholder="🔍 Buscar por número o cliente..."
                 value={busqueda}
@@ -305,8 +306,11 @@ export default function Facturas() {
                 <h3 className="font-semibold text-slate-700 mb-4">🏢 Datos del emisor</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="label">Razón social *</label>
+                    <label htmlFor="fact-razon-social" className="label">
+                      Razón social *
+                    </label>
                     <input
+                      id="fact-razon-social"
                       className="input"
                       value={formConfig.razonSocial ?? ''}
                       onChange={fc('razonSocial')}
@@ -315,8 +319,11 @@ export default function Facturas() {
                     />
                   </div>
                   <div>
-                    <label className="label">NIT *</label>
+                    <label htmlFor="fact-nit" className="label">
+                      NIT *
+                    </label>
                     <input
+                      id="fact-nit"
                       className="input"
                       value={formConfig.nit ?? ''}
                       onChange={fc('nit')}
@@ -325,8 +332,11 @@ export default function Facturas() {
                     />
                   </div>
                   <div>
-                    <label className="label">Dirección</label>
+                    <label htmlFor="fact-direccion" className="label">
+                      Dirección
+                    </label>
                     <input
+                      id="fact-direccion"
                       className="input"
                       value={formConfig.direccion ?? ''}
                       onChange={fc('direccion')}
@@ -334,8 +344,11 @@ export default function Facturas() {
                     />
                   </div>
                   <div>
-                    <label className="label">Ciudad</label>
+                    <label htmlFor="fact-ciudad" className="label">
+                      Ciudad
+                    </label>
                     <input
+                      id="fact-ciudad"
                       className="input"
                       value={formConfig.ciudad ?? ''}
                       onChange={fc('ciudad')}
@@ -343,8 +356,11 @@ export default function Facturas() {
                     />
                   </div>
                   <div>
-                    <label className="label">Teléfono</label>
+                    <label htmlFor="fact-telefono" className="label">
+                      Teléfono
+                    </label>
                     <input
+                      id="fact-telefono"
                       className="input"
                       value={formConfig.telefono ?? ''}
                       onChange={fc('telefono')}
@@ -352,8 +368,11 @@ export default function Facturas() {
                     />
                   </div>
                   <div>
-                    <label className="label">Régimen tributario</label>
+                    <label htmlFor="fact-regimen-tributario" className="label">
+                      Régimen tributario
+                    </label>
                     <select
+                      id="fact-regimen-tributario"
                       className="input"
                       value={formConfig.regimen ?? ''}
                       onChange={fc('regimen')}
@@ -377,8 +396,11 @@ export default function Facturas() {
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="label">N° Resolución</label>
+                    <label htmlFor="fact-n-resolucion" className="label">
+                      N° Resolución
+                    </label>
                     <input
+                      id="fact-n-resolucion"
                       className="input"
                       value={formConfig.resolucionNumero ?? ''}
                       onChange={fc('resolucionNumero')}
@@ -386,8 +408,11 @@ export default function Facturas() {
                     />
                   </div>
                   <div>
-                    <label className="label">Fecha resolución</label>
+                    <label htmlFor="fact-fecha-resolucion" className="label">
+                      Fecha resolución
+                    </label>
                     <input
+                      id="fact-fecha-resolucion"
                       type="date"
                       className="input"
                       value={formConfig.resolucionFecha ?? ''}
@@ -395,8 +420,11 @@ export default function Facturas() {
                     />
                   </div>
                   <div>
-                    <label className="label">Prefijo</label>
+                    <label htmlFor="fact-prefijo" className="label">
+                      Prefijo
+                    </label>
                     <input
+                      id="fact-prefijo"
                       className="input"
                       value={formConfig.resolucionPrefijo ?? 'FAC'}
                       onChange={fc('resolucionPrefijo')}
@@ -406,8 +434,11 @@ export default function Facturas() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="label">Desde N°</label>
+                      <label htmlFor="fact-desde-n" className="label">
+                        Desde N°
+                      </label>
                       <input
+                        id="fact-desde-n"
                         type="number"
                         className="input"
                         value={formConfig.resolucionDesde ?? 1}
@@ -416,8 +447,11 @@ export default function Facturas() {
                       />
                     </div>
                     <div>
-                      <label className="label">Hasta N°</label>
+                      <label htmlFor="fact-hasta-n" className="label">
+                        Hasta N°
+                      </label>
                       <input
+                        id="fact-hasta-n"
                         type="number"
                         className="input"
                         value={formConfig.resolucionHasta ?? 9999}
@@ -454,8 +488,11 @@ export default function Facturas() {
               <span className="font-bold text-slate-800 text-lg">{fmt(modalGenerar.total)}</span>
             </div>
 
-            <label className="label">NIT / CC del cliente (opcional)</label>
+            <label htmlFor="fact-nit-cc-del-cliente" className="label">
+              NIT / CC del cliente (opcional)
+            </label>
             <input
+              id="fact-nit-cc-del-cliente"
               type="text"
               className="input mb-4"
               placeholder="Ej: 800123456-1 o 1012345678"
@@ -463,8 +500,10 @@ export default function Facturas() {
               onChange={(e) => setNitCliente(e.target.value)}
             />
 
-            <label className="label">Tipo de factura</label>
-            <div className="flex gap-2 mb-5">
+            <p id="fact-tipo-de-factura" className="label">
+              Tipo de factura
+            </p>
+            <div role="group" aria-labelledby="fact-tipo-de-factura" className="flex gap-2 mb-5">
               {[
                 { val: 'MANUAL', label: '📄 Manual', desc: 'PDF local, sin DIAN' },
                 { val: 'ELECTRONICA', label: '⚡ Electrónica', desc: 'PDF + registro DIAN' },
@@ -473,6 +512,7 @@ export default function Facturas() {
                   key={op.val}
                   type="button"
                   onClick={() => setTipoFactura(op.val)}
+                  aria-pressed={tipoFactura === op.val}
                   className={`flex-1 py-2 rounded-lg text-xs font-medium border transition-colors text-center ${
                     tipoFactura === op.val
                       ? 'bg-amber-500 border-amber-500 text-white'

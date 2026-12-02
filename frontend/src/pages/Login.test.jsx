@@ -20,9 +20,8 @@ const renderLogin = () =>
     </AuthProvider>,
   )
 
-// TODO(a11y): usar getByLabelText cuando las etiquetas se asocien a los inputs.
-const usuario = () => screen.getByPlaceholderText('admin')
-const clave = () => screen.getByPlaceholderText('••••••••')
+const usuario = () => screen.getByLabelText('Usuario')
+const clave = () => screen.getByLabelText('Contraseña')
 const botonIngresar = () => screen.getByRole('button', { name: /ingresar/i })
 
 describe('Login', () => {
