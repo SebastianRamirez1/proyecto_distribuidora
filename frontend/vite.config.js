@@ -20,4 +20,11 @@ export default defineConfig({
       },
     },
   },
+
+  // Tests (Vitest): DOM simulado con jsdom
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+    restoreMocks: true,
+  },
 })
