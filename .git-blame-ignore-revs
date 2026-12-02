@@ -4,3 +4,6 @@
 
 # style: formatear el código Java con Spotless
 4a415fe2b4d4f7812bad062514367d833c44858a
+
+# style(frontend): formatear el frontend con Prettier
+8b125e96305df08c634d645a4d09247a17d4750c

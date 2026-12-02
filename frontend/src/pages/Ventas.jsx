@@ -13,10 +13,30 @@ import Spinner from '../components/ui/Spinner'
 import { fmt, parsePrecio } from '../utils/fmt'
 
 const tipoPagoColor = { EFECTIVO: 'emerald', TRANSFERENCIA: 'blue', FIADO: 'rose', ABONO: 'purple' }
-const tipoColor = { EXTRA: 'amber', AA: 'yellow', A: 'blue', B: 'slate', EXTRA_MEDIA: 'orange', AA_MEDIA: 'lime' }
-const tipoLabel = { EXTRA: 'EXTRA', AA: 'AA', A: 'A', B: 'B', EXTRA_MEDIA: '½ EXTRA', AA_MEDIA: '½ AA' }
+const tipoColor = {
+  EXTRA: 'amber',
+  AA: 'yellow',
+  A: 'blue',
+  B: 'slate',
+  EXTRA_MEDIA: 'orange',
+  AA_MEDIA: 'lime',
+}
+const tipoLabel = {
+  EXTRA: 'EXTRA',
+  AA: 'AA',
+  A: 'A',
+  B: 'B',
+  EXTRA_MEDIA: '½ EXTRA',
+  AA_MEDIA: '½ AA',
+}
 
-const initVenta = { clienteId: '', tipoProducto: 'EXTRA', cantidad: '', tipoPago: 'EFECTIVO', precioManual: '' }
+const initVenta = {
+  clienteId: '',
+  tipoProducto: 'EXTRA',
+  cantidad: '',
+  tipoPago: 'EFECTIVO',
+  precioManual: '',
+}
 const initAbono = { clienteId: '', monto: '', medioPago: 'EFECTIVO' }
 
 export default function Ventas() {
@@ -26,7 +46,7 @@ export default function Ventas() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
-  const [tab, setTab] = useState('venta')  // 'venta' | 'abono'
+  const [tab, setTab] = useState('venta') // 'venta' | 'abono'
   const [formVenta, setFormVenta] = useState(initVenta)
   const [formAbono, setFormAbono] = useState(initAbono)
   const [savingV, setSavingV] = useState(false)
@@ -34,26 +54,28 @@ export default function Ventas() {
   const [mostrarPrecioManual, setMostrarPrecioManual] = useState(false)
 
   // Jornadas
-  const [jornada, setJornada]               = useState(null)   // ABIERTA
+  const [jornada, setJornada] = useState(null) // ABIERTA
   const [jornadaEnCierre, setJornadaEnCierre] = useState(null) // EN_CIERRE (puede ser null)
-  const [liquidando, setLiquidando]         = useState(false)
-  const [cerrando, setCerrando]             = useState(false)
-  const [modalLiquidar, setModalLiquidar]   = useState(false)
-  const [modalCerrar, setModalCerrar]       = useState(false)
+  const [liquidando, setLiquidando] = useState(false)
+  const [cerrando, setCerrando] = useState(false)
+  const [modalLiquidar, setModalLiquidar] = useState(false)
+  const [modalCerrar, setModalCerrar] = useState(false)
   // jornadaIdVenta: null = usar jornada ABIERTA, o ID de la jornada EN_CIERRE
   const [jornadaIdVenta, setJornadaIdVenta] = useState(null)
   // jornadaIdAbono: igual que jornadaIdVenta pero para abonos
   const [jornadaIdAbono, setJornadaIdAbono] = useState(null)
 
   const [anulando, setAnulando] = useState(false)
-  const [ventaAAnular, setVentaAAnular]     = useState(null)
+  const [ventaAAnular, setVentaAAnular] = useState(null)
   const [ventaAFacturar, setVentaAFacturar] = useState(null)
-  const [facturaForm, setFacturaForm]       = useState({ nombreCliente: '', nitCliente: '', tipo: 'MANUAL' })
+  const [facturaForm, setFacturaForm] = useState({
+    nombreCliente: '',
+    nitCliente: '',
+    tipo: 'MANUAL',
+  })
   const [generandoFactura, setGenerandoFactura] = useState(false)
-  const [facturaGenerada, setFacturaGenerada]   = useState(null)
-  const [fechaSeleccionada, setFechaSeleccionada] = useState(
-    new Date().toISOString().split('T')[0]
-  )
+  const [facturaGenerada, setFacturaGenerada] = useState(null)
+  const [fechaSeleccionada, setFechaSeleccionada] = useState(new Date().toISOString().split('T')[0])
 
   const loadVentas = async (fecha = fechaSeleccionada) => {
     try {
@@ -75,7 +97,8 @@ export default function Ventas() {
         setClientes(c)
         setJornada(estado.abierta)
         setJornadaEnCierre(estado.enCierre ?? null)
-        if (estado.abierta && estado.abierta.fecha !== hoy) setFechaSeleccionada(estado.abierta.fecha)
+        if (estado.abierta && estado.abierta.fecha !== hoy)
+          setFechaSeleccionada(estado.abierta.fecha)
       } catch (e) {
         setError(e.message)
       } finally {
@@ -104,10 +127,10 @@ export default function Ventas() {
     setError('')
     try {
       const payload = {
-        clienteId:    formVenta.clienteId !== '' ? Number(formVenta.clienteId) : null,
+        clienteId: formVenta.clienteId !== '' ? Number(formVenta.clienteId) : null,
         tipoProducto: formVenta.tipoProducto,
-        cantidad:     Number(formVenta.cantidad),
-        tipoPago:     formVenta.tipoPago,
+        cantidad: Number(formVenta.cantidad),
+        tipoPago: formVenta.tipoPago,
       }
       if (mostrarPrecioManual && formVenta.precioManual !== '') {
         payload.precioManual = parsePrecio(formVenta.precioManual)
@@ -119,9 +142,10 @@ export default function Ventas() {
       setFormVenta(initVenta)
       setMostrarPrecioManual(false)
       // Recargar la fecha correspondiente a la jornada usada
-      const fechaRecarga = jornadaIdVenta !== null && jornadaEnCierre
-        ? jornadaEnCierre.fecha
-        : (jornada?.fecha ?? new Date().toISOString().split('T')[0])
+      const fechaRecarga =
+        jornadaIdVenta !== null && jornadaEnCierre
+          ? jornadaEnCierre.fecha
+          : (jornada?.fecha ?? new Date().toISOString().split('T')[0])
       await loadVentas(fechaRecarga)
       setFechaSeleccionada(fechaRecarga)
       setSuccess('Venta registrada correctamente')
@@ -139,7 +163,7 @@ export default function Ventas() {
     try {
       const payload = {
         clienteId: Number(formAbono.clienteId),
-        monto:     Number(formAbono.monto),
+        monto: Number(formAbono.monto),
         medioPago: formAbono.medioPago,
       }
       if (jornadaIdAbono !== null) {
@@ -148,9 +172,10 @@ export default function Ventas() {
       await registrarAbono(payload)
       setFormAbono(initAbono)
       // Recargar la fecha de la jornada donde se registró el abono
-      const fechaRecarga = jornadaIdAbono !== null && jornadaEnCierre
-        ? jornadaEnCierre.fecha
-        : (jornada?.fecha ?? new Date().toISOString().split('T')[0])
+      const fechaRecarga =
+        jornadaIdAbono !== null && jornadaEnCierre
+          ? jornadaEnCierre.fecha
+          : (jornada?.fecha ?? new Date().toISOString().split('T')[0])
       await loadVentas(fechaRecarga)
       setFechaSeleccionada(fechaRecarga)
       setSuccess('Abono registrado correctamente')
@@ -162,8 +187,8 @@ export default function Ventas() {
   }
 
   const togglePrecioManual = () => {
-    setMostrarPrecioManual(v => !v)
-    setFormVenta(p => ({ ...p, precioManual: '' }))
+    setMostrarPrecioManual((v) => !v)
+    setFormVenta((p) => ({ ...p, precioManual: '' }))
   }
 
   const confirmarAnulacion = async () => {
@@ -190,10 +215,10 @@ export default function Ventas() {
     setError('')
     try {
       const result = await generarFactura({
-        ventaId:       ventaAFacturar.id,
+        ventaId: ventaAFacturar.id,
         nombreCliente: facturaForm.nombreCliente || null,
-        nitCliente:    facturaForm.nitCliente || null,
-        tipo:          facturaForm.tipo,
+        nitCliente: facturaForm.nitCliente || null,
+        tipo: facturaForm.tipo,
       })
       setFacturaGenerada({ id: result.id, numero: result.numero })
     } catch (e) {
@@ -249,7 +274,9 @@ export default function Ventas() {
 
   const fmtFechaJornada = (fecha) =>
     new Date(fecha + 'T12:00:00').toLocaleDateString('es-CO', {
-      weekday: 'long', day: 'numeric', month: 'long'
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
     })
 
   const totalDia = ventas.reduce((acc, v) => acc + Number(v.total || 0), 0)
@@ -269,7 +296,9 @@ export default function Ventas() {
             <div className="flex items-center gap-3 px-4 py-2 rounded-xl border bg-amber-50 border-amber-200 text-sm">
               <span>📋</span>
               <div>
-                <span className="font-semibold capitalize text-amber-800">{fmtFechaJornada(jornadaEnCierre.fecha)}</span>
+                <span className="font-semibold capitalize text-amber-800">
+                  {fmtFechaJornada(jornadaEnCierre.fecha)}
+                </span>
                 <span className="ml-2 text-xs px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-700">
                   EN CIERRE
                 </span>
@@ -287,7 +316,9 @@ export default function Ventas() {
             <div className="flex items-center gap-3 px-4 py-2 rounded-xl border bg-emerald-50 border-emerald-200 text-sm">
               <span>📋</span>
               <div>
-                <span className="font-semibold capitalize text-emerald-800">{fmtFechaJornada(jornada.fecha)}</span>
+                <span className="font-semibold capitalize text-emerald-800">
+                  {fmtFechaJornada(jornada.fecha)}
+                </span>
                 <span className="ml-2 text-xs px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700">
                   ABIERTA
                 </span>
@@ -304,12 +335,11 @@ export default function Ventas() {
       </div>
 
       <div className="flex-shrink-0">
-        <Alert type="error"   message={error}   onClose={() => setError('')} />
+        <Alert type="error" message={error} onClose={() => setError('')} />
         <Alert type="success" message={success} onClose={() => setSuccess('')} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-1 min-h-0">
-
         {/* ── Panel izquierdo: formularios (scroll interno si desborda) ── */}
         <div className="lg:col-span-1 lg:self-start lg:overflow-y-auto lg:max-h-full">
           <Card className="p-0 overflow-hidden">
@@ -342,16 +372,22 @@ export default function Ventas() {
                 <form onSubmit={handleVenta}>
                   {/* Indicador de hoja activa — solo cuando hay dos jornadas */}
                   {jornadaEnCierre && (
-                    <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium mb-3 ${
-                      jornadaIdVenta === null
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                        : 'bg-amber-50 border-amber-200 text-amber-800'
-                    }`}>
+                    <div
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium mb-3 ${
+                        jornadaIdVenta === null
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          : 'bg-amber-50 border-amber-200 text-amber-800'
+                      }`}
+                    >
                       <span>📋</span>
                       <span>
                         Hoja {jornadaIdVenta === null ? 'actual' : 'anterior'} —{' '}
                         <span className="capitalize font-normal">
-                          {fmtFechaJornada(jornadaIdVenta === null ? jornada?.fecha ?? '' : jornadaEnCierre.fecha)}
+                          {fmtFechaJornada(
+                            jornadaIdVenta === null
+                              ? (jornada?.fecha ?? '')
+                              : jornadaEnCierre.fecha,
+                          )}
                         </span>
                       </span>
                     </div>
@@ -359,17 +395,19 @@ export default function Ventas() {
                   <Select
                     label="Cliente"
                     value={formVenta.clienteId}
-                    onChange={e => setFormVenta(p => ({ ...p, clienteId: e.target.value }))}
+                    onChange={(e) => setFormVenta((p) => ({ ...p, clienteId: e.target.value }))}
                   >
                     <option value="">Público General (precio público)</option>
-                    {clientes.map(c => (
-                      <option key={c.id} value={c.id}>{c.nombre} ({c.tipo})</option>
+                    {clientes.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre} ({c.tipo})
+                      </option>
                     ))}
                   </Select>
                   <Select
                     label="Tipo de producto"
                     value={formVenta.tipoProducto}
-                    onChange={e => setFormVenta(p => ({ ...p, tipoProducto: e.target.value }))}
+                    onChange={(e) => setFormVenta((p) => ({ ...p, tipoProducto: e.target.value }))}
                   >
                     <option value="EXTRA">🥚 EXTRA</option>
                     <option value="AA">🥚 AA</option>
@@ -381,16 +419,17 @@ export default function Ventas() {
                   </Select>
                   <Input
                     label={`Cantidad (${formVenta.tipoProducto.endsWith('_MEDIA') ? 'medias canastas' : 'canastas'})`}
-                    type="number" min="1"
+                    type="number"
+                    min="1"
                     placeholder="Ej: 5"
                     value={formVenta.cantidad}
-                    onChange={e => setFormVenta(p => ({ ...p, cantidad: e.target.value }))}
+                    onChange={(e) => setFormVenta((p) => ({ ...p, cantidad: e.target.value }))}
                     required
                   />
                   <Select
                     label="Tipo de pago"
                     value={formVenta.tipoPago}
-                    onChange={e => setFormVenta(p => ({ ...p, tipoPago: e.target.value }))}
+                    onChange={(e) => setFormVenta((p) => ({ ...p, tipoPago: e.target.value }))}
                   >
                     <option value="EFECTIVO">💵 Efectivo</option>
                     <option value="TRANSFERENCIA">📲 Transferencia</option>
@@ -420,10 +459,14 @@ export default function Ventas() {
                       </p>
                       <Input
                         label="Precio por canasta ($)"
-                        type="number" step="0.01" min="0.01"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
                         placeholder="0.00"
                         value={formVenta.precioManual}
-                        onChange={e => setFormVenta(p => ({ ...p, precioManual: e.target.value }))}
+                        onChange={(e) =>
+                          setFormVenta((p) => ({ ...p, precioManual: e.target.value }))
+                        }
                         required
                       />
                     </div>
@@ -437,16 +480,22 @@ export default function Ventas() {
                 <form onSubmit={handleAbono}>
                   {/* Indicador de hoja activa — solo cuando hay dos jornadas */}
                   {jornadaEnCierre && (
-                    <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium mb-3 ${
-                      jornadaIdAbono === null
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                        : 'bg-amber-50 border-amber-200 text-amber-800'
-                    }`}>
+                    <div
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium mb-3 ${
+                        jornadaIdAbono === null
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          : 'bg-amber-50 border-amber-200 text-amber-800'
+                      }`}
+                    >
                       <span>📋</span>
                       <span>
                         Hoja {jornadaIdAbono === null ? 'actual' : 'anterior'} —{' '}
                         <span className="capitalize font-normal">
-                          {fmtFechaJornada(jornadaIdAbono === null ? jornada?.fecha ?? '' : jornadaEnCierre.fecha)}
+                          {fmtFechaJornada(
+                            jornadaIdAbono === null
+                              ? (jornada?.fecha ?? '')
+                              : jornadaEnCierre.fecha,
+                          )}
                         </span>
                       </span>
                     </div>
@@ -454,35 +503,41 @@ export default function Ventas() {
                   <Select
                     label="Cliente"
                     value={formAbono.clienteId}
-                    onChange={e => setFormAbono(p => ({ ...p, clienteId: e.target.value }))}
+                    onChange={(e) => setFormAbono((p) => ({ ...p, clienteId: e.target.value }))}
                     required
                   >
                     <option value="">— Seleccionar cliente —</option>
-                    {clientes.map(c => (
-                      <option key={c.id} value={c.id}>{c.nombre}</option>
+                    {clientes.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre}
+                      </option>
                     ))}
                   </Select>
                   <Input
                     label="Monto del abono ($)"
-                    type="number" step="0.01" min="0.01"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
                     placeholder="0.00"
                     value={formAbono.monto}
-                    onChange={e => setFormAbono(p => ({ ...p, monto: e.target.value }))}
+                    onChange={(e) => setFormAbono((p) => ({ ...p, monto: e.target.value }))}
                     required
                   />
                   <Select
                     label="¿Cómo pagó?"
                     value={formAbono.medioPago}
-                    onChange={e => setFormAbono(p => ({ ...p, medioPago: e.target.value }))}
+                    onChange={(e) => setFormAbono((p) => ({ ...p, medioPago: e.target.value }))}
                   >
                     <option value="EFECTIVO">💵 Efectivo</option>
                     <option value="TRANSFERENCIA">📲 Transferencia</option>
                   </Select>
-                  <div className={`text-xs rounded-lg px-3 py-2 mb-3 ${
-                    formAbono.medioPago === 'EFECTIVO'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-blue-50 text-blue-700 border border-blue-200'
-                  }`}>
+                  <div
+                    className={`text-xs rounded-lg px-3 py-2 mb-3 ${
+                      formAbono.medioPago === 'EFECTIVO'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-blue-50 text-blue-700 border border-blue-200'
+                    }`}
+                  >
                     {formAbono.medioPago === 'EFECTIVO'
                       ? '💵 Este abono sumará al efectivo del día'
                       : '📲 Este abono sumará a las transferencias del día'}
@@ -505,8 +560,10 @@ export default function Ventas() {
                 <>
                   <button
                     onClick={() => {
-                      setFechaSeleccionada(jornada.fecha); loadVentas(jornada.fecha)
-                      setJornadaIdVenta(null); setJornadaIdAbono(null)
+                      setFechaSeleccionada(jornada.fecha)
+                      loadVentas(jornada.fecha)
+                      setJornadaIdVenta(null)
+                      setJornadaIdAbono(null)
                     }}
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border ${
                       fechaSeleccionada === jornada?.fecha
@@ -515,12 +572,16 @@ export default function Ventas() {
                     }`}
                   >
                     📋 Hoja actual
-                    <span className="ml-1.5 text-xs opacity-70 capitalize">{fmtFechaJornada(jornada.fecha)}</span>
+                    <span className="ml-1.5 text-xs opacity-70 capitalize">
+                      {fmtFechaJornada(jornada.fecha)}
+                    </span>
                   </button>
                   <button
                     onClick={() => {
-                      setFechaSeleccionada(jornadaEnCierre.fecha); loadVentas(jornadaEnCierre.fecha)
-                      setJornadaIdVenta(jornadaEnCierre.id); setJornadaIdAbono(jornadaEnCierre.id)
+                      setFechaSeleccionada(jornadaEnCierre.fecha)
+                      loadVentas(jornadaEnCierre.fecha)
+                      setJornadaIdVenta(jornadaEnCierre.id)
+                      setJornadaIdAbono(jornadaEnCierre.id)
                     }}
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border ${
                       fechaSeleccionada === jornadaEnCierre?.fecha
@@ -529,7 +590,9 @@ export default function Ventas() {
                     }`}
                   >
                     📋 Hoja anterior
-                    <span className="ml-1.5 text-xs opacity-70 capitalize">{fmtFechaJornada(jornadaEnCierre.fecha)}</span>
+                    <span className="ml-1.5 text-xs opacity-70 capitalize">
+                      {fmtFechaJornada(jornadaEnCierre.fecha)}
+                    </span>
                   </button>
                 </>
               ) : (
@@ -539,7 +602,11 @@ export default function Ventas() {
                     : `Ventas del ${new Date(fechaSeleccionada + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}`}
                   {fechaSeleccionada !== jornada?.fecha && (
                     <button
-                      onClick={() => { const f = jornada?.fecha ?? hoy; setFechaSeleccionada(f); loadVentas(f) }}
+                      onClick={() => {
+                        const f = jornada?.fecha ?? hoy
+                        setFechaSeleccionada(f)
+                        loadVentas(f)
+                      }}
                       className="ml-3 text-xs text-amber-600 hover:text-amber-700 font-medium"
                     >
                       ← Volver a hoy
@@ -563,7 +630,9 @@ export default function Ventas() {
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center py-16 flex-1"><Spinner /></div>
+            <div className="flex items-center justify-center py-16 flex-1">
+              <Spinner />
+            </div>
           ) : (
             <Card className="p-0 overflow-hidden flex-1 min-h-0 flex flex-col">
               <div className="overflow-auto flex-1">
@@ -583,53 +652,88 @@ export default function Ventas() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {ventas.length === 0 ? (
-                      <tr><td colSpan={9} className="text-center text-slate-400 py-8">
-                        {fechaSeleccionada === (jornada?.fecha ?? hoy) ? 'No hay ventas hoy' : 'No hay ventas en esta fecha'}
-                      </td></tr>
-                    ) : ventas.map((v) => (
-                      <tr key={v.id} className={`hover:bg-slate-50 ${v.anulada ? 'opacity-40 line-through' : ''}`}>
-                        <td className="table-cell font-medium">{v.nombreCliente}</td>
-                        <td className="table-cell">
-                          <Badge color={tipoColor[v.tipoProducto]}>{tipoLabel[v.tipoProducto] ?? v.tipoProducto}</Badge>
-                        </td>
-                        <td className="table-cell text-right">{v.cantidad}</td>
-                        <td className="table-cell text-right text-slate-500">{fmt(v.precioUnitario)}</td>
-                        <td className="table-cell text-right font-semibold">{fmt(v.total)}</td>
-                        <td className="table-cell text-right text-emerald-600 text-xs">
-                          {v.ganancia != null ? fmt(v.ganancia) : <span className="text-slate-300">—</span>}
-                        </td>
-                        <td className="table-cell">
-                          <Badge color={tipoPagoColor[v.tipoPago]}>{v.tipoPago}</Badge>
-                        </td>
-                        <td className="table-cell text-slate-400 text-xs">
-                          {v.fecha ? new Date(v.fecha).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : '-'}
-                        </td>
-                        <td className="table-cell">
-                          {!v.anulada && (
-                            <div className="flex items-center gap-1">
-                              <button
-                                onClick={() => {
-                                  setVentaAFacturar({ id: v.id, nombreCliente: v.nombreCliente, total: v.total })
-                                  const esPublico = !v.clienteId
-                                  setFacturaForm(f => ({ ...f, nombreCliente: esPublico ? '' : (v.nombreCliente || '') }))
-                                }}
-                                title="Generar factura"
-                                className="text-slate-300 hover:text-amber-500 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
-                              >
-                                🧾
-                              </button>
-                              <button
-                                onClick={() => setVentaAAnular({ id: v.id, nombreCliente: v.nombreCliente, total: v.total })}
-                                title="Anular venta"
-                                className="text-slate-300 hover:text-rose-500 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
-                              >
-                                🗑️
-                              </button>
-                            </div>
-                          )}
+                      <tr>
+                        <td colSpan={9} className="text-center text-slate-400 py-8">
+                          {fechaSeleccionada === (jornada?.fecha ?? hoy)
+                            ? 'No hay ventas hoy'
+                            : 'No hay ventas en esta fecha'}
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      ventas.map((v) => (
+                        <tr
+                          key={v.id}
+                          className={`hover:bg-slate-50 ${v.anulada ? 'opacity-40 line-through' : ''}`}
+                        >
+                          <td className="table-cell font-medium">{v.nombreCliente}</td>
+                          <td className="table-cell">
+                            <Badge color={tipoColor[v.tipoProducto]}>
+                              {tipoLabel[v.tipoProducto] ?? v.tipoProducto}
+                            </Badge>
+                          </td>
+                          <td className="table-cell text-right">{v.cantidad}</td>
+                          <td className="table-cell text-right text-slate-500">
+                            {fmt(v.precioUnitario)}
+                          </td>
+                          <td className="table-cell text-right font-semibold">{fmt(v.total)}</td>
+                          <td className="table-cell text-right text-emerald-600 text-xs">
+                            {v.ganancia != null ? (
+                              fmt(v.ganancia)
+                            ) : (
+                              <span className="text-slate-300">—</span>
+                            )}
+                          </td>
+                          <td className="table-cell">
+                            <Badge color={tipoPagoColor[v.tipoPago]}>{v.tipoPago}</Badge>
+                          </td>
+                          <td className="table-cell text-slate-400 text-xs">
+                            {v.fecha
+                              ? new Date(v.fecha).toLocaleTimeString('es-PE', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })
+                              : '-'}
+                          </td>
+                          <td className="table-cell">
+                            {!v.anulada && (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  onClick={() => {
+                                    setVentaAFacturar({
+                                      id: v.id,
+                                      nombreCliente: v.nombreCliente,
+                                      total: v.total,
+                                    })
+                                    const esPublico = !v.clienteId
+                                    setFacturaForm((f) => ({
+                                      ...f,
+                                      nombreCliente: esPublico ? '' : v.nombreCliente || '',
+                                    }))
+                                  }}
+                                  title="Generar factura"
+                                  className="text-slate-300 hover:text-amber-500 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
+                                >
+                                  🧾
+                                </button>
+                                <button
+                                  onClick={() =>
+                                    setVentaAAnular({
+                                      id: v.id,
+                                      nombreCliente: v.nombreCliente,
+                                      total: v.total,
+                                    })
+                                  }
+                                  title="Anular venta"
+                                  className="text-slate-300 hover:text-rose-500 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
+                                >
+                                  🗑️
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -650,7 +754,8 @@ export default function Ventas() {
               Cliente: <span className="font-semibold">{ventaAFacturar.nombreCliente}</span>
             </p>
             <p className="text-sm text-slate-500 mb-4">
-              Total: <span className="font-semibold text-amber-600">{fmt(ventaAFacturar.total)}</span>
+              Total:{' '}
+              <span className="font-semibold text-amber-600">{fmt(ventaAFacturar.total)}</span>
             </p>
             <form onSubmit={handleFacturar} className="space-y-3">
               <div>
@@ -659,13 +764,16 @@ export default function Ventas() {
                 </label>
                 <input
                   type="text"
-                  placeholder={!ventaAFacturar?.clienteId ? 'Consumidor Final' : ventaAFacturar.nombreCliente}
+                  placeholder={
+                    !ventaAFacturar?.clienteId ? 'Consumidor Final' : ventaAFacturar.nombreCliente
+                  }
                   value={facturaForm.nombreCliente}
-                  onChange={e => setFacturaForm(p => ({ ...p, nombreCliente: e.target.value }))}
+                  onChange={(e) => setFacturaForm((p) => ({ ...p, nombreCliente: e.target.value }))}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
                 />
                 <p className="text-xs text-slate-400 mt-1">
-                  Si lo dejas vacío se usará "{!ventaAFacturar?.clienteId ? 'Consumidor Final' : ventaAFacturar?.nombreCliente}"
+                  Si lo dejas vacío se usará "
+                  {!ventaAFacturar?.clienteId ? 'Consumidor Final' : ventaAFacturar?.nombreCliente}"
                 </p>
               </div>
               <div>
@@ -676,15 +784,17 @@ export default function Ventas() {
                   type="text"
                   placeholder="Ej: 900123456-1"
                   value={facturaForm.nitCliente}
-                  onChange={e => setFacturaForm(p => ({ ...p, nitCliente: e.target.value }))}
+                  onChange={(e) => setFacturaForm((p) => ({ ...p, nitCliente: e.target.value }))}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Tipo de factura</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Tipo de factura
+                </label>
                 <select
                   value={facturaForm.tipo}
-                  onChange={e => setFacturaForm(p => ({ ...p, tipo: e.target.value }))}
+                  onChange={(e) => setFacturaForm((p) => ({ ...p, tipo: e.target.value }))}
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
                 >
                   <option value="MANUAL">📄 Factura de venta (manual)</option>
@@ -760,8 +870,10 @@ export default function Ventas() {
             </div>
             <p className="text-sm text-slate-600 mb-4">
               Vas a cerrar definitivamente la hoja del{' '}
-              <span className="font-semibold capitalize">{fmtFechaJornada(jornadaEnCierre.fecha)}</span>.
-              Ya no se podrán registrar ventas en esa hoja.
+              <span className="font-semibold capitalize">
+                {fmtFechaJornada(jornadaEnCierre.fecha)}
+              </span>
+              . Ya no se podrán registrar ventas en esa hoja.
             </p>
             <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-600 mb-5">
               ✅ Usá este botón cuando hayas terminado todas las ventas rezagadas de esa hoja.
@@ -803,12 +915,15 @@ export default function Ventas() {
               <span className="font-semibold capitalize">
                 {fmtFechaJornada(
                   new Date(new Date(jornada.fecha + 'T12:00:00').getTime() + 86400000)
-                    .toISOString().split('T')[0]
+                    .toISOString()
+                    .split('T')[0],
                 )}
-              </span>.
+              </span>
+              .
             </p>
             <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-700 mb-5">
-              ⚠️ Las nuevas ventas y abonos quedarán registradas en el día siguiente a partir de este momento.
+              ⚠️ Las nuevas ventas y abonos quedarán registradas en el día siguiente a partir de
+              este momento.
             </div>
             <div className="flex gap-3">
               <button
@@ -839,7 +954,8 @@ export default function Ventas() {
               <h3 className="text-lg font-bold text-slate-800">Anular venta</h3>
             </div>
             <p className="text-sm text-slate-600 mb-1">
-              ¿Estás seguro de anular la venta <span className="font-semibold">#{ventaAAnular.id}</span>?
+              ¿Estás seguro de anular la venta{' '}
+              <span className="font-semibold">#{ventaAAnular.id}</span>?
             </p>
             <p className="text-sm text-slate-500 mb-1">
               Cliente: <span className="font-medium">{ventaAAnular.nombreCliente}</span>

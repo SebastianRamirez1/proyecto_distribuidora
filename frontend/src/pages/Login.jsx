@@ -6,8 +6,8 @@ import { login } from '../api/authApi'
 export default function Login() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [error,    setError]    = useState('')
-  const [loading,  setLoading]  = useState(false)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
   const { guardarSesion } = useAuth()
   const navigate = useNavigate()
 
@@ -55,30 +55,26 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Usuario
-              </label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Usuario</label>
               <input
                 type="text"
                 className="input"
                 placeholder="admin"
                 value={username}
-                onChange={e => setUsername(e.target.value)}
+                onChange={(e) => setUsername(e.target.value)}
                 autoFocus
                 autoComplete="username"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Contraseña
-              </label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
               <input
                 type="password"
                 className="input"
                 placeholder="••••••••"
                 value={password}
-                onChange={e => setPassword(e.target.value)}
+                onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
               />
             </div>

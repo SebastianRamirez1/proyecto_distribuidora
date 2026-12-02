@@ -108,6 +108,10 @@ jobs:
         working-directory: frontend
         run: pnpm run lint
 
+      - name: Formato (Prettier)
+        working-directory: frontend
+        run: pnpm run format:check
+
       - name: Build de producción
         working-directory: frontend
         run: pnpm run build

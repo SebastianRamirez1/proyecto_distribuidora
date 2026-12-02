@@ -3,14 +3,14 @@ import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 
 export default function Layout() {
-  const [collapsed, setCollapsed]   = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
     <div className="h-screen overflow-hidden bg-slate-50">
       <Sidebar
         collapsed={collapsed}
-        onToggle={() => setCollapsed(c => !c)}
+        onToggle={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
       />
@@ -22,7 +22,13 @@ export default function Layout() {
           className="text-slate-300 hover:text-white p-1"
           aria-label="Abrir menú"
         >
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>

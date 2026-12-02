@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import {
-  listarClientes, crearCliente, actualizarCliente, actualizarPrecioEspecial,
-  eliminarCliente, cargarSaldoAnterior, obtenerEstadoCuenta,
+  listarClientes,
+  crearCliente,
+  actualizarCliente,
+  actualizarPrecioEspecial,
+  eliminarCliente,
+  cargarSaldoAnterior,
+  obtenerEstadoCuenta,
 } from '../api/clientesApi'
 import { fmt, parsePrecio } from '../utils/fmt'
 import { obtenerCredito } from '../api/creditosApi'
@@ -17,42 +22,51 @@ import Spinner from '../components/ui/Spinner'
 const tipoColor = { NORMAL: 'slate', ESPECIAL: 'amber' }
 
 const tipoMovLabel = {
-  MIGRACION:   { label: 'Saldo anterior', color: 'text-orange-600',  bg: 'bg-orange-50'  },
-  VENTA_FIADO: { label: 'Venta fiado',    color: 'text-red-600',     bg: 'bg-red-50'     },
-  ABONO:       { label: 'Abono',          color: 'text-emerald-600', bg: 'bg-emerald-50' },
+  MIGRACION: { label: 'Saldo anterior', color: 'text-orange-600', bg: 'bg-orange-50' },
+  VENTA_FIADO: { label: 'Venta fiado', color: 'text-red-600', bg: 'bg-red-50' },
+  ABONO: { label: 'Abono', color: 'text-emerald-600', bg: 'bg-emerald-50' },
 }
 
 const initCrear = {
-  nombre: '', tipo: 'NORMAL',
-  precioEspecialExtra: '', precioEspecialAA: '', precioEspecialA: '', precioEspecialB: '',
+  nombre: '',
+  tipo: 'NORMAL',
+  precioEspecialExtra: '',
+  precioEspecialAA: '',
+  precioEspecialA: '',
+  precioEspecialB: '',
   notas: '',
 }
-const initPrecio = { precioEspecialExtra: '', precioEspecialAA: '', precioEspecialA: '', precioEspecialB: '' }
-const initSaldo  = { monto: '', descripcion: '' }
+const initPrecio = {
+  precioEspecialExtra: '',
+  precioEspecialAA: '',
+  precioEspecialA: '',
+  precioEspecialB: '',
+}
+const initSaldo = { monto: '', descripcion: '' }
 
 export default function Clientes() {
   const [clientes, setClientes] = useState([])
-  const [loading, setLoading]   = useState(true)
-  const [error, setError]       = useState('')
-  const [success, setSuccess]   = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
-  const [modalCrear,    setModalCrear]    = useState(false)
-  const [modalEditar,   setModalEditar]   = useState(false)
-  const [modalPrecio,   setModalPrecio]   = useState(false)
-  const [modalCredito,  setModalCredito]  = useState(false)
+  const [modalCrear, setModalCrear] = useState(false)
+  const [modalEditar, setModalEditar] = useState(false)
+  const [modalPrecio, setModalPrecio] = useState(false)
+  const [modalCredito, setModalCredito] = useState(false)
   const [modalEliminar, setModalEliminar] = useState(false)
-  const [modalSaldo,    setModalSaldo]    = useState(false)
-  const [modalCuenta,   setModalCuenta]   = useState(false)
+  const [modalSaldo, setModalSaldo] = useState(false)
+  const [modalCuenta, setModalCuenta] = useState(false)
 
   const [selectedCliente, setSelectedCliente] = useState(null)
-  const [credito,         setCredito]         = useState(null)
-  const [estadoCuenta,    setEstadoCuenta]     = useState(null)
+  const [credito, setCredito] = useState(null)
+  const [estadoCuenta, setEstadoCuenta] = useState(null)
 
-  const [formCrear,  setFormCrear]  = useState(initCrear)
+  const [formCrear, setFormCrear] = useState(initCrear)
   const [formEditar, setFormEditar] = useState(initCrear)
   const [formPrecio, setFormPrecio] = useState(initPrecio)
-  const [formSaldo,  setFormSaldo]  = useState(initSaldo)
-  const [saving,     setSaving]     = useState(false)
+  const [formSaldo, setFormSaldo] = useState(initSaldo)
+  const [saving, setSaving] = useState(false)
 
   const load = async () => {
     try {
@@ -65,7 +79,9 @@ export default function Clientes() {
     }
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+  }, [])
 
   // ── Crear ────────────────────────────────────────────────────────────────
 
@@ -73,12 +89,16 @@ export default function Clientes() {
     e.preventDefault()
     setSaving(true)
     try {
-      const payload = { nombre: formCrear.nombre, tipo: formCrear.tipo, notas: formCrear.notas || null }
+      const payload = {
+        nombre: formCrear.nombre,
+        tipo: formCrear.tipo,
+        notas: formCrear.notas || null,
+      }
       if (formCrear.tipo === 'ESPECIAL') {
         payload.precioEspecialExtra = parsePrecio(formCrear.precioEspecialExtra)
-        payload.precioEspecialAA    = parsePrecio(formCrear.precioEspecialAA)
-        payload.precioEspecialA     = parsePrecio(formCrear.precioEspecialA)
-        payload.precioEspecialB     = parsePrecio(formCrear.precioEspecialB)
+        payload.precioEspecialAA = parsePrecio(formCrear.precioEspecialAA)
+        payload.precioEspecialA = parsePrecio(formCrear.precioEspecialA)
+        payload.precioEspecialB = parsePrecio(formCrear.precioEspecialB)
       }
       await crearCliente(payload)
       setModalCrear(false)
@@ -98,11 +118,11 @@ export default function Clientes() {
     setSelectedCliente(c)
     setFormEditar({
       nombre: c.nombre,
-      tipo:   c.tipo,
+      tipo: c.tipo,
       precioEspecialExtra: c.precioEspecialExtra ?? '',
-      precioEspecialAA:    c.precioEspecialAA    ?? '',
-      precioEspecialA:     c.precioEspecialA     ?? '',
-      precioEspecialB:     c.precioEspecialB     ?? '',
+      precioEspecialAA: c.precioEspecialAA ?? '',
+      precioEspecialA: c.precioEspecialA ?? '',
+      precioEspecialB: c.precioEspecialB ?? '',
       notas: c.notas ?? '',
     })
     setModalEditar(true)
@@ -112,12 +132,16 @@ export default function Clientes() {
     e.preventDefault()
     setSaving(true)
     try {
-      const payload = { nombre: formEditar.nombre, tipo: formEditar.tipo, notas: formEditar.notas || null }
+      const payload = {
+        nombre: formEditar.nombre,
+        tipo: formEditar.tipo,
+        notas: formEditar.notas || null,
+      }
       if (formEditar.tipo === 'ESPECIAL') {
         payload.precioEspecialExtra = parsePrecio(formEditar.precioEspecialExtra)
-        payload.precioEspecialAA    = parsePrecio(formEditar.precioEspecialAA)
-        payload.precioEspecialA     = parsePrecio(formEditar.precioEspecialA)
-        payload.precioEspecialB     = parsePrecio(formEditar.precioEspecialB)
+        payload.precioEspecialAA = parsePrecio(formEditar.precioEspecialAA)
+        payload.precioEspecialA = parsePrecio(formEditar.precioEspecialA)
+        payload.precioEspecialB = parsePrecio(formEditar.precioEspecialB)
       }
       await actualizarCliente(selectedCliente.id, payload)
       setModalEditar(false)
@@ -138,9 +162,9 @@ export default function Clientes() {
     try {
       await actualizarPrecioEspecial(selectedCliente.id, {
         precioEspecialExtra: parsePrecio(formPrecio.precioEspecialExtra),
-        precioEspecialAA:    parsePrecio(formPrecio.precioEspecialAA),
-        precioEspecialA:     parsePrecio(formPrecio.precioEspecialA),
-        precioEspecialB:     parsePrecio(formPrecio.precioEspecialB),
+        precioEspecialAA: parsePrecio(formPrecio.precioEspecialAA),
+        precioEspecialA: parsePrecio(formPrecio.precioEspecialA),
+        precioEspecialB: parsePrecio(formPrecio.precioEspecialB),
       })
       setModalPrecio(false)
       await load()
@@ -178,7 +202,7 @@ export default function Clientes() {
     setSaving(true)
     try {
       await cargarSaldoAnterior(selectedCliente.id, {
-        monto:       parsePrecio(formSaldo.monto),
+        monto: parsePrecio(formSaldo.monto),
         descripcion: formSaldo.descripcion || null,
       })
       setModalSaldo(false)
@@ -232,10 +256,12 @@ export default function Clientes() {
         <Button onClick={() => setModalCrear(true)}>+ Nuevo cliente</Button>
       </div>
 
-      <Alert type="error"   message={error}   onClose={() => setError('')} />
+      <Alert type="error" message={error} onClose={() => setError('')} />
       <Alert type="success" message={success} onClose={() => setSuccess('')} />
 
-      {loading ? <Spinner /> : (
+      {loading ? (
+        <Spinner />
+      ) : (
         <Card className="p-0 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -253,50 +279,78 @@ export default function Clientes() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {clientes.length === 0 ? (
-                  <tr><td colSpan={8} className="text-center text-slate-400 py-8">No hay clientes registrados</td></tr>
-                ) : clientes.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50">
-                    <td className="table-cell text-slate-400">#{c.id}</td>
-                    <td className="table-cell">
-                      <div className="font-medium">{c.nombre}</div>
-                      {c.notas && (
-                        <div className="text-xs text-slate-400 mt-0.5 truncate max-w-[180px]" title={c.notas}>
-                          📝 {c.notas}
-                        </div>
-                      )}
-                    </td>
-                    <td className="table-cell">
-                      <Badge color={tipoColor[c.tipo]}>{c.tipo}</Badge>
-                    </td>
-                    <td className="table-cell text-right">{fmt(c.precioEspecialExtra, '—')}</td>
-                    <td className="table-cell text-right">{fmt(c.precioEspecialAA, '—')}</td>
-                    <td className="table-cell text-right">{fmt(c.precioEspecialA, '—')}</td>
-                    <td className="table-cell text-right">{fmt(c.precioEspecialB, '—')}</td>
-                    <td className="table-cell text-center">
-                      <div className="flex gap-1.5 justify-center flex-wrap">
-                        <Button variant="secondary" className="text-xs py-1 px-2" onClick={() => openEditar(c)}>
-                          ✏️ Editar
-                        </Button>
-                        <Button variant="secondary" className="text-xs py-1 px-2 text-orange-600 hover:bg-orange-50" onClick={() => openSaldo(c)}>
-                          📒 Saldo ant.
-                        </Button>
-                        <Button variant="secondary" className="text-xs py-1 px-2" onClick={() => openCuenta(c)}>
-                          📊 Cuenta
-                        </Button>
-                        <Button variant="secondary" className="text-xs py-1 px-2" onClick={() => openCredito(c)}>
-                          💳 Crédito
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          className="text-xs py-1 px-2 text-red-600 hover:bg-red-50"
-                          onClick={() => { setSelectedCliente(c); setModalEliminar(true) }}
-                        >
-                          🗑️
-                        </Button>
-                      </div>
+                  <tr>
+                    <td colSpan={8} className="text-center text-slate-400 py-8">
+                      No hay clientes registrados
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  clientes.map((c) => (
+                    <tr key={c.id} className="hover:bg-slate-50">
+                      <td className="table-cell text-slate-400">#{c.id}</td>
+                      <td className="table-cell">
+                        <div className="font-medium">{c.nombre}</div>
+                        {c.notas && (
+                          <div
+                            className="text-xs text-slate-400 mt-0.5 truncate max-w-[180px]"
+                            title={c.notas}
+                          >
+                            📝 {c.notas}
+                          </div>
+                        )}
+                      </td>
+                      <td className="table-cell">
+                        <Badge color={tipoColor[c.tipo]}>{c.tipo}</Badge>
+                      </td>
+                      <td className="table-cell text-right">{fmt(c.precioEspecialExtra, '—')}</td>
+                      <td className="table-cell text-right">{fmt(c.precioEspecialAA, '—')}</td>
+                      <td className="table-cell text-right">{fmt(c.precioEspecialA, '—')}</td>
+                      <td className="table-cell text-right">{fmt(c.precioEspecialB, '—')}</td>
+                      <td className="table-cell text-center">
+                        <div className="flex gap-1.5 justify-center flex-wrap">
+                          <Button
+                            variant="secondary"
+                            className="text-xs py-1 px-2"
+                            onClick={() => openEditar(c)}
+                          >
+                            ✏️ Editar
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            className="text-xs py-1 px-2 text-orange-600 hover:bg-orange-50"
+                            onClick={() => openSaldo(c)}
+                          >
+                            📒 Saldo ant.
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            className="text-xs py-1 px-2"
+                            onClick={() => openCuenta(c)}
+                          >
+                            📊 Cuenta
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            className="text-xs py-1 px-2"
+                            onClick={() => openCredito(c)}
+                          >
+                            💳 Crédito
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            className="text-xs py-1 px-2 text-red-600 hover:bg-red-50"
+                            onClick={() => {
+                              setSelectedCliente(c)
+                              setModalEliminar(true)
+                            }}
+                          >
+                            🗑️
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -304,19 +358,23 @@ export default function Clientes() {
       )}
 
       {/* ── Modal Editar ── */}
-      <Modal isOpen={modalEditar} onClose={() => setModalEditar(false)} title={`Editar — ${selectedCliente?.nombre}`}>
+      <Modal
+        isOpen={modalEditar}
+        onClose={() => setModalEditar(false)}
+        title={`Editar — ${selectedCliente?.nombre}`}
+      >
         <form onSubmit={handleEditar}>
           <Input
             label="Nombre del cliente"
             placeholder="Ej: Tienda La Esperanza"
             value={formEditar.nombre}
-            onChange={e => setFormEditar(p => ({ ...p, nombre: e.target.value }))}
+            onChange={(e) => setFormEditar((p) => ({ ...p, nombre: e.target.value }))}
             required
           />
           <Select
             label="Tipo de cliente"
             value={formEditar.tipo}
-            onChange={e => setFormEditar(p => ({ ...p, tipo: e.target.value }))}
+            onChange={(e) => setFormEditar((p) => ({ ...p, tipo: e.target.value }))}
           >
             <option value="NORMAL">NORMAL (precio público)</option>
             <option value="ESPECIAL">ESPECIAL (precio personalizado)</option>
@@ -324,20 +382,24 @@ export default function Clientes() {
 
           {formEditar.tipo === 'ESPECIAL' && (
             <div className="mt-3 border border-amber-200 bg-amber-50 rounded-lg p-3">
-              <p className="text-xs font-semibold text-amber-700 mb-3">💲 Precios personalizados por canasta</p>
+              <p className="text-xs font-semibold text-amber-700 mb-3">
+                💲 Precios personalizados por canasta
+              </p>
               {[
                 { field: 'precioEspecialExtra', label: 'EXTRA' },
-                { field: 'precioEspecialAA',    label: 'AA'    },
-                { field: 'precioEspecialA',     label: 'A'     },
-                { field: 'precioEspecialB',     label: 'B'     },
+                { field: 'precioEspecialAA', label: 'AA' },
+                { field: 'precioEspecialA', label: 'A' },
+                { field: 'precioEspecialB', label: 'B' },
               ].map(({ field, label }) => (
                 <Input
                   key={field}
                   label={`Precio canasta ${label} ($)`}
-                  type="number" step="0.01" min="0"
+                  type="number"
+                  step="0.01"
+                  min="0"
                   placeholder="0.00"
                   value={formEditar[field]}
-                  onChange={e => setFormEditar(p => ({ ...p, [field]: e.target.value }))}
+                  onChange={(e) => setFormEditar((p) => ({ ...p, [field]: e.target.value }))}
                   required
                 />
               ))}
@@ -353,13 +415,17 @@ export default function Clientes() {
               rows={3}
               placeholder="Ej: Paga cada 15 días. Precio EXTRA acordado $15.500..."
               value={formEditar.notas}
-              onChange={e => setFormEditar(p => ({ ...p, notas: e.target.value }))}
+              onChange={(e) => setFormEditar((p) => ({ ...p, notas: e.target.value }))}
             />
           </div>
 
           <div className="flex gap-3 justify-end mt-4">
-            <Button type="button" variant="secondary" onClick={() => setModalEditar(false)}>Cancelar</Button>
-            <Button type="submit" loading={saving}>Guardar cambios</Button>
+            <Button type="button" variant="secondary" onClick={() => setModalEditar(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={saving}>
+              Guardar cambios
+            </Button>
           </div>
         </form>
       </Modal>
@@ -371,13 +437,13 @@ export default function Clientes() {
             label="Nombre del cliente"
             placeholder="Ej: Tienda La Esperanza"
             value={formCrear.nombre}
-            onChange={e => setFormCrear(p => ({ ...p, nombre: e.target.value }))}
+            onChange={(e) => setFormCrear((p) => ({ ...p, nombre: e.target.value }))}
             required
           />
           <Select
             label="Tipo de cliente"
             value={formCrear.tipo}
-            onChange={e => setFormCrear(p => ({ ...p, tipo: e.target.value }))}
+            onChange={(e) => setFormCrear((p) => ({ ...p, tipo: e.target.value }))}
           >
             <option value="NORMAL">NORMAL (precio público)</option>
             <option value="ESPECIAL">ESPECIAL (precio personalizado)</option>
@@ -385,20 +451,24 @@ export default function Clientes() {
 
           {formCrear.tipo === 'ESPECIAL' && (
             <div className="mt-3 border border-amber-200 bg-amber-50 rounded-lg p-3">
-              <p className="text-xs font-semibold text-amber-700 mb-3">💲 Precios personalizados por canasta</p>
+              <p className="text-xs font-semibold text-amber-700 mb-3">
+                💲 Precios personalizados por canasta
+              </p>
               {[
                 { field: 'precioEspecialExtra', label: 'EXTRA' },
-                { field: 'precioEspecialAA',    label: 'AA'    },
-                { field: 'precioEspecialA',     label: 'A'     },
-                { field: 'precioEspecialB',     label: 'B'     },
+                { field: 'precioEspecialAA', label: 'AA' },
+                { field: 'precioEspecialA', label: 'A' },
+                { field: 'precioEspecialB', label: 'B' },
               ].map(({ field, label }) => (
                 <Input
                   key={field}
                   label={`Precio canasta ${label} ($)`}
-                  type="number" step="0.01" min="0"
+                  type="number"
+                  step="0.01"
+                  min="0"
                   placeholder="0.00"
                   value={formCrear[field]}
-                  onChange={e => setFormCrear(p => ({ ...p, [field]: e.target.value }))}
+                  onChange={(e) => setFormCrear((p) => ({ ...p, [field]: e.target.value }))}
                   required
                 />
               ))}
@@ -414,49 +484,70 @@ export default function Clientes() {
               rows={3}
               placeholder="Ej: Paga cada 15 días. Precio especial acordado..."
               value={formCrear.notas}
-              onChange={e => setFormCrear(p => ({ ...p, notas: e.target.value }))}
+              onChange={(e) => setFormCrear((p) => ({ ...p, notas: e.target.value }))}
             />
           </div>
 
           <div className="flex gap-3 justify-end mt-4">
-            <Button type="button" variant="secondary" onClick={() => setModalCrear(false)}>Cancelar</Button>
-            <Button type="submit" loading={saving}>Crear cliente</Button>
+            <Button type="button" variant="secondary" onClick={() => setModalCrear(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={saving}>
+              Crear cliente
+            </Button>
           </div>
         </form>
       </Modal>
 
       {/* ── Modal Precio Especial ── */}
-      <Modal isOpen={modalPrecio} onClose={() => setModalPrecio(false)} title={`Precio especial — ${selectedCliente?.nombre}`}>
+      <Modal
+        isOpen={modalPrecio}
+        onClose={() => setModalPrecio(false)}
+        title={`Precio especial — ${selectedCliente?.nombre}`}
+      >
         <form onSubmit={handlePrecio}>
           {[
             { field: 'precioEspecialExtra', label: 'EXTRA' },
-            { field: 'precioEspecialAA',    label: 'AA'    },
-            { field: 'precioEspecialA',     label: 'A'     },
-            { field: 'precioEspecialB',     label: 'B'     },
+            { field: 'precioEspecialAA', label: 'AA' },
+            { field: 'precioEspecialA', label: 'A' },
+            { field: 'precioEspecialB', label: 'B' },
           ].map(({ field, label }) => (
             <Input
               key={field}
               label={`Precio por canasta ${label} ($)`}
-              type="number" step="0.01" min="0"
+              type="number"
+              step="0.01"
+              min="0"
               placeholder="0.00"
               value={formPrecio[field]}
-              onChange={e => setFormPrecio(p => ({ ...p, [field]: e.target.value }))}
+              onChange={(e) => setFormPrecio((p) => ({ ...p, [field]: e.target.value }))}
               required
             />
           ))}
           <div className="flex gap-3 justify-end mt-4">
-            <Button type="button" variant="secondary" onClick={() => setModalPrecio(false)}>Cancelar</Button>
-            <Button type="submit" loading={saving}>Guardar precios</Button>
+            <Button type="button" variant="secondary" onClick={() => setModalPrecio(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={saving}>
+              Guardar precios
+            </Button>
           </div>
         </form>
       </Modal>
 
       {/* ── Modal Cargar saldo anterior ── */}
-      <Modal isOpen={modalSaldo} onClose={() => setModalSaldo(false)} title={`Cargar saldo anterior — ${selectedCliente?.nombre}`}>
+      <Modal
+        isOpen={modalSaldo}
+        onClose={() => setModalSaldo(false)}
+        title={`Cargar saldo anterior — ${selectedCliente?.nombre}`}
+      >
         <div className="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg text-sm text-orange-800">
           <p className="font-semibold mb-1">¿Para qué sirve esto?</p>
-          <p>Carga una deuda que el cliente ya tenía en el cuaderno <strong>sin crear una venta nueva</strong>.
-          No afecta el inventario ni los reportes del día. Úsalo para migrar saldos históricos al sistema.</p>
+          <p>
+            Carga una deuda que el cliente ya tenía en el cuaderno{' '}
+            <strong>sin crear una venta nueva</strong>. No afecta el inventario ni los reportes del
+            día. Úsalo para migrar saldos históricos al sistema.
+          </p>
         </div>
         <form onSubmit={handleSaldo}>
           <Input
@@ -465,24 +556,32 @@ export default function Clientes() {
             min="1"
             placeholder="Ej: 45000"
             value={formSaldo.monto}
-            onChange={e => setFormSaldo(p => ({ ...p, monto: e.target.value }))}
+            onChange={(e) => setFormSaldo((p) => ({ ...p, monto: e.target.value }))}
             required
           />
           <Input
             label="Descripción (opcional)"
             placeholder="Ej: Deuda cuaderno al 26/05/2025"
             value={formSaldo.descripcion}
-            onChange={e => setFormSaldo(p => ({ ...p, descripcion: e.target.value }))}
+            onChange={(e) => setFormSaldo((p) => ({ ...p, descripcion: e.target.value }))}
           />
           <div className="flex gap-3 justify-end mt-4">
-            <Button type="button" variant="secondary" onClick={() => setModalSaldo(false)}>Cancelar</Button>
-            <Button type="submit" loading={saving}>Cargar saldo</Button>
+            <Button type="button" variant="secondary" onClick={() => setModalSaldo(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" loading={saving}>
+              Cargar saldo
+            </Button>
           </div>
         </form>
       </Modal>
 
       {/* ── Modal Estado de cuenta ── */}
-      <Modal isOpen={modalCuenta} onClose={() => setModalCuenta(false)} title={`Estado de cuenta — ${selectedCliente?.nombre}`}>
+      <Modal
+        isOpen={modalCuenta}
+        onClose={() => setModalCuenta(false)}
+        title={`Estado de cuenta — ${selectedCliente?.nombre}`}
+      >
         {!estadoCuenta ? (
           <Spinner size="sm" />
         ) : estadoCuenta.error ? (
@@ -492,17 +591,30 @@ export default function Clientes() {
         ) : (
           <div className="space-y-1 max-h-96 overflow-y-auto">
             {estadoCuenta.map((m, i) => {
-              const meta = tipoMovLabel[m.tipo] ?? { label: m.tipo, color: 'text-slate-600', bg: 'bg-slate-50' }
+              const meta = tipoMovLabel[m.tipo] ?? {
+                label: m.tipo,
+                color: 'text-slate-600',
+                bg: 'bg-slate-50',
+              }
               return (
-                <div key={i} className={`flex items-start justify-between p-2.5 rounded-lg ${meta.bg}`}>
+                <div
+                  key={i}
+                  className={`flex items-start justify-between p-2.5 rounded-lg ${meta.bg}`}
+                >
                   <div className="flex-1 min-w-0">
                     <span className={`text-xs font-semibold ${meta.color}`}>{meta.label}</span>
                     <p className="text-xs text-slate-600 mt-0.5 truncate">{m.descripcion}</p>
                     <p className="text-xs text-slate-400">
-                      {new Date(m.fecha).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      {new Date(m.fecha).toLocaleDateString('es-CO', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
                     </p>
                   </div>
-                  <span className={`text-sm font-bold ml-3 whitespace-nowrap ${m.esDebito ? 'text-red-600' : 'text-emerald-600'}`}>
+                  <span
+                    className={`text-sm font-bold ml-3 whitespace-nowrap ${m.esDebito ? 'text-red-600' : 'text-emerald-600'}`}
+                  >
                     {m.esDebito ? '+' : '−'} {fmt(m.monto)}
                   </span>
                 </div>
@@ -513,13 +625,20 @@ export default function Clientes() {
       </Modal>
 
       {/* ── Modal Eliminar ── */}
-      <Modal isOpen={modalEliminar} onClose={() => setModalEliminar(false)} title="Eliminar cliente">
+      <Modal
+        isOpen={modalEliminar}
+        onClose={() => setModalEliminar(false)}
+        title="Eliminar cliente"
+      >
         <p className="text-slate-600 mb-4">
-          ¿Estás seguro de que deseas eliminar al cliente <span className="font-semibold">{selectedCliente?.nombre}</span>?
-          Se eliminarán también todas sus ventas, facturas, abonos y crédito. Esta acción no se puede deshacer.
+          ¿Estás seguro de que deseas eliminar al cliente{' '}
+          <span className="font-semibold">{selectedCliente?.nombre}</span>? Se eliminarán también
+          todas sus ventas, facturas, abonos y crédito. Esta acción no se puede deshacer.
         </p>
         <div className="flex gap-3 justify-end">
-          <Button type="button" variant="secondary" onClick={() => setModalEliminar(false)}>Cancelar</Button>
+          <Button type="button" variant="secondary" onClick={() => setModalEliminar(false)}>
+            Cancelar
+          </Button>
           <Button type="button" variant="danger" loading={saving} onClick={handleEliminar}>
             Eliminar
           </Button>
@@ -527,8 +646,14 @@ export default function Clientes() {
       </Modal>
 
       {/* ── Modal Crédito (resumen rápido) ── */}
-      <Modal isOpen={modalCredito} onClose={() => setModalCredito(false)} title={`Crédito — ${selectedCliente?.nombre}`}>
-        {!credito ? <Spinner size="sm" /> : credito.error ? (
+      <Modal
+        isOpen={modalCredito}
+        onClose={() => setModalCredito(false)}
+        title={`Crédito — ${selectedCliente?.nombre}`}
+      >
+        {!credito ? (
+          <Spinner size="sm" />
+        ) : credito.error ? (
           <Alert type="info" message={credito.error} />
         ) : (
           <div className="space-y-3">
@@ -542,7 +667,9 @@ export default function Clientes() {
             </div>
             <div className="flex justify-between py-2">
               <span className="text-slate-700 font-medium">Saldo pendiente</span>
-              <span className={`text-lg font-bold ${Number(credito.saldoPendiente) > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+              <span
+                className={`text-lg font-bold ${Number(credito.saldoPendiente) > 0 ? 'text-red-600' : 'text-emerald-600'}`}
+              >
                 {fmt(credito.saldoPendiente)}
               </span>
             </div>
