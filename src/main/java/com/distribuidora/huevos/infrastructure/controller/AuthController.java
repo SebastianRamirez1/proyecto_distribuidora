@@ -3,6 +3,7 @@ package com.distribuidora.huevos.infrastructure.controller;
 import com.distribuidora.huevos.application.dto.command.LoginRequest;
 import com.distribuidora.huevos.application.dto.response.AuthResponse;
 import com.distribuidora.huevos.infrastructure.security.JwtUtil;
+import com.distribuidora.huevos.infrastructure.security.LogSeguro;
 import com.distribuidora.huevos.infrastructure.security.LoginRateLimiter;
 import com.distribuidora.huevos.infrastructure.security.SecretoLocal;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,7 +47,7 @@ public class AuthController {
 
         // ── Rate limiting ─────────────────────────────────────────────────────
         if (!rateLimiter.permitir(ip)) {
-            log.warn("[SECURITY] Login bloqueado por rate limit — IP: {}", ip);
+            log.warn("[SECURITY] Login bloqueado por rate limit — IP: {}", LogSeguro.limpiar(ip));
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .body(new ErrorMsg("Demasiados intentos. Espera unos minutos e intenta de nuevo."));
         }
@@ -56,14 +57,20 @@ public class AuthController {
         boolean usuarioOk = iguales(appUsername, request.getUsername());
         boolean passwordOk = iguales(appPassword, request.getPassword());
         if (!usuarioOk || !passwordOk) {
-            log.warn("[SECURITY] Login fallido — IP: {}, usuario: '{}'", ip, request.getUsername());
+            log.warn(
+                    "[SECURITY] Login fallido — IP: {}, usuario: '{}'",
+                    LogSeguro.limpiar(ip),
+                    LogSeguro.limpiar(request.getUsername()));
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ErrorMsg("Usuario o contraseña incorrectos"));
         }
 
         // ── Login exitoso ─────────────────────────────────────────────────────
         rateLimiter.resetear(ip);
-        log.info("[SECURITY] Login exitoso — IP: {}, usuario: '{}'", ip, request.getUsername());
+        log.info(
+                "[SECURITY] Login exitoso — IP: {}, usuario: '{}'",
+                LogSeguro.limpiar(ip),
+                LogSeguro.limpiar(request.getUsername()));
         String token = jwtUtil.generarToken(request.getUsername());
         return ResponseEntity.ok(new AuthResponse(token, request.getUsername()));
     }

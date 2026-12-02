@@ -39,7 +39,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             } else {
                 // Token presente pero inválido (expirado, manipulado, firma incorrecta)
                 String ip = resolverIp(request);
-                log.warn("[SECURITY] Token JWT inválido rechazado — IP: {}, path: {}", ip, request.getRequestURI());
+                log.warn(
+                        "[SECURITY] Token JWT inválido rechazado — IP: {}, path: {}",
+                        LogSeguro.limpiar(ip),
+                        LogSeguro.limpiar(request.getRequestURI()));
             }
         }
 

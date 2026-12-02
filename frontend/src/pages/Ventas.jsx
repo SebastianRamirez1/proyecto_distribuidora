@@ -254,7 +254,6 @@ export default function Ventas() {
 
   const totalDia = ventas.reduce((acc, v) => acc + Number(v.total || 0), 0)
   const hoy = new Date().toISOString().split('T')[0]
-  const esHoy = fechaSeleccionada === hoy
 
   return (
     <div className="h-full flex flex-col gap-3">
