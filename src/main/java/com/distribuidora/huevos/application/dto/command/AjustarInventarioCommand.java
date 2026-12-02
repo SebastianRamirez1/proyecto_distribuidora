@@ -1,6 +1,8 @@
 package com.distribuidora.huevos.application.dto.command;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
 /**
@@ -10,15 +12,19 @@ import jakarta.validation.constraints.Min;
 public class AjustarInventarioCommand {
 
     @DecimalMin(value = "0.0", message = "El stock EXTRA no puede ser negativo")
+    @DecimalMax(value = "100000", message = "El stock es demasiado alto")
     private double stockExtra;
 
     @DecimalMin(value = "0.0", message = "El stock AA no puede ser negativo")
+    @DecimalMax(value = "100000", message = "El stock es demasiado alto")
     private double stockAA;
 
     @Min(value = 0, message = "El stock A no puede ser negativo")
+    @Max(value = 100000, message = "El stock es demasiado alto")
     private int stockA;
 
     @Min(value = 0, message = "El stock B no puede ser negativo")
+    @Max(value = 100000, message = "El stock es demasiado alto")
     private int stockB;
 
     public AjustarInventarioCommand() {}

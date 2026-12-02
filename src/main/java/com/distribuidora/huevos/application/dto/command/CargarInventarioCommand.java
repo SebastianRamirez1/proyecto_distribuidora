@@ -1,6 +1,7 @@
 package com.distribuidora.huevos.application.dto.command;
 
 import com.distribuidora.huevos.domain.enums.TipoProducto;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
@@ -10,6 +11,7 @@ public class CargarInventarioCommand {
     private TipoProducto tipoProducto;
 
     @Min(value = 1, message = "La cantidad a cargar debe ser mayor a 0")
+    @Max(value = 100000, message = "La cantidad es demasiado alta")
     private int cantidad;
 
     public CargarInventarioCommand() {}

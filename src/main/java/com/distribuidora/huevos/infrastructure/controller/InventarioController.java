@@ -44,7 +44,7 @@ public class InventarioController {
 
     /** Carga los 4 tipos en una sola transacción atómica. */
     @PostMapping("/cargar-bulk")
-    public ResponseEntity<InventarioResponse> cargarBulk(@RequestBody CargarInventarioBulkCommand command) {
+    public ResponseEntity<InventarioResponse> cargarBulk(@Valid @RequestBody CargarInventarioBulkCommand command) {
         return ResponseEntity.ok(cargarInventarioBulkService.ejecutar(command));
     }
 
