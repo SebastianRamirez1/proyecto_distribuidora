@@ -1,12 +1,11 @@
 package com.distribuidora.huevos.infrastructure.security;
 
+import java.security.SecureRandom;
+import java.util.HexFormat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
-
-import java.security.SecureRandom;
-import java.util.HexFormat;
 
 /**
  * Resuelve un secreto de configuración sin dejar valores por defecto en el código.
@@ -22,8 +21,7 @@ public final class SecretoLocal {
     private static final Logger log = LoggerFactory.getLogger(SecretoLocal.class);
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private SecretoLocal() {
-    }
+    private SecretoLocal() {}
 
     /**
      * @param valor     valor configurado (puede ser nulo o vacío)
@@ -33,14 +31,12 @@ public final class SecretoLocal {
      * @param mostrar   si el valor generado se imprime en el log (solo para la
      *                  contraseña de desarrollo, que hace falta para entrar)
      */
-    public static String resolver(String valor, String variable, int bytes,
-                                  Environment env, boolean mostrar) {
+    public static String resolver(String valor, String variable, int bytes, Environment env, boolean mostrar) {
         if (valor != null && !valor.isBlank()) {
             return valor;
         }
         if (env.acceptsProfiles(Profiles.of("prod"))) {
-            throw new IllegalStateException(
-                    "Falta la variable de entorno " + variable + " (obligatoria en prod)");
+            throw new IllegalStateException("Falta la variable de entorno " + variable + " (obligatoria en prod)");
         }
         byte[] buffer = new byte[bytes];
         RANDOM.nextBytes(buffer);

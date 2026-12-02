@@ -20,17 +20,12 @@ public class AjustarInventarioService {
     public InventarioResponse ejecutar(AjustarInventarioCommand command) {
         Inventario inventario = inventarioRepository.findUnico();
         inventario.ajustar(
-            command.getStockExtra(),  // double
-            command.getStockAA(),     // double
-            command.getStockA(),
-            command.getStockB()
-        );
+                command.getStockExtra(), // double
+                command.getStockAA(), // double
+                command.getStockA(),
+                command.getStockB());
         inventarioRepository.save(inventario);
         return new InventarioResponse(
-            inventario.getStockExtra(),
-            inventario.getStockAA(),
-            inventario.getStockA(),
-            inventario.getStockB()
-        );
+                inventario.getStockExtra(), inventario.getStockAA(), inventario.getStockA(), inventario.getStockB());
     }
 }

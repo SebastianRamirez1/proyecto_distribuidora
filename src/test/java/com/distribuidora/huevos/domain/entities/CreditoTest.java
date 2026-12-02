@@ -1,13 +1,12 @@
 package com.distribuidora.huevos.domain.entities;
 
+import static org.assertj.core.api.Assertions.*;
+
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-
-import static org.assertj.core.api.Assertions.*;
 
 class CreditoTest {
 
@@ -132,9 +131,7 @@ class CreditoTest {
         credito.abonar(Dinero.de(new BigDecimal("60.00")));
         credito.revertirDeuda(Dinero.de(new BigDecimal("100.00")));
 
-        assertThat(credito.saldoPendiente().getValor())
-                .isEqualByComparingTo("0.00");
-        assertThat(credito.getMontoTotal().getValor())
-                .isEqualByComparingTo("0.00");
+        assertThat(credito.saldoPendiente().getValor()).isEqualByComparingTo("0.00");
+        assertThat(credito.getMontoTotal().getValor()).isEqualByComparingTo("0.00");
     }
 }

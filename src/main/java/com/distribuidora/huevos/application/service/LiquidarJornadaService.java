@@ -29,9 +29,9 @@ public class LiquidarJornadaService {
                     "Ya hay una jornada en cierre. Ciérrala definitivamente antes de liquidar la actual.");
         }
 
-        Jornada actual = jornadaRepository.findActiva()
-                .orElseThrow(() -> new OperacionNoPermitidaException(
-                        "No hay ninguna jornada abierta para liquidar."));
+        Jornada actual = jornadaRepository
+                .findActiva()
+                .orElseThrow(() -> new OperacionNoPermitidaException("No hay ninguna jornada abierta para liquidar."));
 
         actual.pasarAEnCierre();
         jornadaRepository.save(actual);

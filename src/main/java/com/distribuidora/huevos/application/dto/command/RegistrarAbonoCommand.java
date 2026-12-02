@@ -3,7 +3,6 @@ package com.distribuidora.huevos.application.dto.command;
 import com.distribuidora.huevos.domain.enums.TipoPago;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
-
 import java.math.BigDecimal;
 
 public class RegistrarAbonoCommand {
@@ -24,15 +23,35 @@ public class RegistrarAbonoCommand {
 
     public RegistrarAbonoCommand() {}
 
-    public Long getClienteId() { return clienteId; }
-    public void setClienteId(Long clienteId) { this.clienteId = clienteId; }
+    public Long getClienteId() {
+        return clienteId;
+    }
 
-    public BigDecimal getMonto() { return monto; }
-    public void setMonto(BigDecimal monto) { this.monto = monto; }
+    public void setClienteId(Long clienteId) {
+        this.clienteId = clienteId;
+    }
 
-    public TipoPago getMedioPago() { return medioPago; }
-    public void setMedioPago(TipoPago medioPago) { this.medioPago = medioPago; }
+    public BigDecimal getMonto() {
+        return monto;
+    }
 
-    public Long getJornadaId() { return jornadaId; }
-    public void setJornadaId(Long jornadaId) { this.jornadaId = jornadaId; }
+    public void setMonto(BigDecimal monto) {
+        this.monto = monto;
+    }
+
+    public TipoPago getMedioPago() {
+        return medioPago;
+    }
+
+    public void setMedioPago(TipoPago medioPago) {
+        this.medioPago = medioPago;
+    }
+
+    public Long getJornadaId() {
+        return jornadaId;
+    }
+
+    public void setJornadaId(Long jornadaId) {
+        this.jornadaId = jornadaId;
+    }
 }

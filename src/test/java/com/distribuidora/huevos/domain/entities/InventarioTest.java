@@ -1,11 +1,11 @@
 package com.distribuidora.huevos.domain.entities;
 
+import static org.assertj.core.api.Assertions.*;
+
 import com.distribuidora.huevos.domain.enums.TipoProducto;
 import com.distribuidora.huevos.domain.exceptions.StockInsuficienteException;
 import com.distribuidora.huevos.domain.valueobjects.Cantidad;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.*;
 
 class InventarioTest {
 
@@ -27,8 +27,7 @@ class InventarioTest {
     @Test
     void descontarMasDelStockDisponibleLanzaExcepcion() {
         Inventario inventario = new Inventario(1L, 5, 0, 0, 0);
-        assertThatThrownBy(() ->
-                inventario.descontar(TipoProducto.EXTRA, new Cantidad(6)))
+        assertThatThrownBy(() -> inventario.descontar(TipoProducto.EXTRA, new Cantidad(6)))
                 .isInstanceOf(StockInsuficienteException.class)
                 .hasMessageContaining("insuficiente");
     }
@@ -36,8 +35,7 @@ class InventarioTest {
     @Test
     void descontarExactamenteElStockDisponibleFunciona() {
         Inventario inventario = new Inventario(1L, 5, 0, 0, 0);
-        assertThatNoException().isThrownBy(() ->
-                inventario.descontar(TipoProducto.EXTRA, new Cantidad(5)));
+        assertThatNoException().isThrownBy(() -> inventario.descontar(TipoProducto.EXTRA, new Cantidad(5)));
         assertThat(inventario.getStockExtra()).isEqualTo(0.0);
     }
 
@@ -59,8 +57,7 @@ class InventarioTest {
     @Test
     void stockInsuficienteConStockEnCeroLanzaExcepcion() {
         Inventario inventario = new Inventario(1L, 0, 0, 0, 0);
-        assertThatThrownBy(() ->
-                inventario.descontar(TipoProducto.EXTRA, new Cantidad(1)))
+        assertThatThrownBy(() -> inventario.descontar(TipoProducto.EXTRA, new Cantidad(1)))
                 .isInstanceOf(StockInsuficienteException.class)
                 .hasMessageContaining("Disponible: 0");
     }
@@ -95,16 +92,14 @@ class InventarioTest {
     void ventaMediaCuandoStockEsMediaExactaFunciona() {
         // Stock = 0.5 (exactamente lo que queda de una canasta abierta): debe venderse sin error
         Inventario inventario = new Inventario(1L, 0.5, 0, 0, 0);
-        assertThatNoException().isThrownBy(() ->
-                inventario.descontar(TipoProducto.EXTRA_MEDIA, new Cantidad(1)));
+        assertThatNoException().isThrownBy(() -> inventario.descontar(TipoProducto.EXTRA_MEDIA, new Cantidad(1)));
         assertThat(inventario.getStockExtra()).isEqualTo(0.0);
     }
 
     @Test
     void ventaMediaCuandoStockCeroLanzaExcepcion() {
         Inventario inventario = new Inventario(1L, 0, 0, 0, 0);
-        assertThatThrownBy(() ->
-                inventario.descontar(TipoProducto.EXTRA_MEDIA, new Cantidad(1)))
+        assertThatThrownBy(() -> inventario.descontar(TipoProducto.EXTRA_MEDIA, new Cantidad(1)))
                 .isInstanceOf(StockInsuficienteException.class)
                 .hasMessageContaining("insuficiente");
     }

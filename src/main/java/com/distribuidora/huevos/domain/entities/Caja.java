@@ -2,7 +2,6 @@ package com.distribuidora.huevos.domain.entities;
 
 import com.distribuidora.huevos.domain.enums.TipoPago;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
-
 import java.time.LocalDate;
 
 public class Caja {
@@ -14,9 +13,13 @@ public class Caja {
     private Dinero totalFiado;
     private Dinero totalAbonos;
 
-    public Caja(Long id, LocalDate fecha,
-                Dinero totalEfectivo, Dinero totalTransferencia,
-                Dinero totalFiado, Dinero totalAbonos) {
+    public Caja(
+            Long id,
+            LocalDate fecha,
+            Dinero totalEfectivo,
+            Dinero totalTransferencia,
+            Dinero totalFiado,
+            Dinero totalAbonos) {
         this.id = id;
         this.fecha = fecha;
         this.totalEfectivo = totalEfectivo;
@@ -26,16 +29,15 @@ public class Caja {
     }
 
     public static Caja nueva(LocalDate fecha) {
-        return new Caja(null, fecha,
-                Dinero.cero(), Dinero.cero(), Dinero.cero(), Dinero.cero());
+        return new Caja(null, fecha, Dinero.cero(), Dinero.cero(), Dinero.cero(), Dinero.cero());
     }
 
     public void registrarPago(TipoPago tipoPago, Dinero monto) {
         switch (tipoPago) {
-            case EFECTIVO      -> this.totalEfectivo      = this.totalEfectivo.sumar(monto);
+            case EFECTIVO -> this.totalEfectivo = this.totalEfectivo.sumar(monto);
             case TRANSFERENCIA -> this.totalTransferencia = this.totalTransferencia.sumar(monto);
-            case FIADO         -> this.totalFiado         = this.totalFiado.sumar(monto);
-            case ABONO         -> this.totalAbonos        = this.totalAbonos.sumar(monto);
+            case FIADO -> this.totalFiado = this.totalFiado.sumar(monto);
+            case ABONO -> this.totalAbonos = this.totalAbonos.sumar(monto);
         }
     }
 
@@ -47,19 +49,19 @@ public class Caja {
      */
     public void registrarAbono(TipoPago medioPago, Dinero monto) {
         switch (medioPago) {
-            case EFECTIVO      -> this.totalEfectivo      = this.totalEfectivo.sumar(monto);
+            case EFECTIVO -> this.totalEfectivo = this.totalEfectivo.sumar(monto);
             case TRANSFERENCIA -> this.totalTransferencia = this.totalTransferencia.sumar(monto);
-            default -> {}  // no aplica otro medio para abonos
+            default -> {} // no aplica otro medio para abonos
         }
         this.totalAbonos = this.totalAbonos.sumar(monto);
     }
 
     public void revertirPago(TipoPago tipoPago, Dinero monto) {
         switch (tipoPago) {
-            case EFECTIVO      -> this.totalEfectivo      = this.totalEfectivo.restar(monto);
+            case EFECTIVO -> this.totalEfectivo = this.totalEfectivo.restar(monto);
             case TRANSFERENCIA -> this.totalTransferencia = this.totalTransferencia.restar(monto);
-            case FIADO         -> this.totalFiado         = this.totalFiado.restar(monto);
-            case ABONO         -> this.totalAbonos        = this.totalAbonos.restar(monto);
+            case FIADO -> this.totalFiado = this.totalFiado.restar(monto);
+            case ABONO -> this.totalAbonos = this.totalAbonos.restar(monto);
         }
     }
 

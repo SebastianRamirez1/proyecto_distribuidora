@@ -4,10 +4,9 @@ import com.distribuidora.huevos.domain.entities.Credito;
 import com.distribuidora.huevos.domain.repositories.CreditoRepository;
 import com.distribuidora.huevos.infrastructure.persistence.mapper.CreditoJpaMapper;
 import com.distribuidora.huevos.infrastructure.persistence.repository.CreditoJpaRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class CreditoRepositoryImpl implements CreditoRepository {
@@ -27,9 +26,7 @@ public class CreditoRepositoryImpl implements CreditoRepository {
 
     @Override
     public List<Credito> findDeudores() {
-        return jpaRepository.findDeudores().stream()
-                .map(mapper::toDomain)
-                .toList();
+        return jpaRepository.findDeudores().stream().map(mapper::toDomain).toList();
     }
 
     @Override

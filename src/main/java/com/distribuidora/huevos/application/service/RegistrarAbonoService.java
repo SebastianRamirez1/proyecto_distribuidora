@@ -10,10 +10,9 @@ import com.distribuidora.huevos.domain.repositories.CajaRepository;
 import com.distribuidora.huevos.domain.repositories.CreditoRepository;
 import com.distribuidora.huevos.domain.repositories.JornadaRepository;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
+import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
 
 @Service
 @Transactional
@@ -24,18 +23,20 @@ public class RegistrarAbonoService {
     private final AbonoRepository abonoRepository;
     private final JornadaRepository jornadaRepository;
 
-    public RegistrarAbonoService(CreditoRepository creditoRepository,
-                                 CajaRepository cajaRepository,
-                                 AbonoRepository abonoRepository,
-                                 JornadaRepository jornadaRepository) {
+    public RegistrarAbonoService(
+            CreditoRepository creditoRepository,
+            CajaRepository cajaRepository,
+            AbonoRepository abonoRepository,
+            JornadaRepository jornadaRepository) {
         this.creditoRepository = creditoRepository;
-        this.cajaRepository    = cajaRepository;
-        this.abonoRepository   = abonoRepository;
+        this.cajaRepository = cajaRepository;
+        this.abonoRepository = abonoRepository;
         this.jornadaRepository = jornadaRepository;
     }
 
     public void ejecutar(RegistrarAbonoCommand command) {
-        Credito credito = creditoRepository.findByClienteId(command.getClienteId())
+        Credito credito = creditoRepository
+                .findByClienteId(command.getClienteId())
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe crédito para el cliente con ID: " + command.getClienteId()));
 
@@ -46,12 +47,14 @@ public class RegistrarAbonoService {
         // Igual que ventas: si viene jornadaId usar esa fecha, si no usar la ABIERTA.
         LocalDate fechaJornada;
         if (command.getJornadaId() != null) {
-            fechaJornada = jornadaRepository.findById(command.getJornadaId())
+            fechaJornada = jornadaRepository
+                    .findById(command.getJornadaId())
                     .map(com.distribuidora.huevos.domain.entities.Jornada::getFecha)
                     .orElseThrow(() -> new RecursoNoEncontradoException(
                             "Jornada no encontrada con ID: " + command.getJornadaId()));
         } else {
-            fechaJornada = jornadaRepository.findActiva()
+            fechaJornada = jornadaRepository
+                    .findActiva()
                     .map(com.distribuidora.huevos.domain.entities.Jornada::getFecha)
                     .orElse(LocalDate.now());
         }

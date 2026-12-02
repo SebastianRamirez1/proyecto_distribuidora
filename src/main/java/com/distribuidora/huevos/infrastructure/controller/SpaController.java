@@ -2,7 +2,6 @@ package com.distribuidora.huevos.infrastructure.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
  * Reenvía todas las rutas de client-side routing de la SPA a index.html.

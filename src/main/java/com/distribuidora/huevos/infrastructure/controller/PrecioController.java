@@ -21,10 +21,11 @@ public class PrecioController {
     private final ActualizarPrecioCostoService actualizarPrecioCostoService;
     private final ConsultarPrecioCostoService consultarPrecioCostoService;
 
-    public PrecioController(ActualizarPrecioPublicoService actualizarPrecioPublicoService,
-                            ConsultarPrecioPublicoService consultarPrecioPublicoService,
-                            ActualizarPrecioCostoService actualizarPrecioCostoService,
-                            ConsultarPrecioCostoService consultarPrecioCostoService) {
+    public PrecioController(
+            ActualizarPrecioPublicoService actualizarPrecioPublicoService,
+            ConsultarPrecioPublicoService consultarPrecioPublicoService,
+            ActualizarPrecioCostoService actualizarPrecioCostoService,
+            ConsultarPrecioCostoService consultarPrecioCostoService) {
         this.actualizarPrecioPublicoService = actualizarPrecioPublicoService;
         this.consultarPrecioPublicoService = consultarPrecioPublicoService;
         this.actualizarPrecioCostoService = actualizarPrecioCostoService;

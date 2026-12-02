@@ -18,9 +18,10 @@ public class ConsultarCreditoService {
     }
 
     public CreditoResponse ejecutar(Long clienteId) {
-        Credito credito = creditoRepository.findByClienteId(clienteId)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "No existe crédito para el cliente con ID: " + clienteId));
+        Credito credito = creditoRepository
+                .findByClienteId(clienteId)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("No existe crédito para el cliente con ID: " + clienteId));
 
         CreditoResponse response = new CreditoResponse();
         response.setClienteId(credito.getCliente().getId());

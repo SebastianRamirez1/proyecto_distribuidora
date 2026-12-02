@@ -16,23 +16,24 @@ public class Inventario {
     private double stockExtra;
     /** Igual que stockExtra, con precisión 0.5 para medias de tipo AA. */
     private double stockAA;
+
     private int stockA;
     private int stockB;
 
     public Inventario(Long id, double stockExtra, double stockAA, int stockA, int stockB) {
         this.id = id;
         this.stockExtra = stockExtra;
-        this.stockAA    = stockAA;
-        this.stockA     = stockA;
-        this.stockB     = stockB;
+        this.stockAA = stockAA;
+        this.stockA = stockA;
+        this.stockB = stockB;
     }
 
     public double obtenerStock(TipoProducto tipo) {
         return switch (tipo) {
             case EXTRA, EXTRA_MEDIA -> stockExtra;
-            case AA,    AA_MEDIA    -> stockAA;
-            case A                  -> stockA;
-            case B                  -> stockB;
+            case AA, AA_MEDIA -> stockAA;
+            case A -> stockA;
+            case B -> stockB;
         };
     }
 
@@ -49,7 +50,7 @@ public class Inventario {
     private double unidadesADescontar(TipoProducto tipo, Cantidad cantidad) {
         return switch (tipo) {
             case EXTRA_MEDIA, AA_MEDIA -> cantidad.getValor() * 0.5;
-            default                    -> cantidad.getValor();
+            default -> cantidad.getValor();
         };
     }
 
@@ -57,9 +58,9 @@ public class Inventario {
         double disponible = obtenerStock(tipo);
         double necesarias = unidadesADescontar(tipo, cantidad);
         if (disponible < necesarias) {
-            throw new StockInsuficienteException(
-                    String.format("Stock insuficiente para %s. Disponible: %.1f canastas, solicitado: %.1f",
-                            tipo.name(), disponible, necesarias));
+            throw new StockInsuficienteException(String.format(
+                    "Stock insuficiente para %s. Disponible: %.1f canastas, solicitado: %.1f",
+                    tipo.name(), disponible, necesarias));
         }
     }
 
@@ -68,9 +69,9 @@ public class Inventario {
         double delta = unidadesADescontar(tipo, cantidad);
         switch (tipo) {
             case EXTRA, EXTRA_MEDIA -> stockExtra -= delta;
-            case AA,    AA_MEDIA    -> stockAA    -= delta;
-            case A                  -> stockA     -= (int) delta;
-            case B                  -> stockB     -= (int) delta;
+            case AA, AA_MEDIA -> stockAA -= delta;
+            case A -> stockA -= (int) delta;
+            case B -> stockB -= (int) delta;
         }
     }
 
@@ -79,9 +80,9 @@ public class Inventario {
         double delta = unidadesADescontar(tipo, cantidad);
         switch (tipo) {
             case EXTRA, EXTRA_MEDIA -> stockExtra += delta;
-            case AA,    AA_MEDIA    -> stockAA    += delta;
-            case A                  -> stockA     += (int) delta;
-            case B                  -> stockB     += (int) delta;
+            case AA, AA_MEDIA -> stockAA += delta;
+            case A -> stockA += (int) delta;
+            case B -> stockB += (int) delta;
         }
     }
 
@@ -94,14 +95,28 @@ public class Inventario {
             throw new OperacionNoPermitidaException("El stock no puede ser negativo");
         }
         this.stockExtra = stockExtra;
-        this.stockAA    = stockAA;
-        this.stockA     = stockA;
-        this.stockB     = stockB;
+        this.stockAA = stockAA;
+        this.stockA = stockA;
+        this.stockB = stockB;
     }
 
-    public Long   getId()         { return id;         }
-    public double getStockExtra() { return stockExtra; }
-    public double getStockAA()    { return stockAA;    }
-    public int    getStockA()     { return stockA;     }
-    public int    getStockB()     { return stockB;     }
+    public Long getId() {
+        return id;
+    }
+
+    public double getStockExtra() {
+        return stockExtra;
+    }
+
+    public double getStockAA() {
+        return stockAA;
+    }
+
+    public int getStockA() {
+        return stockA;
+    }
+
+    public int getStockB() {
+        return stockB;
+    }
 }

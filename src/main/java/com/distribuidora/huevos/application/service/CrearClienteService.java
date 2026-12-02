@@ -27,8 +27,8 @@ public class CrearClienteService {
         PrecioEspecial precioEspecial = construirPrecioEspecial(command);
         DescuentoPorVolumen descuentoVolumen = construirDescuentoVolumen(command);
 
-        Cliente cliente = new Cliente(null, command.getNombre(), command.getTipo(),
-                precioEspecial, descuentoVolumen, command.getNotas());
+        Cliente cliente = new Cliente(
+                null, command.getNombre(), command.getTipo(), precioEspecial, descuentoVolumen, command.getNotas());
 
         Cliente guardado = clienteRepository.save(cliente);
         return clienteMapper.toResponse(guardado);
@@ -38,8 +38,8 @@ public class CrearClienteService {
         if (command.getTipo() == TipoCliente.ESPECIAL) {
             if (command.getPrecioEspecialExtra() == null
                     || command.getPrecioEspecialAA() == null
-                    || command.getPrecioEspecialA()  == null
-                    || command.getPrecioEspecialB()  == null) {
+                    || command.getPrecioEspecialA() == null
+                    || command.getPrecioEspecialB() == null) {
                 throw new ClienteIncompletoException(
                         "Un cliente ESPECIAL debe tener precios especiales definidos para todos los tipos: EXTRA, AA, A, B");
             }
@@ -55,9 +55,9 @@ public class CrearClienteService {
     private DescuentoPorVolumen construirDescuentoVolumen(CrearClienteCommand command) {
         if (command.getDescuentoDesdeCanastas() != null
                 && command.getDescuentoPrecioExtra() != null
-                && command.getDescuentoPrecioAA()    != null
-                && command.getDescuentoPrecioA()     != null
-                && command.getDescuentoPrecioB()     != null) {
+                && command.getDescuentoPrecioAA() != null
+                && command.getDescuentoPrecioA() != null
+                && command.getDescuentoPrecioB() != null) {
             return new DescuentoPorVolumen(
                     new Cantidad(command.getDescuentoDesdeCanastas()),
                     Precio.de(command.getDescuentoPrecioExtra()),

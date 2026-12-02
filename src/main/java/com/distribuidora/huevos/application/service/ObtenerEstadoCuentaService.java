@@ -9,11 +9,10 @@ import com.distribuidora.huevos.domain.repositories.AbonoRepository;
 import com.distribuidora.huevos.domain.repositories.CargaSaldoRepository;
 import com.distribuidora.huevos.domain.repositories.ClienteRepository;
 import com.distribuidora.huevos.domain.repositories.VentaRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Construye el estado de cuenta completo de un cliente combinando tres fuentes:
@@ -24,25 +23,26 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class ObtenerEstadoCuentaService {
 
-    private final ClienteRepository    clienteRepository;
+    private final ClienteRepository clienteRepository;
     private final CargaSaldoRepository cargaSaldoRepository;
-    private final AbonoRepository      abonoRepository;
-    private final VentaRepository      ventaRepository;
+    private final AbonoRepository abonoRepository;
+    private final VentaRepository ventaRepository;
 
-    public ObtenerEstadoCuentaService(ClienteRepository clienteRepository,
-                                       CargaSaldoRepository cargaSaldoRepository,
-                                       AbonoRepository abonoRepository,
-                                       VentaRepository ventaRepository) {
-        this.clienteRepository    = clienteRepository;
+    public ObtenerEstadoCuentaService(
+            ClienteRepository clienteRepository,
+            CargaSaldoRepository cargaSaldoRepository,
+            AbonoRepository abonoRepository,
+            VentaRepository ventaRepository) {
+        this.clienteRepository = clienteRepository;
         this.cargaSaldoRepository = cargaSaldoRepository;
-        this.abonoRepository      = abonoRepository;
-        this.ventaRepository      = ventaRepository;
+        this.abonoRepository = abonoRepository;
+        this.ventaRepository = ventaRepository;
     }
 
     public List<MovimientoCuentaResponse> ejecutar(Long clienteId) {
-        clienteRepository.findById(clienteId)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "Cliente no encontrado con ID: " + clienteId));
+        clienteRepository
+                .findById(clienteId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado con ID: " + clienteId));
 
         List<MovimientoCuentaResponse> movimientos = new ArrayList<>();
 
@@ -61,22 +61,14 @@ public class ObtenerEstadoCuentaService {
             String desc = v.getCantidad().getValor() + " canasta(s) "
                     + v.getTipoProducto().name();
             movimientos.add(new MovimientoCuentaResponse(
-                    v.getFecha(),
-                    "VENTA_FIADO",
-                    desc,
-                    v.calcularTotal().getValor(),
-                    true));
+                    v.getFecha(), "VENTA_FIADO", desc, v.calcularTotal().getValor(), true));
         }
 
         // 3. Abonos realizados por el cliente
         for (Abono a : abonoRepository.findByClienteIdOrderByFechaDesc(clienteId)) {
             String desc = "Abono " + a.getMedioPago().name().toLowerCase().replace("_", " ");
             movimientos.add(new MovimientoCuentaResponse(
-                    a.getFecha(),
-                    "ABONO",
-                    desc,
-                    a.getMonto().getValor(),
-                    false));
+                    a.getFecha(), "ABONO", desc, a.getMonto().getValor(), false));
         }
 
         // Ordenar todos los movimientos: más reciente primero

@@ -4,10 +4,9 @@ import com.distribuidora.huevos.domain.entities.Factura;
 import com.distribuidora.huevos.domain.repositories.FacturaRepository;
 import com.distribuidora.huevos.infrastructure.persistence.entity.FacturaJpaEntity;
 import com.distribuidora.huevos.infrastructure.persistence.repository.FacturaJpaRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class FacturaRepositoryImpl implements FacturaRepository {
@@ -40,7 +39,9 @@ public class FacturaRepositoryImpl implements FacturaRepository {
 
     @Override
     public List<Factura> findByClienteIdOrderByFechaDesc(Long clienteId) {
-        return jpa.findByClienteIdOrderByFechaDesc(clienteId).stream().map(this::toDomain).toList();
+        return jpa.findByClienteIdOrderByFechaDesc(clienteId).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     @Override
@@ -71,11 +72,19 @@ public class FacturaRepositoryImpl implements FacturaRepository {
 
     private Factura toDomain(FacturaJpaEntity e) {
         return new Factura(
-                e.getId(), e.getNumero(), e.getVentaId(), e.getClienteId(),
-                e.getFechaEmision(), e.getTipo(), e.getEstado(),
-                e.getNombreCliente(), e.getNitCliente(),
-                e.getTipoProducto(), e.getCantidad(),
-                e.getPrecioUnitario(), e.getTotal(), e.getTipoPago()
-        );
+                e.getId(),
+                e.getNumero(),
+                e.getVentaId(),
+                e.getClienteId(),
+                e.getFechaEmision(),
+                e.getTipo(),
+                e.getEstado(),
+                e.getNombreCliente(),
+                e.getNitCliente(),
+                e.getTipoProducto(),
+                e.getCantidad(),
+                e.getPrecioUnitario(),
+                e.getTotal(),
+                e.getTipoPago());
     }
 }

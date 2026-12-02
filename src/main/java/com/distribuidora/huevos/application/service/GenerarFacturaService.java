@@ -10,10 +10,9 @@ import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.ConfiguracionFacturaRepository;
 import com.distribuidora.huevos.domain.repositories.FacturaRepository;
 import com.distribuidora.huevos.domain.repositories.VentaRepository;
+import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 @Service
 @Transactional
@@ -23,9 +22,10 @@ public class GenerarFacturaService {
     private final FacturaRepository facturaRepository;
     private final ConfiguracionFacturaRepository configRepo;
 
-    public GenerarFacturaService(VentaRepository ventaRepository,
-                                  FacturaRepository facturaRepository,
-                                  ConfiguracionFacturaRepository configRepo) {
+    public GenerarFacturaService(
+            VentaRepository ventaRepository,
+            FacturaRepository facturaRepository,
+            ConfiguracionFacturaRepository configRepo) {
         this.ventaRepository = ventaRepository;
         this.facturaRepository = facturaRepository;
         this.configRepo = configRepo;
@@ -34,14 +34,13 @@ public class GenerarFacturaService {
     public FacturaResponse ejecutar(GenerarFacturaCommand cmd) {
         // 1. Verificar si ya existe factura para esta venta
         facturaRepository.findByVentaId(cmd.getVentaId()).ifPresent(f -> {
-            throw new IllegalStateException(
-                    "La venta #" + cmd.getVentaId() + " ya tiene la factura " + f.getNumero());
+            throw new IllegalStateException("La venta #" + cmd.getVentaId() + " ya tiene la factura " + f.getNumero());
         });
 
         // 2. Cargar la venta
-        Venta venta = ventaRepository.findById(cmd.getVentaId())
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "Venta no encontrada con ID: " + cmd.getVentaId()));
+        Venta venta = ventaRepository
+                .findById(cmd.getVentaId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Venta no encontrada con ID: " + cmd.getVentaId()));
 
         if (venta.isAnulada()) {
             throw new IllegalStateException("No se puede facturar una venta anulada.");
@@ -53,9 +52,8 @@ public class GenerarFacturaService {
         configRepo.save(cfg);
 
         // 4. Datos del comprador
-        String nitCliente = (cmd.getNitCliente() != null && !cmd.getNitCliente().isBlank())
-                ? cmd.getNitCliente()
-                : "Sin NIT";
+        String nitCliente =
+                (cmd.getNitCliente() != null && !cmd.getNitCliente().isBlank()) ? cmd.getNitCliente() : "Sin NIT";
 
         // Nombre en factura: prioridad al nombre personalizado del comando;
         // si no, nombre del cliente registrado; si no hay cliente (público general), "Consumidor Final".
@@ -84,8 +82,7 @@ public class GenerarFacturaService {
                 venta.getCantidad().getValor(),
                 venta.getPrecioUnitario().getValor(),
                 venta.calcularTotal().getValor(),
-                venta.getTipoPago()
-        );
+                venta.getTipoPago());
 
         Factura guardada = facturaRepository.save(factura);
         return toResponse(guardada);

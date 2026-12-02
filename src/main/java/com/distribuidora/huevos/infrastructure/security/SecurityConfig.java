@@ -1,6 +1,7 @@
 package com.distribuidora.huevos.infrastructure.security;
 
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,8 +16,6 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -34,51 +33,52 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-            .csrf(AbstractHttpConfigurer::disable)
-            // Deshabilitamos formLogin y httpBasic para evitar que Spring Security
-            // registre handlers en /login y /logout que producen 500 al no tener
-            // una vista configurada (usamos JWT, no sesiones).
-            .formLogin(AbstractHttpConfigurer::disable)
-            .httpBasic(AbstractHttpConfigurer::disable)
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            // ── Cabeceras de seguridad HTTP ───────────────────────────────────
-            .headers(headers -> headers
-                // Evita que el browser interprete el Content-Type distinto al declarado
-                .contentTypeOptions(opts -> {})
-                // Evita que la app sea embebida en iframes (clickjacking)
-                .frameOptions(frame -> frame.deny())
-                // Fuerza HTTPS en el browser durante 1 año (Railway ya usa TLS)
-                .httpStrictTransportSecurity(hsts -> hsts
-                    .includeSubDomains(true)
-                    .maxAgeInSeconds(31536000))
-                // Limita qué información se envía en el header Referer
-                .referrerPolicy(ref -> ref
-                    .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                // Content-Security-Policy: permite recursos solo del propio origen
-                .contentSecurityPolicy(csp -> csp
-                    .policyDirectives("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'"))
-            )
-            .authorizeHttpRequests(auth -> auth
-                // Endpoints públicos
-                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                .requestMatchers("/api/health").permitAll()
-                // Recursos estáticos del frontend (SPA)
-                .requestMatchers("/", "/index.html", "/assets/**", "/favicon.ico", "/vite.svg").permitAll()
-                // Todo lo demás en /api requiere autenticación
-                .requestMatchers("/api/**").authenticated()
-                // Cualquier otra ruta (SPA client-side routing) → pública
-                .anyRequest().permitAll()
-            )
-            .exceptionHandling(ex -> ex
-                .authenticationEntryPoint((request, response, authException) -> {
+        http.csrf(AbstractHttpConfigurer::disable)
+                // Deshabilitamos formLogin y httpBasic para evitar que Spring Security
+                // registre handlers en /login y /logout que producen 500 al no tener
+                // una vista configurada (usamos JWT, no sesiones).
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // ── Cabeceras de seguridad HTTP ───────────────────────────────────
+                .headers(
+                        headers -> headers
+                                // Evita que el browser interprete el Content-Type distinto al declarado
+                                .contentTypeOptions(opts -> {})
+                                // Evita que la app sea embebida en iframes (clickjacking)
+                                .frameOptions(frame -> frame.deny())
+                                // Fuerza HTTPS en el browser durante 1 año (Railway ya usa TLS)
+                                .httpStrictTransportSecurity(
+                                        hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000))
+                                // Limita qué información se envía en el header Referer
+                                .referrerPolicy(ref -> ref.policy(
+                                        ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                                // Content-Security-Policy: permite recursos solo del propio origen
+                                .contentSecurityPolicy(
+                                        csp -> csp.policyDirectives(
+                                                "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'")))
+                .authorizeHttpRequests(auth -> auth
+                        // Endpoints públicos
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login")
+                        .permitAll()
+                        .requestMatchers("/api/health")
+                        .permitAll()
+                        // Recursos estáticos del frontend (SPA)
+                        .requestMatchers("/", "/index.html", "/assets/**", "/favicon.ico", "/vite.svg")
+                        .permitAll()
+                        // Todo lo demás en /api requiere autenticación
+                        .requestMatchers("/api/**")
+                        .authenticated()
+                        // Cualquier otra ruta (SPA client-side routing) → pública
+                        .anyRequest()
+                        .permitAll())
+                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     response.setContentType("application/json;charset=UTF-8");
                     response.getWriter().write("{\"mensaje\":\"Sesión expirada. Inicia sesión nuevamente.\"}");
-                })
-            )
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                }))
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

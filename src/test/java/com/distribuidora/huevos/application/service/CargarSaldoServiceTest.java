@@ -1,8 +1,12 @@
 package com.distribuidora.huevos.application.service;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.distribuidora.huevos.application.dto.command.CargarSaldoCommand;
-import com.distribuidora.huevos.domain.entities.Cliente;
 import com.distribuidora.huevos.domain.entities.CargaSaldo;
+import com.distribuidora.huevos.domain.entities.Cliente;
 import com.distribuidora.huevos.domain.entities.Credito;
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
@@ -10,6 +14,8 @@ import com.distribuidora.huevos.domain.repositories.CargaSaldoRepository;
 import com.distribuidora.huevos.domain.repositories.ClienteRepository;
 import com.distribuidora.huevos.domain.repositories.CreditoRepository;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
+import java.math.BigDecimal;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,19 +24,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class CargarSaldoServiceTest {
 
-    @Mock private ClienteRepository    clienteRepository;
-    @Mock private CreditoRepository    creditoRepository;
-    @Mock private CargaSaldoRepository cargaSaldoRepository;
+    @Mock
+    private ClienteRepository clienteRepository;
+
+    @Mock
+    private CreditoRepository creditoRepository;
+
+    @Mock
+    private CargaSaldoRepository cargaSaldoRepository;
 
     @InjectMocks
     private CargarSaldoService service;
@@ -55,8 +59,7 @@ class CargarSaldoServiceTest {
 
         ArgumentCaptor<Credito> credCaptor = ArgumentCaptor.forClass(Credito.class);
         verify(creditoRepository).save(credCaptor.capture());
-        assertThat(credCaptor.getValue().getMontoTotal().getValor())
-                .isEqualByComparingTo("35000");
+        assertThat(credCaptor.getValue().getMontoTotal().getValor()).isEqualByComparingTo("35000");
     }
 
     @Test
@@ -71,8 +74,7 @@ class CargarSaldoServiceTest {
 
         ArgumentCaptor<Credito> credCaptor = ArgumentCaptor.forClass(Credito.class);
         verify(creditoRepository).save(credCaptor.capture());
-        assertThat(credCaptor.getValue().getMontoTotal().getValor())
-                .isEqualByComparingTo("45000");
+        assertThat(credCaptor.getValue().getMontoTotal().getValor()).isEqualByComparingTo("45000");
     }
 
     @Test
@@ -113,7 +115,7 @@ class CargarSaldoServiceTest {
                 .isInstanceOf(RecursoNoEncontradoException.class)
                 .hasMessageContaining("99");
 
-        verify(creditoRepository,    never()).save(any());
+        verify(creditoRepository, never()).save(any());
         verify(cargaSaldoRepository, never()).save(any());
     }
 

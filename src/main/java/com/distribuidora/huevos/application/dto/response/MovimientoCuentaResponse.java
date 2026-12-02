@@ -19,7 +19,7 @@ public class MovimientoCuentaResponse {
      */
     private String tipo;
 
-    private String     descripcion;
+    private String descripcion;
     private BigDecimal monto;
 
     /** true = genera deuda (débito); false = reduce deuda (crédito). */
@@ -27,28 +27,52 @@ public class MovimientoCuentaResponse {
 
     public MovimientoCuentaResponse() {}
 
-    public MovimientoCuentaResponse(LocalDateTime fecha, String tipo,
-                                     String descripcion, BigDecimal monto,
-                                     boolean esDebito) {
-        this.fecha       = fecha;
-        this.tipo        = tipo;
+    public MovimientoCuentaResponse(
+            LocalDateTime fecha, String tipo, String descripcion, BigDecimal monto, boolean esDebito) {
+        this.fecha = fecha;
+        this.tipo = tipo;
         this.descripcion = descripcion;
-        this.monto       = monto;
-        this.esDebito    = esDebito;
+        this.monto = monto;
+        this.esDebito = esDebito;
     }
 
-    public LocalDateTime getFecha()              { return fecha; }
-    public void setFecha(LocalDateTime fecha)    { this.fecha = fecha; }
+    public LocalDateTime getFecha() {
+        return fecha;
+    }
 
-    public String getTipo()                      { return tipo; }
-    public void setTipo(String tipo)             { this.tipo = tipo; }
+    public void setFecha(LocalDateTime fecha) {
+        this.fecha = fecha;
+    }
 
-    public String getDescripcion()                       { return descripcion; }
-    public void setDescripcion(String descripcion)       { this.descripcion = descripcion; }
+    public String getTipo() {
+        return tipo;
+    }
 
-    public BigDecimal getMonto()                 { return monto; }
-    public void setMonto(BigDecimal monto)       { this.monto = monto; }
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
 
-    public boolean isEsDebito()                  { return esDebito; }
-    public void setEsDebito(boolean esDebito)    { this.esDebito = esDebito; }
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public BigDecimal getMonto() {
+        return monto;
+    }
+
+    public void setMonto(BigDecimal monto) {
+        this.monto = monto;
+    }
+
+    public boolean isEsDebito() {
+        return esDebito;
+    }
+
+    public void setEsDebito(boolean esDebito) {
+        this.esDebito = esDebito;
+    }
 }

@@ -1,10 +1,17 @@
 package com.distribuidora.huevos.application.service;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.distribuidora.huevos.application.dto.response.JornadaResponse;
 import com.distribuidora.huevos.domain.entities.Jornada;
 import com.distribuidora.huevos.domain.enums.EstadoJornada;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.repositories.JornadaRepository;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -12,18 +19,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class LiquidarJornadaServiceTest {
 
-    @Mock private JornadaRepository jornadaRepository;
+    @Mock
+    private JornadaRepository jornadaRepository;
 
     @InjectMocks
     private LiquidarJornadaService service;

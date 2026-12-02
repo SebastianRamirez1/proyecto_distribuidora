@@ -26,21 +26,14 @@ public class CargarInventarioBulkService {
     public InventarioResponse ejecutar(CargarInventarioBulkCommand command) {
         Inventario inventario = inventarioRepository.findUnico();
 
-        if (command.getExtra() > 0)
-            inventario.agregar(TipoProducto.EXTRA, new Cantidad(command.getExtra()));
-        if (command.getAa() > 0)
-            inventario.agregar(TipoProducto.AA, new Cantidad(command.getAa()));
-        if (command.getA() > 0)
-            inventario.agregar(TipoProducto.A, new Cantidad(command.getA()));
-        if (command.getB() > 0)
-            inventario.agregar(TipoProducto.B, new Cantidad(command.getB()));
+        if (command.getExtra() > 0) inventario.agregar(TipoProducto.EXTRA, new Cantidad(command.getExtra()));
+        if (command.getAa() > 0) inventario.agregar(TipoProducto.AA, new Cantidad(command.getAa()));
+        if (command.getA() > 0) inventario.agregar(TipoProducto.A, new Cantidad(command.getA()));
+        if (command.getB() > 0) inventario.agregar(TipoProducto.B, new Cantidad(command.getB()));
 
         inventarioRepository.save(inventario);
 
         return new InventarioResponse(
-                inventario.getStockExtra(),
-                inventario.getStockAA(),
-                inventario.getStockA(),
-                inventario.getStockB());
+                inventario.getStockExtra(), inventario.getStockAA(), inventario.getStockA(), inventario.getStockB());
     }
 }

@@ -19,21 +19,20 @@ public class ActualizarPrecioClienteService {
     private final ClienteRepository clienteRepository;
     private final ClienteMapper clienteMapper;
 
-    public ActualizarPrecioClienteService(ClienteRepository clienteRepository,
-                                          ClienteMapper clienteMapper) {
+    public ActualizarPrecioClienteService(ClienteRepository clienteRepository, ClienteMapper clienteMapper) {
         this.clienteRepository = clienteRepository;
         this.clienteMapper = clienteMapper;
     }
 
     public ClienteResponse ejecutar(Long clienteId, ActualizarPrecioCommand command) {
-        Cliente cliente = clienteRepository.findById(clienteId)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "Cliente no encontrado con ID: " + clienteId));
+        Cliente cliente = clienteRepository
+                .findById(clienteId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado con ID: " + clienteId));
 
         if (cliente.getTipo() != TipoCliente.ESPECIAL) {
             throw new ClienteIncompletoException(
-                    "Solo se puede actualizar precio especial a clientes de tipo ESPECIAL. " +
-                    "Cliente '" + cliente.getNombre() + "' es de tipo " + cliente.getTipo());
+                    "Solo se puede actualizar precio especial a clientes de tipo ESPECIAL. " + "Cliente '"
+                            + cliente.getNombre() + "' es de tipo " + cliente.getTipo());
         }
 
         PrecioEspecial nuevoPrecio = new PrecioEspecial(

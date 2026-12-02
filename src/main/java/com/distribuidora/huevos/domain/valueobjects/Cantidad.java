@@ -1,7 +1,6 @@
 package com.distribuidora.huevos.domain.valueobjects;
 
 import com.distribuidora.huevos.domain.exceptions.CantidadInvalidaException;
-
 import java.util.Objects;
 
 public final class Cantidad {
@@ -10,8 +9,7 @@ public final class Cantidad {
 
     public Cantidad(int valor) {
         if (valor <= 0) {
-            throw new CantidadInvalidaException(
-                    "La cantidad debe ser mayor a 0, se recibió: " + valor);
+            throw new CantidadInvalidaException("La cantidad debe ser mayor a 0, se recibió: " + valor);
         }
         this.valor = valor;
     }

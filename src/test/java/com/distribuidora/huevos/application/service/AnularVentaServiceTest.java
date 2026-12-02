@@ -1,5 +1,9 @@
 package com.distribuidora.huevos.application.service;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.distribuidora.huevos.domain.entities.*;
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import com.distribuidora.huevos.domain.enums.TipoPago;
@@ -10,6 +14,9 @@ import com.distribuidora.huevos.domain.repositories.*;
 import com.distribuidora.huevos.domain.valueobjects.Cantidad;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import com.distribuidora.huevos.domain.valueobjects.Precio;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,21 +25,20 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class AnularVentaServiceTest {
 
-    @Mock private VentaRepository ventaRepository;
-    @Mock private InventarioRepository inventarioRepository;
-    @Mock private CajaRepository cajaRepository;
-    @Mock private CreditoRepository creditoRepository;
+    @Mock
+    private VentaRepository ventaRepository;
+
+    @Mock
+    private InventarioRepository inventarioRepository;
+
+    @Mock
+    private CajaRepository cajaRepository;
+
+    @Mock
+    private CreditoRepository creditoRepository;
 
     @InjectMocks
     private AnularVentaService service;
@@ -42,7 +48,7 @@ class AnularVentaServiceTest {
 
     @BeforeEach
     void setUp() {
-        cliente    = new Cliente(1L, "Juan", TipoCliente.NORMAL, null, null);
+        cliente = new Cliente(1L, "Juan", TipoCliente.NORMAL, null, null);
         inventario = new Inventario(1L, 10, 10, 10, 10);
     }
 
@@ -100,8 +106,7 @@ class AnularVentaServiceTest {
         service.ejecutar(1L);
 
         // Caja tenía S/50.00; al revertir S/8.00 debe quedar S/42.00
-        assertThat(cajaCaptor.getValue().getTotalEfectivo().getValor())
-                .isEqualByComparingTo("42.00");
+        assertThat(cajaCaptor.getValue().getTotalEfectivo().getValor()).isEqualByComparingTo("42.00");
     }
 
     // ── flujo fiado ───────────────────────────────────────────────────────────
@@ -122,8 +127,7 @@ class AnularVentaServiceTest {
         service.ejecutar(2L);
 
         // La deuda de S/8.00 fue revertida → montoTotal queda en 0
-        assertThat(creditoCaptor.getValue().getMontoTotal().getValor())
-                .isEqualByComparingTo("0.00");
+        assertThat(creditoCaptor.getValue().getMontoTotal().getValor()).isEqualByComparingTo("0.00");
     }
 
     @Test
@@ -146,9 +150,15 @@ class AnularVentaServiceTest {
     @Test
     void anularVentaPublicoGeneralNoTocaCreditos() {
         // Venta al público general: cliente es null → no existe crédito que revertir
-        Venta venta = new Venta(5L, null, TipoProducto.EXTRA,
-                new Cantidad(2), Precio.de("4.00"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        Venta venta = new Venta(
+                5L,
+                null,
+                TipoProducto.EXTRA,
+                new Cantidad(2),
+                Precio.de("4.00"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
 
         when(ventaRepository.findById(5L)).thenReturn(Optional.of(venta));
         when(inventarioRepository.findUnico()).thenReturn(inventario);
@@ -163,15 +173,21 @@ class AnularVentaServiceTest {
 
     @Test
     void anularVentaPublicoGeneralRestauraStockCorrectamente() {
-        Venta venta = new Venta(6L, null, TipoProducto.AA,
-                new Cantidad(4), Precio.de("3.60"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        Venta venta = new Venta(
+                6L,
+                null,
+                TipoProducto.AA,
+                new Cantidad(4),
+                Precio.de("3.60"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
 
         when(ventaRepository.findById(6L)).thenReturn(Optional.of(venta));
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
 
         ArgumentCaptor<Inventario> invCaptor = ArgumentCaptor.forClass(Inventario.class);
-        when(inventarioRepository.findUnico()).thenReturn(inventario);  // stockAA = 10
+        when(inventarioRepository.findUnico()).thenReturn(inventario); // stockAA = 10
         when(inventarioRepository.save(invCaptor.capture())).thenAnswer(inv -> inv.getArgument(0));
 
         service.ejecutar(6L);
@@ -208,9 +224,15 @@ class AnularVentaServiceTest {
     @Test
     void anularVentaMediaExtraRestaura0punto5PorUnidad() {
         // Venta de 2 EXTRA_MEDIA → al anular, stock recupera 1.0 (no 2.0)
-        Venta venta = new Venta(10L, cliente, TipoProducto.EXTRA_MEDIA,
-                new Cantidad(2), Precio.de("2.00"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        Venta venta = new Venta(
+                10L,
+                cliente,
+                TipoProducto.EXTRA_MEDIA,
+                new Cantidad(2),
+                Precio.de("2.00"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
 
         when(ventaRepository.findById(10L)).thenReturn(Optional.of(venta));
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
@@ -228,9 +250,15 @@ class AnularVentaServiceTest {
     @Test
     void anularVentaMediaAARestaura0punto5PorUnidad() {
         // Venta de 1 AA_MEDIA → al anular, stock AA recupera 0.5
-        Venta venta = new Venta(11L, cliente, TipoProducto.AA_MEDIA,
-                new Cantidad(1), Precio.de("1.80"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        Venta venta = new Venta(
+                11L,
+                cliente,
+                TipoProducto.AA_MEDIA,
+                new Cantidad(1),
+                Precio.de("1.80"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
 
         when(ventaRepository.findById(11L)).thenReturn(Optional.of(venta));
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
@@ -248,12 +276,26 @@ class AnularVentaServiceTest {
     // ── helpers ───────────────────────────────────────────────────────────────
 
     private Venta ventaEfectivo(Long id, TipoProducto tipo, int cantidad, String precio) {
-        return new Venta(id, cliente, tipo, new Cantidad(cantidad),
-                Precio.de(precio), Precio.cero(), TipoPago.EFECTIVO, LocalDateTime.now());
+        return new Venta(
+                id,
+                cliente,
+                tipo,
+                new Cantidad(cantidad),
+                Precio.de(precio),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
     }
 
     private Venta ventaFiado(Long id, TipoProducto tipo, int cantidad, String precio) {
-        return new Venta(id, cliente, tipo, new Cantidad(cantidad),
-                Precio.de(precio), Precio.cero(), TipoPago.FIADO, LocalDateTime.now());
+        return new Venta(
+                id,
+                cliente,
+                tipo,
+                new Cantidad(cantidad),
+                Precio.de(precio),
+                Precio.cero(),
+                TipoPago.FIADO,
+                LocalDateTime.now());
     }
 }

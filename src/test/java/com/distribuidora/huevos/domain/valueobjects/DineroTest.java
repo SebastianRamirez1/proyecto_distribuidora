@@ -1,10 +1,9 @@
 package com.distribuidora.huevos.domain.valueobjects;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.*;
 
 import java.math.BigDecimal;
-
-import static org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class DineroTest {
 
@@ -23,8 +22,7 @@ class DineroTest {
 
     @Test
     void nuloLanzaExcepcion() {
-        assertThatThrownBy(() -> new Dinero(null))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new Dinero(null)).isInstanceOf(NullPointerException.class);
     }
 
     @Test
@@ -82,7 +80,8 @@ class DineroTest {
 
     @Test
     void esMayorQueRetornaTrueCuandoEsMayor() {
-        assertThat(Dinero.de(new BigDecimal("10.00")).esMayorQue(Dinero.de(new BigDecimal("5.00")))).isTrue();
+        assertThat(Dinero.de(new BigDecimal("10.00")).esMayorQue(Dinero.de(new BigDecimal("5.00"))))
+                .isTrue();
     }
 
     @Test
@@ -93,7 +92,8 @@ class DineroTest {
 
     @Test
     void esMayorQueRetornaFalseCuandoEsMenor() {
-        assertThat(Dinero.de(new BigDecimal("3.00")).esMayorQue(Dinero.de(new BigDecimal("5.00")))).isFalse();
+        assertThat(Dinero.de(new BigDecimal("3.00")).esMayorQue(Dinero.de(new BigDecimal("5.00"))))
+                .isFalse();
     }
 
     // ── equals / hashCode ────────────────────────────────────────────────────
@@ -107,7 +107,6 @@ class DineroTest {
 
     @Test
     void equalsRetornaFalsePorValoresDiferentes() {
-        assertThat(Dinero.de(new BigDecimal("10.00")))
-                .isNotEqualTo(Dinero.de(new BigDecimal("10.01")));
+        assertThat(Dinero.de(new BigDecimal("10.00"))).isNotEqualTo(Dinero.de(new BigDecimal("10.01")));
     }
 }

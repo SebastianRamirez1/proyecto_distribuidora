@@ -1,10 +1,10 @@
 package com.distribuidora.huevos.infrastructure.security;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.mock.env.MockEnvironment;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
 
 class SecretoLocalTest {
 
@@ -50,7 +50,7 @@ class SecretoLocalTest {
 
     @Test
     void tokenFirmadoConOtroSecretoEsRechazado() {
-        JwtUtil emisor   = new JwtUtil("", 60_000, new MockEnvironment());
+        JwtUtil emisor = new JwtUtil("", 60_000, new MockEnvironment());
         JwtUtil receptor = new JwtUtil("", 60_000, new MockEnvironment());
 
         assertThat(receptor.esValido(emisor.generarToken("admin"))).isFalse();

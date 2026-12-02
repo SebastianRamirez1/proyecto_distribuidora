@@ -18,13 +18,14 @@ public class JornadaController {
     private final CerrarJornadaService cerrar;
     private final JornadaRepository jornadaRepository;
 
-    public JornadaController(ObtenerJornadaActivaService obtenerActiva,
-                              LiquidarJornadaService liquidar,
-                              CerrarJornadaService cerrar,
-                              JornadaRepository jornadaRepository) {
-        this.obtenerActiva    = obtenerActiva;
-        this.liquidar         = liquidar;
-        this.cerrar           = cerrar;
+    public JornadaController(
+            ObtenerJornadaActivaService obtenerActiva,
+            LiquidarJornadaService liquidar,
+            CerrarJornadaService cerrar,
+            JornadaRepository jornadaRepository) {
+        this.obtenerActiva = obtenerActiva;
+        this.liquidar = liquidar;
+        this.cerrar = cerrar;
         this.jornadaRepository = jornadaRepository;
     }
 
@@ -34,8 +35,9 @@ public class JornadaController {
      */
     @GetMapping("/estado")
     public ResponseEntity<JornadasEstadoResponse> getEstado() {
-        JornadaResponse abierta  = obtenerActiva.ejecutar();
-        JornadaResponse enCierre = jornadaRepository.findEnCierre()
+        JornadaResponse abierta = obtenerActiva.ejecutar();
+        JornadaResponse enCierre = jornadaRepository
+                .findEnCierre()
                 .map(ObtenerJornadaActivaService::toResponse)
                 .orElse(null);
         return ResponseEntity.ok(new JornadasEstadoResponse(abierta, enCierre));
