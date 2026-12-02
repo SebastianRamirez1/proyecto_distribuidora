@@ -1,0 +1,13 @@
+# Excepciones revisadas a mano para OSV-Scanner (job SCA del CI).
+# Cada entrada debe tener motivo y fecha de caducidad: al vencer, el CI
+# vuelve a fallar y hay que revisar de nuevo (directriz 05_seguridad).
+
+[[IgnoredVulns]]
+id = "GHSA-pc63-qcmh-9cmg"
+ignoreUntil = 2027-03-01
+reason = "spring-webmvc: path traversal en XsltView. La app no usa XsltView. Solo se corrige en Spring 7 (Spring Boot 4); se resuelve con la migración a Boot 4."
+
+[[IgnoredVulns]]
+id = "GHSA-j9f9-w8pj-32f8"
+ignoreUntil = 2027-03-01
+reason = "spring-webmvc: corrupción de streams Server-Sent Events. La app no usa SseEmitter ni text/event-stream. Solo se corrige en Spring 7 (Spring Boot 4)."
