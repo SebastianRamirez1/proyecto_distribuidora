@@ -12,14 +12,13 @@ import com.distribuidora.huevos.domain.repositories.ConfiguracionFacturaReposito
 import com.distribuidora.huevos.domain.repositories.FacturaRepository;
 import com.distribuidora.huevos.infrastructure.pdf.FacturaPdfGenerator;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/facturas")
@@ -33,13 +32,14 @@ public class FacturaController {
     private final ConfiguracionFacturaRepository configRepo;
     private final FacturaPdfGenerator pdfGenerator;
 
-    public FacturaController(GenerarFacturaService generarService,
-                              ListarFacturasService listarService,
-                              ObtenerConfiguracionFacturaService obtenerConfigService,
-                              ActualizarConfiguracionFacturaService actualizarConfigService,
-                              FacturaRepository facturaRepository,
-                              ConfiguracionFacturaRepository configRepo,
-                              FacturaPdfGenerator pdfGenerator) {
+    public FacturaController(
+            GenerarFacturaService generarService,
+            ListarFacturasService listarService,
+            ObtenerConfiguracionFacturaService obtenerConfigService,
+            ActualizarConfiguracionFacturaService actualizarConfigService,
+            FacturaRepository facturaRepository,
+            ConfiguracionFacturaRepository configRepo,
+            FacturaPdfGenerator pdfGenerator) {
         this.generarService = generarService;
         this.listarService = listarService;
         this.obtenerConfigService = obtenerConfigService;
@@ -57,8 +57,7 @@ public class FacturaController {
     }
 
     @PutMapping("/configuracion")
-    public ConfiguracionFacturaResponse actualizarConfiguracion(
-            @Valid @RequestBody ConfigurarFacturaCommand cmd) {
+    public ConfiguracionFacturaResponse actualizarConfiguracion(@Valid @RequestBody ConfigurarFacturaCommand cmd) {
         return actualizarConfigService.ejecutar(cmd);
     }
 
@@ -79,19 +78,18 @@ public class FacturaController {
 
     @GetMapping("/{id}/pdf")
     public ResponseEntity<byte[]> descargarPdf(@PathVariable Long id) {
-        Factura factura = facturaRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "Factura no encontrada con ID: " + id));
+        Factura factura = facturaRepository
+                .findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Factura no encontrada con ID: " + id));
 
         ConfiguracionFactura cfg = configRepo.findUnica();
         byte[] pdf = pdfGenerator.generar(factura, cfg);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDisposition(
-                ContentDisposition.attachment()
-                        .filename("factura-" + factura.getNumero() + ".pdf")
-                        .build());
+        headers.setContentDisposition(ContentDisposition.attachment()
+                .filename("factura-" + factura.getNumero() + ".pdf")
+                .build());
         headers.setContentLength(pdf.length);
 
         return ResponseEntity.ok().headers(headers).body(pdf);

@@ -1,9 +1,13 @@
 package com.distribuidora.huevos.application.service;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.distribuidora.huevos.domain.entities.Cliente;
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.*;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,20 +16,26 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class EliminarClienteServiceTest {
 
-    @Mock private ClienteRepository    clienteRepository;
-    @Mock private FacturaRepository    facturaRepository;
-    @Mock private VentaRepository      ventaRepository;
-    @Mock private AbonoRepository      abonoRepository;
-    @Mock private CargaSaldoRepository cargaSaldoRepository;
-    @Mock private CreditoRepository    creditoRepository;
+    @Mock
+    private ClienteRepository clienteRepository;
+
+    @Mock
+    private FacturaRepository facturaRepository;
+
+    @Mock
+    private VentaRepository ventaRepository;
+
+    @Mock
+    private AbonoRepository abonoRepository;
+
+    @Mock
+    private CargaSaldoRepository cargaSaldoRepository;
+
+    @Mock
+    private CreditoRepository creditoRepository;
 
     @InjectMocks
     private EliminarClienteService service;
@@ -60,8 +70,7 @@ class EliminarClienteServiceTest {
                 abonoRepository,
                 cargaSaldoRepository,
                 creditoRepository,
-                clienteRepository
-        );
+                clienteRepository);
         orden.verify(facturaRepository).deleteByClienteId(5L);
         orden.verify(ventaRepository).deleteByClienteId(5L);
         orden.verify(abonoRepository).deleteByClienteId(5L);
@@ -97,14 +106,13 @@ class EliminarClienteServiceTest {
     void clienteNoEncontradoNoEliminaNada() {
         when(clienteRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.ejecutar(99L))
-                .isInstanceOf(RecursoNoEncontradoException.class);
+        assertThatThrownBy(() -> service.ejecutar(99L)).isInstanceOf(RecursoNoEncontradoException.class);
 
-        verify(facturaRepository,     never()).deleteByClienteId(any());
-        verify(ventaRepository,       never()).deleteByClienteId(any());
-        verify(abonoRepository,       never()).deleteByClienteId(any());
-        verify(cargaSaldoRepository,  never()).deleteByClienteId(any());
-        verify(creditoRepository,     never()).deleteByClienteId(any());
-        verify(clienteRepository,     never()).deleteById(any());
+        verify(facturaRepository, never()).deleteByClienteId(any());
+        verify(ventaRepository, never()).deleteByClienteId(any());
+        verify(abonoRepository, never()).deleteByClienteId(any());
+        verify(cargaSaldoRepository, never()).deleteByClienteId(any());
+        verify(creditoRepository, never()).deleteByClienteId(any());
+        verify(clienteRepository, never()).deleteById(any());
     }
 }

@@ -5,7 +5,6 @@ import com.distribuidora.huevos.domain.enums.TipoProducto;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-
 import java.math.BigDecimal;
 
 public class RegistrarVentaCommand {
@@ -34,21 +33,51 @@ public class RegistrarVentaCommand {
 
     public RegistrarVentaCommand() {}
 
-    public Long getClienteId() { return clienteId; }
-    public void setClienteId(Long clienteId) { this.clienteId = clienteId; }
+    public Long getClienteId() {
+        return clienteId;
+    }
 
-    public TipoProducto getTipoProducto() { return tipoProducto; }
-    public void setTipoProducto(TipoProducto tipoProducto) { this.tipoProducto = tipoProducto; }
+    public void setClienteId(Long clienteId) {
+        this.clienteId = clienteId;
+    }
 
-    public int getCantidad() { return cantidad; }
-    public void setCantidad(int cantidad) { this.cantidad = cantidad; }
+    public TipoProducto getTipoProducto() {
+        return tipoProducto;
+    }
 
-    public TipoPago getTipoPago() { return tipoPago; }
-    public void setTipoPago(TipoPago tipoPago) { this.tipoPago = tipoPago; }
+    public void setTipoProducto(TipoProducto tipoProducto) {
+        this.tipoProducto = tipoProducto;
+    }
 
-    public BigDecimal getPrecioManual() { return precioManual; }
-    public void setPrecioManual(BigDecimal precioManual) { this.precioManual = precioManual; }
+    public int getCantidad() {
+        return cantidad;
+    }
 
-    public Long getJornadaId() { return jornadaId; }
-    public void setJornadaId(Long jornadaId) { this.jornadaId = jornadaId; }
+    public void setCantidad(int cantidad) {
+        this.cantidad = cantidad;
+    }
+
+    public TipoPago getTipoPago() {
+        return tipoPago;
+    }
+
+    public void setTipoPago(TipoPago tipoPago) {
+        this.tipoPago = tipoPago;
+    }
+
+    public BigDecimal getPrecioManual() {
+        return precioManual;
+    }
+
+    public void setPrecioManual(BigDecimal precioManual) {
+        this.precioManual = precioManual;
+    }
+
+    public Long getJornadaId() {
+        return jornadaId;
+    }
+
+    public void setJornadaId(Long jornadaId) {
+        this.jornadaId = jornadaId;
+    }
 }

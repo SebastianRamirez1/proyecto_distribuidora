@@ -4,11 +4,10 @@ import com.distribuidora.huevos.application.dto.response.ReporteCajaResponse;
 import com.distribuidora.huevos.domain.entities.Caja;
 import com.distribuidora.huevos.domain.repositories.CajaRepository;
 import com.distribuidora.huevos.domain.repositories.VentaRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
@@ -17,15 +16,15 @@ public class GenerarReporteCajaService {
     private final CajaRepository cajaRepository;
     private final VentaRepository ventaRepository;
 
-    public GenerarReporteCajaService(CajaRepository cajaRepository,
-                                     VentaRepository ventaRepository) {
+    public GenerarReporteCajaService(CajaRepository cajaRepository, VentaRepository ventaRepository) {
         this.cajaRepository = cajaRepository;
         this.ventaRepository = ventaRepository;
     }
 
     public ReporteCajaResponse ejecutar(LocalDate fecha) {
         BigDecimal ganancia = ventaRepository.calcularGananciaPorFecha(fecha);
-        return cajaRepository.findByFecha(fecha)
+        return cajaRepository
+                .findByFecha(fecha)
                 .map(caja -> toResponse(caja, ganancia))
                 .orElse(cajaVacia(fecha));
     }

@@ -1,7 +1,6 @@
 package com.distribuidora.huevos.domain.entities;
 
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
-
 import java.time.LocalDateTime;
 
 /**
@@ -11,19 +10,18 @@ import java.time.LocalDateTime;
  */
 public class CargaSaldo {
 
-    private final Long          id;
-    private final Long          clienteId;
-    private final Dinero        monto;
-    private final String        descripcion;
+    private final Long id;
+    private final Long clienteId;
+    private final Dinero monto;
+    private final String descripcion;
     private final LocalDateTime fecha;
 
-    public CargaSaldo(Long id, Long clienteId, Dinero monto,
-                      String descripcion, LocalDateTime fecha) {
-        this.id          = id;
-        this.clienteId   = clienteId;
-        this.monto       = monto;
+    public CargaSaldo(Long id, Long clienteId, Dinero monto, String descripcion, LocalDateTime fecha) {
+        this.id = id;
+        this.clienteId = clienteId;
+        this.monto = monto;
         this.descripcion = descripcion;
-        this.fecha       = fecha;
+        this.fecha = fecha;
     }
 
     /** Factory para registrar una nueva carga (id asignado por la BD). */
@@ -31,9 +29,23 @@ public class CargaSaldo {
         return new CargaSaldo(null, clienteId, monto, descripcion, LocalDateTime.now());
     }
 
-    public Long          getId()          { return id; }
-    public Long          getClienteId()   { return clienteId; }
-    public Dinero        getMonto()       { return monto; }
-    public String        getDescripcion() { return descripcion; }
-    public LocalDateTime getFecha()       { return fecha; }
+    public Long getId() {
+        return id;
+    }
+
+    public Long getClienteId() {
+        return clienteId;
+    }
+
+    public Dinero getMonto() {
+        return monto;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public LocalDateTime getFecha() {
+        return fecha;
+    }
 }

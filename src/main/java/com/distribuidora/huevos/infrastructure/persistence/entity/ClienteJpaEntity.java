@@ -2,11 +2,10 @@ package com.distribuidora.huevos.infrastructure.persistence.entity;
 
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.math.BigDecimal;
 
 @Entity
 @Table(name = "clientes")

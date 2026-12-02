@@ -5,10 +5,9 @@ import com.distribuidora.huevos.domain.enums.TipoPago;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.exceptions.VentaOperacionException;
 import com.distribuidora.huevos.domain.repositories.*;
+import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
 
 @Service
 @Transactional
@@ -19,10 +18,11 @@ public class AnularVentaService {
     private final CajaRepository cajaRepository;
     private final CreditoRepository creditoRepository;
 
-    public AnularVentaService(VentaRepository ventaRepository,
-                              InventarioRepository inventarioRepository,
-                              CajaRepository cajaRepository,
-                              CreditoRepository creditoRepository) {
+    public AnularVentaService(
+            VentaRepository ventaRepository,
+            InventarioRepository inventarioRepository,
+            CajaRepository cajaRepository,
+            CreditoRepository creditoRepository) {
         this.ventaRepository = ventaRepository;
         this.inventarioRepository = inventarioRepository;
         this.cajaRepository = cajaRepository;
@@ -31,14 +31,13 @@ public class AnularVentaService {
 
     public void ejecutar(Long ventaId) {
         // 1. Buscar la venta
-        Venta venta = ventaRepository.findById(ventaId)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "Venta no encontrada con ID: " + ventaId));
+        Venta venta = ventaRepository
+                .findById(ventaId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Venta no encontrada con ID: " + ventaId));
 
         // 2. Validar que no esté ya anulada
         if (venta.isAnulada()) {
-            throw new VentaOperacionException(
-                    "La venta #" + ventaId + " ya fue anulada anteriormente.");
+            throw new VentaOperacionException("La venta #" + ventaId + " ya fue anulada anteriormente.");
         }
 
         // 3. Marcar como anulada y persistir
@@ -59,11 +58,10 @@ public class AnularVentaService {
 
         // 6. Si era fiado, revertir deuda del crédito (cliente puede ser null si es público general)
         if (venta.getTipoPago() == TipoPago.FIADO && venta.getCliente() != null) {
-            creditoRepository.findByClienteId(venta.getCliente().getId())
-                    .ifPresent(credito -> {
-                        credito.revertirDeuda(venta.calcularTotal());
-                        creditoRepository.save(credito);
-                    });
+            creditoRepository.findByClienteId(venta.getCliente().getId()).ifPresent(credito -> {
+                credito.revertirDeuda(venta.calcularTotal());
+                creditoRepository.save(credito);
+            });
         }
     }
 }

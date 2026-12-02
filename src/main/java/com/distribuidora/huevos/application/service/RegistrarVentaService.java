@@ -10,13 +10,12 @@ import com.distribuidora.huevos.domain.exceptions.PrecioInvalidoException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.*;
 import com.distribuidora.huevos.domain.valueobjects.*;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
@@ -32,15 +31,16 @@ public class RegistrarVentaService {
     private final JornadaRepository jornadaRepository;
     private final VentaMapper ventaMapper;
 
-    public RegistrarVentaService(ClienteRepository clienteRepository,
-                                 VentaRepository ventaRepository,
-                                 InventarioRepository inventarioRepository,
-                                 CajaRepository cajaRepository,
-                                 CreditoRepository creditoRepository,
-                                 PrecioPublicoRepository precioPublicoRepository,
-                                 PrecioCostoRepository precioCostoRepository,
-                                 JornadaRepository jornadaRepository,
-                                 VentaMapper ventaMapper) {
+    public RegistrarVentaService(
+            ClienteRepository clienteRepository,
+            VentaRepository ventaRepository,
+            InventarioRepository inventarioRepository,
+            CajaRepository cajaRepository,
+            CreditoRepository creditoRepository,
+            PrecioPublicoRepository precioPublicoRepository,
+            PrecioCostoRepository precioCostoRepository,
+            JornadaRepository jornadaRepository,
+            VentaMapper ventaMapper) {
         this.clienteRepository = clienteRepository;
         this.ventaRepository = ventaRepository;
         this.inventarioRepository = inventarioRepository;
@@ -60,7 +60,8 @@ public class RegistrarVentaService {
         // clienteId null = venta al público general (precio público, sin fiado)
         Cliente cliente = null;
         if (command.getClienteId() != null) {
-            cliente = clienteRepository.findById(command.getClienteId())
+            cliente = clienteRepository
+                    .findById(command.getClienteId())
                     .orElseThrow(() -> new RecursoNoEncontradoException(
                             "Cliente no encontrado con ID: " + command.getClienteId()));
         }
@@ -75,14 +76,14 @@ public class RegistrarVentaService {
         Precio precioUnitario = (command.getPrecioManual() != null)
                 ? Precio.de(command.getPrecioManual())
                 : (cliente != null)
-                    ? cliente.calcularPrecio(command.getTipoProducto(), cantidad, precioPublico)
-                    : precioPublico.obtenerPrecio(command.getTipoProducto());
+                        ? cliente.calcularPrecio(command.getTipoProducto(), cantidad, precioPublico)
+                        : precioPublico.obtenerPrecio(command.getTipoProducto());
 
         // Guardia: precio cero indica que los precios públicos no han sido configurados.
         if (precioUnitario.getValor().compareTo(BigDecimal.ZERO) == 0) {
             throw new PrecioInvalidoException(
-                    "El precio para canastas " + command.getTipoProducto().name() +
-                    " es S/ 0.00. Configura los precios en el módulo de Precios antes de registrar ventas.");
+                    "El precio para canastas " + command.getTipoProducto().name()
+                            + " es S/ 0.00. Configura los precios en el módulo de Precios antes de registrar ventas.");
         }
 
         // Costo de liquidación vigente al momento de la venta (puede ser 0 si no configurado)
@@ -97,19 +98,28 @@ public class RegistrarVentaService {
         // - Si no → usar la jornada ABIERTA actualmente
         LocalDate fechaJornada;
         if (command.getJornadaId() != null) {
-            fechaJornada = jornadaRepository.findById(command.getJornadaId())
+            fechaJornada = jornadaRepository
+                    .findById(command.getJornadaId())
                     .map(com.distribuidora.huevos.domain.entities.Jornada::getFecha)
                     .orElseThrow(() -> new RecursoNoEncontradoException(
                             "Jornada no encontrada con ID: " + command.getJornadaId()));
         } else {
-            fechaJornada = jornadaRepository.findActiva()
+            fechaJornada = jornadaRepository
+                    .findActiva()
                     .map(com.distribuidora.huevos.domain.entities.Jornada::getFecha)
                     .orElse(LocalDate.now());
         }
         LocalDateTime fechaVenta = LocalDateTime.of(fechaJornada, LocalTime.now());
 
-        Venta venta = new Venta(null, cliente, command.getTipoProducto(), cantidad,
-                precioUnitario, costoUnitario, command.getTipoPago(), fechaVenta);
+        Venta venta = new Venta(
+                null,
+                cliente,
+                command.getTipoProducto(),
+                cantidad,
+                precioUnitario,
+                costoUnitario,
+                command.getTipoPago(),
+                fechaVenta);
         venta = ventaRepository.save(venta);
 
         registrarEnCaja(venta);
@@ -129,8 +139,8 @@ public class RegistrarVentaService {
     }
 
     private void registrarCredito(Cliente cliente, Dinero monto) {
-        Credito credito = creditoRepository.findByClienteId(cliente.getId())
-                .orElse(Credito.nuevo(cliente, Dinero.cero()));
+        Credito credito =
+                creditoRepository.findByClienteId(cliente.getId()).orElse(Credito.nuevo(cliente, Dinero.cero()));
         credito.agregarDeuda(monto);
         creditoRepository.save(credito);
     }

@@ -1,5 +1,9 @@
 package com.distribuidora.huevos.application.service;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.distribuidora.huevos.application.dto.command.RegistrarAbonoCommand;
 import com.distribuidora.huevos.domain.entities.Abono;
 import com.distribuidora.huevos.domain.entities.Caja;
@@ -14,6 +18,10 @@ import com.distribuidora.huevos.domain.repositories.CajaRepository;
 import com.distribuidora.huevos.domain.repositories.CreditoRepository;
 import com.distribuidora.huevos.domain.repositories.JornadaRepository;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,22 +30,20 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class RegistrarAbonoServiceTest {
 
-    @Mock private CreditoRepository creditoRepository;
-    @Mock private CajaRepository cajaRepository;
-    @Mock private AbonoRepository abonoRepository;
-    @Mock private JornadaRepository jornadaRepository;
+    @Mock
+    private CreditoRepository creditoRepository;
+
+    @Mock
+    private CajaRepository cajaRepository;
+
+    @Mock
+    private AbonoRepository abonoRepository;
+
+    @Mock
+    private JornadaRepository jornadaRepository;
 
     @InjectMocks
     private RegistrarAbonoService service;
@@ -53,8 +59,12 @@ class RegistrarAbonoServiceTest {
         credito = Credito.nuevo(cliente, Dinero.de(new BigDecimal("100000.00")));
 
         // Jornada activa por defecto para todos los tests que no pasan jornadaId
-        Jornada jornadaActiva = new Jornada(1L, FECHA_JORNADA, com.distribuidora.huevos.domain.enums.EstadoJornada.ABIERTA,
-                LocalDateTime.now(), null);
+        Jornada jornadaActiva = new Jornada(
+                1L,
+                FECHA_JORNADA,
+                com.distribuidora.huevos.domain.enums.EstadoJornada.ABIERTA,
+                LocalDateTime.now(),
+                null);
         lenient().when(jornadaRepository.findActiva()).thenReturn(Optional.of(jornadaActiva));
     }
 
@@ -167,9 +177,12 @@ class RegistrarAbonoServiceTest {
     @Test
     void abonoConJornadaIdUsaFechaDeEsaJornada() {
         LocalDate fechaAnterior = LocalDate.of(2026, 1, 10);
-        Jornada jornadaAnterior = new Jornada(99L, fechaAnterior,
+        Jornada jornadaAnterior = new Jornada(
+                99L,
+                fechaAnterior,
                 com.distribuidora.huevos.domain.enums.EstadoJornada.EN_CIERRE,
-                LocalDateTime.now().minusDays(1), null);
+                LocalDateTime.now().minusDays(1),
+                null);
 
         when(creditoRepository.findByClienteId(1L)).thenReturn(Optional.of(credito));
         when(jornadaRepository.findById(99L)).thenReturn(Optional.of(jornadaAnterior));

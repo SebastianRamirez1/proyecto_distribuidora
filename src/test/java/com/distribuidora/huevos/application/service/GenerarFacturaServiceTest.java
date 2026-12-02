@@ -1,5 +1,9 @@
 package com.distribuidora.huevos.application.service;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.distribuidora.huevos.application.dto.command.GenerarFacturaCommand;
 import com.distribuidora.huevos.application.dto.response.FacturaResponse;
 import com.distribuidora.huevos.domain.entities.*;
@@ -10,6 +14,9 @@ import com.distribuidora.huevos.domain.repositories.FacturaRepository;
 import com.distribuidora.huevos.domain.repositories.VentaRepository;
 import com.distribuidora.huevos.domain.valueobjects.Cantidad;
 import com.distribuidora.huevos.domain.valueobjects.Precio;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,20 +25,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class GenerarFacturaServiceTest {
 
-    @Mock private VentaRepository ventaRepository;
-    @Mock private FacturaRepository facturaRepository;
-    @Mock private ConfiguracionFacturaRepository configRepo;
+    @Mock
+    private VentaRepository ventaRepository;
+
+    @Mock
+    private FacturaRepository facturaRepository;
+
+    @Mock
+    private ConfiguracionFacturaRepository configRepo;
 
     @InjectMocks
     private GenerarFacturaService service;
@@ -45,20 +49,41 @@ class GenerarFacturaServiceTest {
     void setUp() {
         cliente = new Cliente(1L, "Tienda La Esperanza", TipoCliente.NORMAL, null, null);
 
-        ventaConCliente = new Venta(10L, cliente, TipoProducto.EXTRA,
-                new Cantidad(2), Precio.de("17000"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        ventaConCliente = new Venta(
+                10L,
+                cliente,
+                TipoProducto.EXTRA,
+                new Cantidad(2),
+                Precio.de("17000"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
 
         // Venta al público general: cliente null
-        ventaPublicoGeneral = new Venta(20L, null, TipoProducto.AA,
-                new Cantidad(1), Precio.de("14500"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        ventaPublicoGeneral = new Venta(
+                20L,
+                null,
+                TipoProducto.AA,
+                new Cantidad(1),
+                Precio.de("14500"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
 
-        config = new ConfiguracionFactura(1L,
-                "Distribuidora La Golondrina", "900123456-7",
-                "Cra 5 N° 12-34", "Bogotá", "3001234567",
-                "No responsable de IVA", "18764000001",
-                null, "FAC", 1, 9999, 1);
+        config = new ConfiguracionFactura(
+                1L,
+                "Distribuidora La Golondrina",
+                "900123456-7",
+                "Cra 5 N° 12-34",
+                "Bogotá",
+                "3001234567",
+                "No responsable de IVA",
+                "18764000001",
+                null,
+                "FAC",
+                1,
+                9999,
+                1);
     }
 
     // ── nombre en factura ─────────────────────────────────────────────────────
@@ -75,11 +100,21 @@ class GenerarFacturaServiceTest {
         when(configRepo.save(any())).thenReturn(config);
         when(facturaRepository.save(captor.capture())).thenAnswer(inv -> {
             Factura f = inv.getArgument(0);
-            return new Factura(100L, f.getNumero(), f.getVentaId(), f.getClienteId(),
-                    f.getFechaEmision(), f.getTipo(), f.getEstado(),
-                    f.getNombreCliente(), f.getNitCliente(),
-                    f.getTipoProducto(), f.getCantidad(),
-                    f.getPrecioUnitario(), f.getTotal(), f.getTipoPago());
+            return new Factura(
+                    100L,
+                    f.getNumero(),
+                    f.getVentaId(),
+                    f.getClienteId(),
+                    f.getFechaEmision(),
+                    f.getTipo(),
+                    f.getEstado(),
+                    f.getNombreCliente(),
+                    f.getNitCliente(),
+                    f.getTipoProducto(),
+                    f.getCantidad(),
+                    f.getPrecioUnitario(),
+                    f.getTotal(),
+                    f.getTipoPago());
         });
 
         GenerarFacturaCommand cmd = cmd(10L, "Juan Carlos Gomez", null);
@@ -98,11 +133,21 @@ class GenerarFacturaServiceTest {
         ArgumentCaptor<Factura> captor = ArgumentCaptor.forClass(Factura.class);
         when(facturaRepository.save(captor.capture())).thenAnswer(inv -> {
             Factura f = inv.getArgument(0);
-            return new Factura(100L, f.getNumero(), f.getVentaId(), f.getClienteId(),
-                    f.getFechaEmision(), f.getTipo(), f.getEstado(),
-                    f.getNombreCliente(), f.getNitCliente(),
-                    f.getTipoProducto(), f.getCantidad(),
-                    f.getPrecioUnitario(), f.getTotal(), f.getTipoPago());
+            return new Factura(
+                    100L,
+                    f.getNumero(),
+                    f.getVentaId(),
+                    f.getClienteId(),
+                    f.getFechaEmision(),
+                    f.getTipo(),
+                    f.getEstado(),
+                    f.getNombreCliente(),
+                    f.getNitCliente(),
+                    f.getTipoProducto(),
+                    f.getCantidad(),
+                    f.getPrecioUnitario(),
+                    f.getTotal(),
+                    f.getTipoPago());
         });
 
         GenerarFacturaCommand cmd = cmd(10L, null, null);
@@ -124,11 +169,21 @@ class GenerarFacturaServiceTest {
         ArgumentCaptor<Factura> captor = ArgumentCaptor.forClass(Factura.class);
         when(facturaRepository.save(captor.capture())).thenAnswer(inv -> {
             Factura f = inv.getArgument(0);
-            return new Factura(101L, f.getNumero(), f.getVentaId(), f.getClienteId(),
-                    f.getFechaEmision(), f.getTipo(), f.getEstado(),
-                    f.getNombreCliente(), f.getNitCliente(),
-                    f.getTipoProducto(), f.getCantidad(),
-                    f.getPrecioUnitario(), f.getTotal(), f.getTipoPago());
+            return new Factura(
+                    101L,
+                    f.getNumero(),
+                    f.getVentaId(),
+                    f.getClienteId(),
+                    f.getFechaEmision(),
+                    f.getTipo(),
+                    f.getEstado(),
+                    f.getNombreCliente(),
+                    f.getNitCliente(),
+                    f.getTipoProducto(),
+                    f.getCantidad(),
+                    f.getPrecioUnitario(),
+                    f.getTotal(),
+                    f.getTipoPago());
         });
 
         GenerarFacturaCommand cmd = cmd(20L, null, null);
@@ -148,11 +203,21 @@ class GenerarFacturaServiceTest {
         ArgumentCaptor<Factura> captor = ArgumentCaptor.forClass(Factura.class);
         when(facturaRepository.save(captor.capture())).thenAnswer(inv -> {
             Factura f = inv.getArgument(0);
-            return new Factura(101L, f.getNumero(), f.getVentaId(), f.getClienteId(),
-                    f.getFechaEmision(), f.getTipo(), f.getEstado(),
-                    f.getNombreCliente(), f.getNitCliente(),
-                    f.getTipoProducto(), f.getCantidad(),
-                    f.getPrecioUnitario(), f.getTotal(), f.getTipoPago());
+            return new Factura(
+                    101L,
+                    f.getNumero(),
+                    f.getVentaId(),
+                    f.getClienteId(),
+                    f.getFechaEmision(),
+                    f.getTipo(),
+                    f.getEstado(),
+                    f.getNombreCliente(),
+                    f.getNitCliente(),
+                    f.getTipoProducto(),
+                    f.getCantidad(),
+                    f.getPrecioUnitario(),
+                    f.getTotal(),
+                    f.getTipoPago());
         });
 
         GenerarFacturaCommand cmd = cmd(20L, "Maria Fernandez", null);
@@ -170,16 +235,25 @@ class GenerarFacturaServiceTest {
         when(ventaRepository.findById(10L)).thenReturn(Optional.of(ventaConCliente));
         when(configRepo.findUnicaParaActualizar()).thenReturn(config);
 
-        ArgumentCaptor<ConfiguracionFactura> cfgCaptor =
-                ArgumentCaptor.forClass(ConfiguracionFactura.class);
+        ArgumentCaptor<ConfiguracionFactura> cfgCaptor = ArgumentCaptor.forClass(ConfiguracionFactura.class);
         when(configRepo.save(cfgCaptor.capture())).thenReturn(config);
         when(facturaRepository.save(any())).thenAnswer(inv -> {
             Factura f = inv.getArgument(0);
-            return new Factura(100L, f.getNumero(), f.getVentaId(), f.getClienteId(),
-                    f.getFechaEmision(), f.getTipo(), f.getEstado(),
-                    f.getNombreCliente(), f.getNitCliente(),
-                    f.getTipoProducto(), f.getCantidad(),
-                    f.getPrecioUnitario(), f.getTotal(), f.getTipoPago());
+            return new Factura(
+                    100L,
+                    f.getNumero(),
+                    f.getVentaId(),
+                    f.getClienteId(),
+                    f.getFechaEmision(),
+                    f.getTipo(),
+                    f.getEstado(),
+                    f.getNombreCliente(),
+                    f.getNitCliente(),
+                    f.getTipoProducto(),
+                    f.getCantidad(),
+                    f.getPrecioUnitario(),
+                    f.getTotal(),
+                    f.getTipoPago());
         });
 
         service.ejecutar(cmd(10L, null, null));
@@ -198,11 +272,21 @@ class GenerarFacturaServiceTest {
         ArgumentCaptor<Factura> captor = ArgumentCaptor.forClass(Factura.class);
         when(facturaRepository.save(captor.capture())).thenAnswer(inv -> {
             Factura f = inv.getArgument(0);
-            return new Factura(100L, f.getNumero(), f.getVentaId(), f.getClienteId(),
-                    f.getFechaEmision(), f.getTipo(), f.getEstado(),
-                    f.getNombreCliente(), f.getNitCliente(),
-                    f.getTipoProducto(), f.getCantidad(),
-                    f.getPrecioUnitario(), f.getTotal(), f.getTipoPago());
+            return new Factura(
+                    100L,
+                    f.getNumero(),
+                    f.getVentaId(),
+                    f.getClienteId(),
+                    f.getFechaEmision(),
+                    f.getTipo(),
+                    f.getEstado(),
+                    f.getNombreCliente(),
+                    f.getNitCliente(),
+                    f.getTipoProducto(),
+                    f.getCantidad(),
+                    f.getPrecioUnitario(),
+                    f.getTotal(),
+                    f.getTipoPago());
         });
 
         FacturaResponse result = service.ejecutar(cmd(10L, null, null));
@@ -223,11 +307,21 @@ class GenerarFacturaServiceTest {
         ArgumentCaptor<Factura> captor = ArgumentCaptor.forClass(Factura.class);
         when(facturaRepository.save(captor.capture())).thenAnswer(inv -> {
             Factura f = inv.getArgument(0);
-            return new Factura(100L, f.getNumero(), f.getVentaId(), f.getClienteId(),
-                    f.getFechaEmision(), f.getTipo(), f.getEstado(),
-                    f.getNombreCliente(), f.getNitCliente(),
-                    f.getTipoProducto(), f.getCantidad(),
-                    f.getPrecioUnitario(), f.getTotal(), f.getTipoPago());
+            return new Factura(
+                    100L,
+                    f.getNumero(),
+                    f.getVentaId(),
+                    f.getClienteId(),
+                    f.getFechaEmision(),
+                    f.getTipo(),
+                    f.getEstado(),
+                    f.getNombreCliente(),
+                    f.getNitCliente(),
+                    f.getTipoProducto(),
+                    f.getCantidad(),
+                    f.getPrecioUnitario(),
+                    f.getTotal(),
+                    f.getTipoPago());
         });
 
         service.ejecutar(cmd(10L, null, null)); // nit null
@@ -245,11 +339,21 @@ class GenerarFacturaServiceTest {
         ArgumentCaptor<Factura> captor = ArgumentCaptor.forClass(Factura.class);
         when(facturaRepository.save(captor.capture())).thenAnswer(inv -> {
             Factura f = inv.getArgument(0);
-            return new Factura(100L, f.getNumero(), f.getVentaId(), f.getClienteId(),
-                    f.getFechaEmision(), f.getTipo(), f.getEstado(),
-                    f.getNombreCliente(), f.getNitCliente(),
-                    f.getTipoProducto(), f.getCantidad(),
-                    f.getPrecioUnitario(), f.getTotal(), f.getTipoPago());
+            return new Factura(
+                    100L,
+                    f.getNumero(),
+                    f.getVentaId(),
+                    f.getClienteId(),
+                    f.getFechaEmision(),
+                    f.getTipo(),
+                    f.getEstado(),
+                    f.getNombreCliente(),
+                    f.getNitCliente(),
+                    f.getTipoProducto(),
+                    f.getCantidad(),
+                    f.getPrecioUnitario(),
+                    f.getTotal(),
+                    f.getTipoPago());
         });
 
         GenerarFacturaCommand cmd = cmd(10L, null, "900999888-1");
@@ -262,10 +366,21 @@ class GenerarFacturaServiceTest {
 
     @Test
     void ventaYaTieneFacturaLanzaIllegalState() {
-        Factura facturaExistente = new Factura(99L, "FAC00001", 10L, 1L,
-                LocalDateTime.now(), TipoFactura.MANUAL, EstadoFactura.EMITIDA,
-                "Cliente", "Sin NIT", TipoProducto.EXTRA, 2,
-                new BigDecimal("17000"), new BigDecimal("34000"), TipoPago.EFECTIVO);
+        Factura facturaExistente = new Factura(
+                99L,
+                "FAC00001",
+                10L,
+                1L,
+                LocalDateTime.now(),
+                TipoFactura.MANUAL,
+                EstadoFactura.EMITIDA,
+                "Cliente",
+                "Sin NIT",
+                TipoProducto.EXTRA,
+                2,
+                new BigDecimal("17000"),
+                new BigDecimal("34000"),
+                TipoPago.EFECTIVO);
 
         when(facturaRepository.findByVentaId(10L)).thenReturn(Optional.of(facturaExistente));
 

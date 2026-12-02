@@ -8,6 +8,8 @@ import com.distribuidora.huevos.infrastructure.security.LoginRateLimiter;
 import com.distribuidora.huevos.infrastructure.security.SecretoLocal;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,9 +17,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -36,15 +35,14 @@ public class AuthController {
             @Value("${app.username}") String appUsername,
             @Value("${app.password:}") String appPassword,
             Environment env) {
-        this.jwtUtil      = jwtUtil;
-        this.rateLimiter  = rateLimiter;
-        this.appUsername  = appUsername;
-        this.appPassword  = SecretoLocal.resolver(appPassword, "APP_PASSWORD", 12, env, true);
+        this.jwtUtil = jwtUtil;
+        this.rateLimiter = rateLimiter;
+        this.appUsername = appUsername;
+        this.appPassword = SecretoLocal.resolver(appPassword, "APP_PASSWORD", 12, env, true);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request,
-                                   HttpServletRequest httpRequest) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         String ip = resolverIp(httpRequest);
 
         // ── Rate limiting ─────────────────────────────────────────────────────
@@ -56,7 +54,7 @@ public class AuthController {
 
         // ── Validación de credenciales ────────────────────────────────────────
         // Comparación en tiempo constante: no filtra por tiempo cuántos caracteres coinciden.
-        boolean usuarioOk  = iguales(appUsername, request.getUsername());
+        boolean usuarioOk = iguales(appUsername, request.getUsername());
         boolean passwordOk = iguales(appPassword, request.getPassword());
         if (!usuarioOk || !passwordOk) {
             log.warn(
@@ -82,8 +80,7 @@ public class AuthController {
             return false;
         }
         return MessageDigest.isEqual(
-                esperado.getBytes(StandardCharsets.UTF_8),
-                recibido.getBytes(StandardCharsets.UTF_8));
+                esperado.getBytes(StandardCharsets.UTF_8), recibido.getBytes(StandardCharsets.UTF_8));
     }
 
     /** Resuelve la IP real considerando proxies (Railway usa proxy). */

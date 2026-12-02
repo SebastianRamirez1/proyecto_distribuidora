@@ -1,9 +1,9 @@
 package com.distribuidora.huevos.domain.valueobjects;
 
+import static org.assertj.core.api.Assertions.*;
+
 import com.distribuidora.huevos.domain.exceptions.CantidadInvalidaException;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.*;
 
 class CantidadTest {
 

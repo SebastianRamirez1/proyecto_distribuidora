@@ -5,10 +5,9 @@ import com.distribuidora.huevos.application.dto.response.CreditoResponse;
 import com.distribuidora.huevos.application.service.ConsultarCreditoService;
 import com.distribuidora.huevos.application.service.ConsultarDeudoresService;
 import com.distribuidora.huevos.application.service.ConsultarHistorialAbonosService;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/creditos")
@@ -18,11 +17,12 @@ public class CreditoController {
     private final ConsultarDeudoresService consultarDeudoresService;
     private final ConsultarHistorialAbonosService consultarHistorialAbonosService;
 
-    public CreditoController(ConsultarCreditoService consultarCreditoService,
-                             ConsultarDeudoresService consultarDeudoresService,
-                             ConsultarHistorialAbonosService consultarHistorialAbonosService) {
-        this.consultarCreditoService        = consultarCreditoService;
-        this.consultarDeudoresService       = consultarDeudoresService;
+    public CreditoController(
+            ConsultarCreditoService consultarCreditoService,
+            ConsultarDeudoresService consultarDeudoresService,
+            ConsultarHistorialAbonosService consultarHistorialAbonosService) {
+        this.consultarCreditoService = consultarCreditoService;
+        this.consultarDeudoresService = consultarDeudoresService;
         this.consultarHistorialAbonosService = consultarHistorialAbonosService;
     }
 

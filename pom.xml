@@ -116,6 +116,31 @@
                 </configuration>
             </plugin>
 
+            <!-- Formato Java automático (palantir-java-format, 4 espacios).
+                 `mvn spotless:apply` formatea; `mvn verify` falla si algo no está formateado. -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <java>
+                        <palantirJavaFormat>
+                            <version>2.103.0</version>
+                        </palantirJavaFormat>
+                        <removeUnusedImports/>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotless-check</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- Cobertura de tests (directriz 04 §3). Reporte en target/site/jacoco/.
                  `mvn verify` falla si la cobertura de líneas de algún módulo crítico
                  baja del mínimo. El umbral solo sube; meta de la directriz: 70-80 %. -->

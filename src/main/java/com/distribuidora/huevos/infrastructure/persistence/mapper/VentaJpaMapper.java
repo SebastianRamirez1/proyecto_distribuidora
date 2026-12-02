@@ -18,13 +18,9 @@ public class VentaJpaMapper {
 
     public Venta toDomain(VentaJpaEntity entity) {
         // costoUnitario puede ser null en ventas anteriores a esta feature → Precio.cero()
-        Precio costo = entity.getCostoUnitario() != null
-                ? Precio.de(entity.getCostoUnitario())
-                : Precio.cero();
+        Precio costo = entity.getCostoUnitario() != null ? Precio.de(entity.getCostoUnitario()) : Precio.cero();
         // cliente puede ser null para ventas al público general (sin cliente registrado)
-        Cliente cliente = entity.getCliente() != null
-                ? clienteJpaMapper.toDomain(entity.getCliente())
-                : null;
+        Cliente cliente = entity.getCliente() != null ? clienteJpaMapper.toDomain(entity.getCliente()) : null;
         return new Venta(
                 entity.getId(),
                 cliente,

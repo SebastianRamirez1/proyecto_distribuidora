@@ -27,9 +27,8 @@ public class Credito {
     public void abonar(Dinero monto) {
         Dinero pendiente = saldoPendiente();
         if (monto.esMayorQue(pendiente)) {
-            throw new IllegalArgumentException(
-                    String.format("El abono de $%s excede el saldo pendiente de $%s",
-                            monto.getValor(), pendiente.getValor()));
+            throw new IllegalArgumentException(String.format(
+                    "El abono de $%s excede el saldo pendiente de $%s", monto.getValor(), pendiente.getValor()));
         }
         this.montoPagado = this.montoPagado.sumar(monto);
     }

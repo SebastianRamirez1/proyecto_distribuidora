@@ -2,7 +2,6 @@ package com.distribuidora.huevos.application.dto.command;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
-
 import java.math.BigDecimal;
 
 public class ActualizarPrecioPublicoCommand {
@@ -25,15 +24,35 @@ public class ActualizarPrecioPublicoCommand {
 
     public ActualizarPrecioPublicoCommand() {}
 
-    public BigDecimal getPrecioExtra() { return precioExtra; }
-    public void setPrecioExtra(BigDecimal precioExtra) { this.precioExtra = precioExtra; }
+    public BigDecimal getPrecioExtra() {
+        return precioExtra;
+    }
 
-    public BigDecimal getPrecioAA() { return precioAA; }
-    public void setPrecioAA(BigDecimal precioAA) { this.precioAA = precioAA; }
+    public void setPrecioExtra(BigDecimal precioExtra) {
+        this.precioExtra = precioExtra;
+    }
 
-    public BigDecimal getPrecioA() { return precioA; }
-    public void setPrecioA(BigDecimal precioA) { this.precioA = precioA; }
+    public BigDecimal getPrecioAA() {
+        return precioAA;
+    }
 
-    public BigDecimal getPrecioB() { return precioB; }
-    public void setPrecioB(BigDecimal precioB) { this.precioB = precioB; }
+    public void setPrecioAA(BigDecimal precioAA) {
+        this.precioAA = precioAA;
+    }
+
+    public BigDecimal getPrecioA() {
+        return precioA;
+    }
+
+    public void setPrecioA(BigDecimal precioA) {
+        this.precioA = precioA;
+    }
+
+    public BigDecimal getPrecioB() {
+        return precioB;
+    }
+
+    public void setPrecioB(BigDecimal precioB) {
+        this.precioB = precioB;
+    }
 }

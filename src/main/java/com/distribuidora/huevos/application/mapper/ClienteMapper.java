@@ -14,18 +14,25 @@ public class ClienteMapper {
         response.setTipo(cliente.getTipo());
 
         if (cliente.getPrecioEspecial() != null) {
-            response.setPrecioEspecialExtra(cliente.getPrecioEspecial().getPrecioExtra().getValor());
-            response.setPrecioEspecialAA(cliente.getPrecioEspecial().getPrecioAA().getValor());
+            response.setPrecioEspecialExtra(
+                    cliente.getPrecioEspecial().getPrecioExtra().getValor());
+            response.setPrecioEspecialAA(
+                    cliente.getPrecioEspecial().getPrecioAA().getValor());
             response.setPrecioEspecialA(cliente.getPrecioEspecial().getPrecioA().getValor());
             response.setPrecioEspecialB(cliente.getPrecioEspecial().getPrecioB().getValor());
         }
 
         if (cliente.getDescuentoVolumen() != null) {
-            response.setDescuentoDesdeCanastas(cliente.getDescuentoVolumen().getDesdeCanastas().getValor());
-            response.setDescuentoPrecioExtra(cliente.getDescuentoVolumen().getPrecioExtra().getValor());
-            response.setDescuentoPrecioAA(cliente.getDescuentoVolumen().getPrecioAA().getValor());
-            response.setDescuentoPrecioA(cliente.getDescuentoVolumen().getPrecioA().getValor());
-            response.setDescuentoPrecioB(cliente.getDescuentoVolumen().getPrecioB().getValor());
+            response.setDescuentoDesdeCanastas(
+                    cliente.getDescuentoVolumen().getDesdeCanastas().getValor());
+            response.setDescuentoPrecioExtra(
+                    cliente.getDescuentoVolumen().getPrecioExtra().getValor());
+            response.setDescuentoPrecioAA(
+                    cliente.getDescuentoVolumen().getPrecioAA().getValor());
+            response.setDescuentoPrecioA(
+                    cliente.getDescuentoVolumen().getPrecioA().getValor());
+            response.setDescuentoPrecioB(
+                    cliente.getDescuentoVolumen().getPrecioB().getValor());
         }
 
         response.setNotas(cliente.getNotas());

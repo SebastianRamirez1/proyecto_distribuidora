@@ -1,7 +1,6 @@
 package com.distribuidora.huevos.domain.repositories;
 
 import com.distribuidora.huevos.domain.entities.Abono;
-
 import java.util.List;
 
 public interface AbonoRepository {

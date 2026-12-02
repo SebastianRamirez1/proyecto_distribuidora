@@ -5,7 +5,6 @@ import com.distribuidora.huevos.domain.enums.TipoProducto;
 import com.distribuidora.huevos.domain.valueobjects.Cantidad;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import com.distribuidora.huevos.domain.valueobjects.Precio;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -30,18 +29,30 @@ public final class Venta {
     private LocalDateTime fechaAnulacion;
 
     /** Constructor para ventas nuevas (anulada = false por defecto). */
-    public Venta(Long id, Cliente cliente, TipoProducto tipoProducto,
-                 Cantidad cantidad, Precio precioUnitario, Precio costoUnitario,
-                 TipoPago tipoPago, LocalDateTime fecha) {
-        this(id, cliente, tipoProducto, cantidad, precioUnitario, costoUnitario,
-             tipoPago, fecha, false, null);
+    public Venta(
+            Long id,
+            Cliente cliente,
+            TipoProducto tipoProducto,
+            Cantidad cantidad,
+            Precio precioUnitario,
+            Precio costoUnitario,
+            TipoPago tipoPago,
+            LocalDateTime fecha) {
+        this(id, cliente, tipoProducto, cantidad, precioUnitario, costoUnitario, tipoPago, fecha, false, null);
     }
 
     /** Constructor de reconstitución (usado al cargar desde BD). */
-    public Venta(Long id, Cliente cliente, TipoProducto tipoProducto,
-                 Cantidad cantidad, Precio precioUnitario, Precio costoUnitario,
-                 TipoPago tipoPago, LocalDateTime fecha,
-                 boolean anulada, LocalDateTime fechaAnulacion) {
+    public Venta(
+            Long id,
+            Cliente cliente,
+            TipoProducto tipoProducto,
+            Cantidad cantidad,
+            Precio precioUnitario,
+            Precio costoUnitario,
+            TipoPago tipoPago,
+            LocalDateTime fecha,
+            boolean anulada,
+            LocalDateTime fechaAnulacion) {
         Objects.requireNonNull(tipoProducto, "El tipo de producto no puede ser null");
         Objects.requireNonNull(cantidad, "La cantidad no puede ser null");
         Objects.requireNonNull(precioUnitario, "El precio unitario no puede ser null");

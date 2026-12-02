@@ -14,8 +14,8 @@ public class ActualizarConfiguracionFacturaService {
     private final ConfiguracionFacturaRepository repo;
     private final ObtenerConfiguracionFacturaService obtener;
 
-    public ActualizarConfiguracionFacturaService(ConfiguracionFacturaRepository repo,
-                                                  ObtenerConfiguracionFacturaService obtener) {
+    public ActualizarConfiguracionFacturaService(
+            ConfiguracionFacturaRepository repo, ObtenerConfiguracionFacturaService obtener) {
         this.repo = repo;
         this.obtener = obtener;
     }

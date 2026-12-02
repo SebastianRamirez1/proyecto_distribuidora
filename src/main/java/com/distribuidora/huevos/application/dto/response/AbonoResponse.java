@@ -12,15 +12,35 @@ public class AbonoResponse {
 
     public AbonoResponse() {}
 
-    public Long getId()                  { return id; }
-    public void setId(Long id)           { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public BigDecimal getMonto()                   { return monto; }
-    public void setMonto(BigDecimal monto)         { this.monto = monto; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getMedioPago()                   { return medioPago; }
-    public void setMedioPago(String medioPago)     { this.medioPago = medioPago; }
+    public BigDecimal getMonto() {
+        return monto;
+    }
 
-    public LocalDateTime getFecha()                { return fecha; }
-    public void setFecha(LocalDateTime fecha)      { this.fecha = fecha; }
+    public void setMonto(BigDecimal monto) {
+        this.monto = monto;
+    }
+
+    public String getMedioPago() {
+        return medioPago;
+    }
+
+    public void setMedioPago(String medioPago) {
+        this.medioPago = medioPago;
+    }
+
+    public LocalDateTime getFecha() {
+        return fecha;
+    }
+
+    public void setFecha(LocalDateTime fecha) {
+        this.fecha = fecha;
+    }
 }

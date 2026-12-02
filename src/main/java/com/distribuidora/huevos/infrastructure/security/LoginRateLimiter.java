@@ -1,9 +1,8 @@
 package com.distribuidora.huevos.infrastructure.security;
 
-import org.springframework.stereotype.Component;
-
 import java.time.Instant;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.stereotype.Component;
 
 /**
  * Rate limiter de ventana deslizante para el endpoint de login.
@@ -16,8 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class LoginRateLimiter {
 
-    static final int  MAX_INTENTOS = 10;
-    static final long VENTANA_MS   = 5 * 60 * 1000L; // 5 minutos
+    static final int MAX_INTENTOS = 10;
+    static final long VENTANA_MS = 5 * 60 * 1000L; // 5 minutos
 
     private final ConcurrentHashMap<String, Bucket> buckets = new ConcurrentHashMap<>();
 
