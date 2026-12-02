@@ -22,18 +22,23 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/" element={
-            <RutaProtegida><Layout /></RutaProtegida>
-          }>
+          <Route
+            path="/"
+            element={
+              <RutaProtegida>
+                <Layout />
+              </RutaProtegida>
+            }
+          >
             <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard"  element={<Dashboard />} />
-            <Route path="clientes"   element={<Clientes />} />
-            <Route path="ventas"     element={<Ventas />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="clientes" element={<Clientes />} />
+            <Route path="ventas" element={<Ventas />} />
             <Route path="inventario" element={<Inventario />} />
-            <Route path="precios"    element={<Precios />} />
-            <Route path="deudores"   element={<Deudores />} />
-            <Route path="reportes"   element={<Reportes />} />
-            <Route path="facturas"   element={<Facturas />} />
+            <Route path="precios" element={<Precios />} />
+            <Route path="deudores" element={<Deudores />} />
+            <Route path="reportes" element={<Reportes />} />
+            <Route path="facturas" element={<Facturas />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

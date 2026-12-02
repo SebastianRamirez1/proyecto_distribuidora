@@ -1,17 +1,28 @@
 import { useEffect, useState, useMemo } from 'react'
 import {
-  listarFacturas, generarFactura, descargarPdfFactura,
-  obtenerConfiguracion, actualizarConfiguracion,
+  listarFacturas,
+  generarFactura,
+  descargarPdfFactura,
+  obtenerConfiguracion,
+  actualizarConfiguracion,
 } from '../api/facturasApi'
 import Alert from '../components/ui/Alert'
 import Spinner from '../components/ui/Spinner'
 import Button from '../components/ui/Button'
 import { fmt } from '../utils/fmt'
 
-const fmtFecha = (iso) => iso ? new Date(iso).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '—'
+const fmtFecha = (iso) =>
+  iso ? new Date(iso).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '—'
 
-const TIPO_COLOR  = { MANUAL: 'bg-slate-100 text-slate-700', ELECTRONICA: 'bg-blue-100 text-blue-700' }
-const ESTADO_COLOR = { EMITIDA: 'bg-emerald-100 text-emerald-700', ENVIADA_DIAN: 'bg-blue-100 text-blue-700', ANULADA: 'bg-red-100 text-red-600' }
+const TIPO_COLOR = {
+  MANUAL: 'bg-slate-100 text-slate-700',
+  ELECTRONICA: 'bg-blue-100 text-blue-700',
+}
+const ESTADO_COLOR = {
+  EMITIDA: 'bg-emerald-100 text-emerald-700',
+  ENVIADA_DIAN: 'bg-blue-100 text-blue-700',
+  ANULADA: 'bg-red-100 text-red-600',
+}
 
 const REGIMENES = [
   'No responsable de IVA',
@@ -21,24 +32,24 @@ const REGIMENES = [
 ]
 
 export default function Facturas() {
-  const [tab, setTab] = useState('facturas')  // 'facturas' | 'config'
+  const [tab, setTab] = useState('facturas') // 'facturas' | 'config'
 
   // ── Facturas ────────────────────────────────────────────────────────────────
   const [facturas, setFacturas] = useState([])
-  const [loading, setLoading]   = useState(true)
-  const [error, setError]       = useState('')
-  const [success, setSuccess]   = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
   const [busqueda, setBusqueda] = useState('')
   const [descargando, setDescargando] = useState(null)
 
   // Modal generar factura
   const [modalGenerar, setModalGenerar] = useState(null) // { ventaId, nombreCliente, total }
-  const [nitCliente, setNitCliente]     = useState('')
-  const [tipoFactura, setTipoFactura]   = useState('MANUAL')
-  const [generando, setGenerando]       = useState(false)
+  const [nitCliente, setNitCliente] = useState('')
+  const [tipoFactura, setTipoFactura] = useState('MANUAL')
+  const [generando, setGenerando] = useState(false)
 
   // ── Configuración ────────────────────────────────────────────────────────────
-  const [config, setConfig]       = useState(null)
+  const [config, setConfig] = useState(null)
   const [formConfig, setFormConfig] = useState({})
   const [guardando, setGuardando] = useState(false)
 
@@ -60,16 +71,19 @@ export default function Facturas() {
   }, [])
 
   const recargarFacturas = async () => {
-    try { setFacturas(await listarFacturas()) } catch (e) { setError(e.message) }
+    try {
+      setFacturas(await listarFacturas())
+    } catch (e) {
+      setError(e.message)
+    }
   }
 
   // ── Filtro ───────────────────────────────────────────────────────────────────
   const filtradas = useMemo(() => {
     const q = busqueda.toLowerCase().trim()
     if (!q) return facturas
-    return facturas.filter(f =>
-      f.numero?.toLowerCase().includes(q) ||
-      f.nombreCliente?.toLowerCase().includes(q)
+    return facturas.filter(
+      (f) => f.numero?.toLowerCase().includes(q) || f.nombreCliente?.toLowerCase().includes(q),
     )
   }, [facturas, busqueda])
 
@@ -80,9 +94,9 @@ export default function Facturas() {
     setError('')
     try {
       const nueva = await generarFactura({
-        ventaId:    modalGenerar.ventaId,
+        ventaId: modalGenerar.ventaId,
         nitCliente: nitCliente.trim() || null,
-        tipo:       tipoFactura,
+        tipo: tipoFactura,
       })
       setSuccess(`Factura ${nueva.numero} generada correctamente`)
       setModalGenerar(null)
@@ -99,9 +113,13 @@ export default function Facturas() {
   // ── Descargar PDF ────────────────────────────────────────────────────────────
   const handleDescargar = async (f) => {
     setDescargando(f.id)
-    try { await descargarPdfFactura(f.id, f.numero) }
-    catch (e) { setError(e.message) }
-    finally { setDescargando(null) }
+    try {
+      await descargarPdfFactura(f.id, f.numero)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setDescargando(null)
+    }
   }
 
   // ── Guardar configuración ────────────────────────────────────────────────────
@@ -126,7 +144,7 @@ export default function Facturas() {
     }
   }
 
-  const fc = (field) => (e) => setFormConfig(p => ({ ...p, [field]: e.target.value }))
+  const fc = (field) => (e) => setFormConfig((p) => ({ ...p, [field]: e.target.value }))
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
@@ -143,7 +161,7 @@ export default function Facturas() {
         )}
       </div>
 
-      <Alert type="error"   message={error}   onClose={() => setError('')} />
+      <Alert type="error" message={error} onClose={() => setError('')} />
       <Alert type="success" message={success} onClose={() => setSuccess('')} />
 
       {/* Tabs */}
@@ -151,16 +169,22 @@ export default function Facturas() {
         <button
           onClick={() => setTab('facturas')}
           className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'facturas' ? 'bg-white shadow text-amber-600' : 'text-slate-500'}`}
-        >🧾 Facturas</button>
+        >
+          🧾 Facturas
+        </button>
         <button
           onClick={() => setTab('config')}
           className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'config' ? 'bg-white shadow text-amber-600' : 'text-slate-500'}`}
-        >⚙️ Configuración</button>
+        >
+          ⚙️ Configuración
+        </button>
       </div>
 
       {/* ── Tab: Facturas ─────────────────────────────────────────────────────── */}
-      {tab === 'facturas' && (
-        loading ? <Spinner /> : (
+      {tab === 'facturas' &&
+        (loading ? (
+          <Spinner />
+        ) : (
           <>
             {/* Buscador */}
             <div className="mb-4">
@@ -169,7 +193,7 @@ export default function Facturas() {
                 className="input max-w-sm"
                 placeholder="🔍 Buscar por número o cliente..."
                 value={busqueda}
-                onChange={e => setBusqueda(e.target.value)}
+                onChange={(e) => setBusqueda(e.target.value)}
               />
             </div>
 
@@ -185,33 +209,61 @@ export default function Facturas() {
                   <table className="w-full text-sm">
                     <thead className="bg-slate-50 border-b border-slate-200">
                       <tr>
-                        <th className="text-left px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">N° Factura</th>
-                        <th className="text-left px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Cliente</th>
-                        <th className="text-left px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Fecha</th>
-                        <th className="text-right px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Total</th>
-                        <th className="text-center px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Tipo</th>
-                        <th className="text-center px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Estado</th>
+                        <th className="text-left px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                          N° Factura
+                        </th>
+                        <th className="text-left px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                          Cliente
+                        </th>
+                        <th className="text-left px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                          Fecha
+                        </th>
+                        <th className="text-right px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                          Total
+                        </th>
+                        <th className="text-center px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                          Tipo
+                        </th>
+                        <th className="text-center px-2 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                          Estado
+                        </th>
                         <th className="px-2 py-2.5"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {filtradas.map((f, i) => (
                         <tr key={f.id} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}>
-                          <td className="px-2 py-2.5 font-mono font-semibold text-amber-600">{f.numero}</td>
+                          <td className="px-2 py-2.5 font-mono font-semibold text-amber-600">
+                            {f.numero}
+                          </td>
                           <td className="px-2 py-2.5">
                             <p className="font-medium text-slate-800">{f.nombreCliente}</p>
-                            <p className="text-xs text-slate-400">{f.nitCliente !== 'Sin NIT' ? `NIT: ${f.nitCliente}` : 'Sin NIT'}</p>
+                            <p className="text-xs text-slate-400">
+                              {f.nitCliente !== 'Sin NIT' ? `NIT: ${f.nitCliente}` : 'Sin NIT'}
+                            </p>
                           </td>
-                          <td className="px-2 py-2.5 text-slate-500 text-xs">{fmtFecha(f.fechaEmision)}</td>
-                          <td className="px-2 py-2.5 text-right font-semibold text-slate-800">{fmt(f.total)}</td>
+                          <td className="px-2 py-2.5 text-slate-500 text-xs">
+                            {fmtFecha(f.fechaEmision)}
+                          </td>
+                          <td className="px-2 py-2.5 text-right font-semibold text-slate-800">
+                            {fmt(f.total)}
+                          </td>
                           <td className="px-2 py-2.5 text-center">
-                            <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${TIPO_COLOR[f.tipo] ?? 'bg-slate-100 text-slate-600'}`}>
+                            <span
+                              className={`text-xs font-medium px-2.5 py-1 rounded-full ${TIPO_COLOR[f.tipo] ?? 'bg-slate-100 text-slate-600'}`}
+                            >
                               {f.tipo === 'ELECTRONICA' ? '⚡ Electrónica' : '📄 Manual'}
                             </span>
                           </td>
                           <td className="px-2 py-2.5 text-center">
-                            <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${ESTADO_COLOR[f.estado] ?? 'bg-slate-100 text-slate-600'}`}>
-                              {f.estado === 'EMITIDA' ? 'Emitida' : f.estado === 'ENVIADA_DIAN' ? 'Enviada DIAN' : 'Anulada'}
+                            <span
+                              className={`text-xs font-medium px-2.5 py-1 rounded-full ${ESTADO_COLOR[f.estado] ?? 'bg-slate-100 text-slate-600'}`}
+                            >
+                              {f.estado === 'EMITIDA'
+                                ? 'Emitida'
+                                : f.estado === 'ENVIADA_DIAN'
+                                  ? 'Enviada DIAN'
+                                  : 'Anulada'}
                             </span>
                           </td>
                           <td className="px-2 py-2.5">
@@ -231,18 +283,22 @@ export default function Facturas() {
               </div>
             )}
           </>
-        )
-      )}
+        ))}
 
       {/* ── Tab: Configuración ───────────────────────────────────────────────── */}
       {tab === 'config' && (
         <div className="max-w-2xl">
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 text-sm text-blue-800">
             <p className="font-semibold mb-1">📋 Datos requeridos por la DIAN</p>
-            <p>Estos datos aparecerán en todas las facturas. La razón social y el NIT son obligatorios según la normatividad tributaria colombiana (Res. 042/2020).</p>
+            <p>
+              Estos datos aparecerán en todas las facturas. La razón social y el NIT son
+              obligatorios según la normatividad tributaria colombiana (Res. 042/2020).
+            </p>
           </div>
 
-          {!formConfig ? <Spinner /> : (
+          {!formConfig ? (
+            <Spinner />
+          ) : (
             <form onSubmit={handleGuardarConfig} className="space-y-6">
               {/* Datos del negocio */}
               <div className="bg-white border border-slate-200 rounded-xl p-5">
@@ -250,28 +306,63 @@ export default function Facturas() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="label">Razón social *</label>
-                    <input className="input" value={formConfig.razonSocial ?? ''} onChange={fc('razonSocial')} required placeholder="Ej: Distribuidora de Huevos La Golondrina" />
+                    <input
+                      className="input"
+                      value={formConfig.razonSocial ?? ''}
+                      onChange={fc('razonSocial')}
+                      required
+                      placeholder="Ej: Distribuidora de Huevos La Golondrina"
+                    />
                   </div>
                   <div>
                     <label className="label">NIT *</label>
-                    <input className="input" value={formConfig.nit ?? ''} onChange={fc('nit')} required placeholder="Ej: 900123456-7" />
+                    <input
+                      className="input"
+                      value={formConfig.nit ?? ''}
+                      onChange={fc('nit')}
+                      required
+                      placeholder="Ej: 900123456-7"
+                    />
                   </div>
                   <div>
                     <label className="label">Dirección</label>
-                    <input className="input" value={formConfig.direccion ?? ''} onChange={fc('direccion')} placeholder="Ej: Cra 5 N° 12-34" />
+                    <input
+                      className="input"
+                      value={formConfig.direccion ?? ''}
+                      onChange={fc('direccion')}
+                      placeholder="Ej: Cra 5 N° 12-34"
+                    />
                   </div>
                   <div>
                     <label className="label">Ciudad</label>
-                    <input className="input" value={formConfig.ciudad ?? ''} onChange={fc('ciudad')} placeholder="Ej: Bogotá, D.C." />
+                    <input
+                      className="input"
+                      value={formConfig.ciudad ?? ''}
+                      onChange={fc('ciudad')}
+                      placeholder="Ej: Bogotá, D.C."
+                    />
                   </div>
                   <div>
                     <label className="label">Teléfono</label>
-                    <input className="input" value={formConfig.telefono ?? ''} onChange={fc('telefono')} placeholder="Ej: 3001234567" />
+                    <input
+                      className="input"
+                      value={formConfig.telefono ?? ''}
+                      onChange={fc('telefono')}
+                      placeholder="Ej: 3001234567"
+                    />
                   </div>
                   <div>
                     <label className="label">Régimen tributario</label>
-                    <select className="input" value={formConfig.regimen ?? ''} onChange={fc('regimen')}>
-                      {REGIMENES.map(r => <option key={r} value={r}>{r}</option>)}
+                    <select
+                      className="input"
+                      value={formConfig.regimen ?? ''}
+                      onChange={fc('regimen')}
+                    >
+                      {REGIMENES.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -280,35 +371,67 @@ export default function Facturas() {
               {/* Resolución DIAN */}
               <div className="bg-white border border-slate-200 rounded-xl p-5">
                 <h3 className="font-semibold text-slate-700 mb-1">📜 Resolución DIAN</h3>
-                <p className="text-xs text-slate-500 mb-4">Si aún no tienes resolución, déjalo en blanco. Puedes completarlo cuando la obtengas.</p>
+                <p className="text-xs text-slate-500 mb-4">
+                  Si aún no tienes resolución, déjalo en blanco. Puedes completarlo cuando la
+                  obtengas.
+                </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="label">N° Resolución</label>
-                    <input className="input" value={formConfig.resolucionNumero ?? ''} onChange={fc('resolucionNumero')} placeholder="Ej: 18764000001234" />
+                    <input
+                      className="input"
+                      value={formConfig.resolucionNumero ?? ''}
+                      onChange={fc('resolucionNumero')}
+                      placeholder="Ej: 18764000001234"
+                    />
                   </div>
                   <div>
                     <label className="label">Fecha resolución</label>
-                    <input type="date" className="input" value={formConfig.resolucionFecha ?? ''} onChange={fc('resolucionFecha')} />
+                    <input
+                      type="date"
+                      className="input"
+                      value={formConfig.resolucionFecha ?? ''}
+                      onChange={fc('resolucionFecha')}
+                    />
                   </div>
                   <div>
                     <label className="label">Prefijo</label>
-                    <input className="input" value={formConfig.resolucionPrefijo ?? 'FAC'} onChange={fc('resolucionPrefijo')} placeholder="FAC" maxLength={10} />
+                    <input
+                      className="input"
+                      value={formConfig.resolucionPrefijo ?? 'FAC'}
+                      onChange={fc('resolucionPrefijo')}
+                      placeholder="FAC"
+                      maxLength={10}
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="label">Desde N°</label>
-                      <input type="number" className="input" value={formConfig.resolucionDesde ?? 1} onChange={fc('resolucionDesde')} min={1} />
+                      <input
+                        type="number"
+                        className="input"
+                        value={formConfig.resolucionDesde ?? 1}
+                        onChange={fc('resolucionDesde')}
+                        min={1}
+                      />
                     </div>
                     <div>
                       <label className="label">Hasta N°</label>
-                      <input type="number" className="input" value={formConfig.resolucionHasta ?? 9999} onChange={fc('resolucionHasta')} min={1} />
+                      <input
+                        type="number"
+                        className="input"
+                        value={formConfig.resolucionHasta ?? 9999}
+                        onChange={fc('resolucionHasta')}
+                        min={1}
+                      />
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
-                ℹ️ Los huevos están <strong>excluidos de IVA</strong> según el Art. 424 del E.T. (canasta familiar). Las facturas se generan sin IVA automáticamente.
+                ℹ️ Los huevos están <strong>excluidos de IVA</strong> según el Art. 424 del E.T.
+                (canasta familiar). Las facturas se generan sin IVA automáticamente.
               </div>
 
               <Button type="submit" loading={guardando} className="w-full md:w-auto px-8">
@@ -337,15 +460,15 @@ export default function Facturas() {
               className="input mb-4"
               placeholder="Ej: 800123456-1 o 1012345678"
               value={nitCliente}
-              onChange={e => setNitCliente(e.target.value)}
+              onChange={(e) => setNitCliente(e.target.value)}
             />
 
             <label className="label">Tipo de factura</label>
             <div className="flex gap-2 mb-5">
               {[
-                { val: 'MANUAL',     label: '📄 Manual',     desc: 'PDF local, sin DIAN' },
+                { val: 'MANUAL', label: '📄 Manual', desc: 'PDF local, sin DIAN' },
                 { val: 'ELECTRONICA', label: '⚡ Electrónica', desc: 'PDF + registro DIAN' },
-              ].map(op => (
+              ].map((op) => (
                 <button
                   key={op.val}
                   type="button"
@@ -357,22 +480,33 @@ export default function Facturas() {
                   }`}
                 >
                   <div>{op.label}</div>
-                  <div className={`text-xs mt-0.5 ${tipoFactura === op.val ? 'text-amber-100' : 'text-slate-400'}`}>{op.desc}</div>
+                  <div
+                    className={`text-xs mt-0.5 ${tipoFactura === op.val ? 'text-amber-100' : 'text-slate-400'}`}
+                  >
+                    {op.desc}
+                  </div>
                 </button>
               ))}
             </div>
 
             {tipoFactura === 'ELECTRONICA' && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-xs text-blue-700 mb-4">
-                ℹ️ La integración con DIAN vía PTH está en desarrollo. Por ahora se genera el PDF y se registra como factura electrónica pendiente de envío.
+                ℹ️ La integración con DIAN vía PTH está en desarrollo. Por ahora se genera el PDF y
+                se registra como factura electrónica pendiente de envío.
               </div>
             )}
 
             <div className="flex gap-3">
               <button
-                onClick={() => { setModalGenerar(null); setNitCliente(''); setTipoFactura('MANUAL') }}
+                onClick={() => {
+                  setModalGenerar(null)
+                  setNitCliente('')
+                  setTipoFactura('MANUAL')
+                }}
                 className="flex-1 px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-50"
-              >Cancelar</button>
+              >
+                Cancelar
+              </button>
               <Button onClick={confirmarGenerar} loading={generando} className="flex-1">
                 Generar y descargar
               </Button>
@@ -385,4 +519,4 @@ export default function Facturas() {
 }
 
 // Exporta la función para abrir el modal desde Ventas.jsx
-export { }
+export {}

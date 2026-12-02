@@ -2,14 +2,14 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 const links = [
-  { to: '/dashboard',  label: 'Dashboard',  icon: '📊' },
-  { to: '/ventas',     label: 'Ventas',      icon: '🛒' },
-  { to: '/clientes',   label: 'Clientes',    icon: '👥' },
-  { to: '/inventario', label: 'Inventario',  icon: '📦' },
-  { to: '/precios',    label: 'Precios',     icon: '💰' },
-  { to: '/deudores',   label: 'Deudores',    icon: '🏦' },
-  { to: '/reportes',   label: 'Reportes',    icon: '📈' },
-  { to: '/facturas',   label: 'Facturas',    icon: '🧾' },
+  { to: '/dashboard', label: 'Dashboard', icon: '📊' },
+  { to: '/ventas', label: 'Ventas', icon: '🛒' },
+  { to: '/clientes', label: 'Clientes', icon: '👥' },
+  { to: '/inventario', label: 'Inventario', icon: '📦' },
+  { to: '/precios', label: 'Precios', icon: '💰' },
+  { to: '/deudores', label: 'Deudores', icon: '🏦' },
+  { to: '/reportes', label: 'Reportes', icon: '📈' },
+  { to: '/facturas', label: 'Facturas', icon: '🧾' },
 ]
 
 export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
@@ -43,9 +43,11 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
         `}
       >
         {/* Logo */}
-        <div className={`flex items-center border-b border-slate-700 flex-shrink-0 ${
-          collapsed ? 'lg:justify-center lg:px-3 px-5 py-5' : 'gap-3 px-5 py-5'
-        }`}>
+        <div
+          className={`flex items-center border-b border-slate-700 flex-shrink-0 ${
+            collapsed ? 'lg:justify-center lg:px-3 px-5 py-5' : 'gap-3 px-5 py-5'
+          }`}
+        >
           <span className="text-3xl flex-shrink-0">🥚</span>
           <div className={`${collapsed ? 'lg:hidden' : ''}`}>
             <p className="text-white font-bold text-sm leading-tight">La Golondrina</p>
@@ -57,7 +59,13 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
             className="ml-auto text-slate-400 hover:text-white lg:hidden p-1"
             aria-label="Cerrar menú"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -75,9 +83,10 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg text-sm font-medium transition-all duration-150
                 ${collapsed ? 'lg:justify-center lg:px-0 px-3 py-2.5' : 'px-3 py-2.5'}
-                ${isActive
-                  ? 'bg-amber-500 text-white shadow-md'
-                  : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                ${
+                  isActive
+                    ? 'bg-amber-500 text-white shadow-md'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                 }`
               }
             >
@@ -101,9 +110,18 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
                 title="Cerrar sesión"
                 className="text-slate-400 hover:text-red-400 transition-colors flex-shrink-0 p-1"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round"
-                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                  />
                 </svg>
               </button>
             </div>
@@ -115,9 +133,18 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
             title="Cerrar sesión"
             className={`${collapsed ? 'lg:flex' : 'hidden'} hidden w-full items-center justify-center py-3 text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-colors`}
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round"
-                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+              />
             </svg>
           </button>
 
@@ -129,9 +156,16 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
           >
             <svg
               className={`w-4 h-4 flex-shrink-0 transition-transform duration-300 ${collapsed ? 'rotate-180' : ''}`}
-              fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M11 19l-7-7 7-7M18 19l-7-7 7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M11 19l-7-7 7-7M18 19l-7-7 7-7"
+              />
             </svg>
             <span className={`${collapsed ? 'lg:hidden' : ''}`}>Colapsar menú</span>
           </button>

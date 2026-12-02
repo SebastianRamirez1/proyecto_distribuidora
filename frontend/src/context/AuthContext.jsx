@@ -3,15 +3,15 @@ import { createContext, useContext, useState, useCallback } from 'react'
 const AuthContext = createContext(null)
 
 const TOKEN_KEY = 'dist_token'
-const USER_KEY  = 'dist_user'
+const USER_KEY = 'dist_user'
 
 export function AuthProvider({ children }) {
-  const [token,    setToken]    = useState(() => localStorage.getItem(TOKEN_KEY))
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY))
   const [username, setUsername] = useState(() => localStorage.getItem(USER_KEY))
 
   const guardarSesion = useCallback((token, username) => {
     localStorage.setItem(TOKEN_KEY, token)
-    localStorage.setItem(USER_KEY,  username)
+    localStorage.setItem(USER_KEY, username)
     setToken(token)
     setUsername(username)
   }, [])
@@ -24,7 +24,9 @@ export function AuthProvider({ children }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ token, username, estaAutenticado: !!token, guardarSesion, cerrarSesion }}>
+    <AuthContext.Provider
+      value={{ token, username, estaAutenticado: !!token, guardarSesion, cerrarSesion }}
+    >
       {children}
     </AuthContext.Provider>
   )
