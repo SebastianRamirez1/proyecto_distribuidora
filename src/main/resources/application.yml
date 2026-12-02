@@ -20,6 +20,9 @@ spring:
     init:
       mode: always
       data-locations: classpath:data-h2.sql  # Solo datos iniciales (tablas ya las crea Hibernate)
+      # schema.sql es solo para PostgreSQL. Sin esta línea Spring lo carga por defecto
+      # y el arranque con H2 falla. Se apunta a un archivo opcional inexistente para no cargar ninguno.
+      schema-locations: optional:classpath:sin-schema-en-h2.sql
   h2:
     console:
       enabled: true
