@@ -104,6 +104,10 @@ jobs:
         working-directory: frontend
         run: pnpm install --frozen-lockfile
 
+      - name: Lint (ESLint)
+        working-directory: frontend
+        run: pnpm run lint
+
       - name: Build de producción
         working-directory: frontend
         run: pnpm run build

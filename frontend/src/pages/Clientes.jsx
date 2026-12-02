@@ -132,17 +132,6 @@ export default function Clientes() {
 
   // ── Precio especial ──────────────────────────────────────────────────────
 
-  const openPrecio = (c) => {
-    setSelectedCliente(c)
-    setFormPrecio({
-      precioEspecialExtra: c.precioEspecialExtra ?? '',
-      precioEspecialAA:    c.precioEspecialAA    ?? '',
-      precioEspecialA:     c.precioEspecialA     ?? '',
-      precioEspecialB:     c.precioEspecialB     ?? '',
-    })
-    setModalPrecio(true)
-  }
-
   const handlePrecio = async (e) => {
     e.preventDefault()
     setSaving(true)

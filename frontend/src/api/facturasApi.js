@@ -23,9 +23,9 @@ export const descargarPdfFactura = async (id, numero) => {
       const text = await err.response.data.text()
       try {
         const json = JSON.parse(text)
-        throw new Error(json.mensaje || json.message || text)
+        throw new Error(json.mensaje || json.message || text, { cause: err })
       } catch (parseErr) {
-        if (parseErr instanceof SyntaxError) throw new Error(text)
+        if (parseErr instanceof SyntaxError) throw new Error(text, { cause: parseErr })
         throw parseErr
       }
     }
