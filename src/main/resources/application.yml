@@ -39,6 +39,11 @@ app:
     secret: ${JWT_SECRET:}            # vacío en local → se genera uno aleatorio al arrancar
     expiration: 86400000  # 24 horas
 
+# Cada línea de log lleva el id de la petición (RequestIdFilter)
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+
 ---
 # ============================================================
 # PERFIL postgres: PostgreSQL real via Docker
@@ -139,10 +144,16 @@ server:
   port: ${PORT:8080}
   compression:
     enabled: true
-    mime-types: application/json,application/xml,text/html,text/css,application/javascript
+    mime-types: application/json,application/problem+json,application/xml,text/html,text/css,application/javascript
   error:
     include-message: never
     include-stacktrace: never
+
+# Logs estructurados en JSON (formato ECS) a la salida estándar; incluyen el requestId del MDC
+logging:
+  structured:
+    format:
+      console: ecs
 
 # Credenciales sin fallback: el arranque falla si no están configuradas en prod.
 # Configurar en Railway: APP_USERNAME, APP_PASSWORD, JWT_SECRET, APP_ALLOWED_ORIGIN

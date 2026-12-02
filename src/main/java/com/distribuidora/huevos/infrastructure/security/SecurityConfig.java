@@ -75,8 +75,11 @@ public class SecurityConfig {
                         .permitAll())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.setContentType("application/json;charset=UTF-8");
-                    response.getWriter().write("{\"mensaje\":\"Sesión expirada. Inicia sesión nuevamente.\"}");
+                    response.setContentType("application/problem+json;charset=UTF-8");
+                    response.getWriter()
+                            .write("{\"type\":\"about:blank\",\"title\":\"No autenticado\",\"status\":401,"
+                                    + "\"detail\":\"Sesión expirada. Inicia sesión nuevamente.\","
+                                    + "\"mensaje\":\"Sesión expirada. Inicia sesión nuevamente.\"}");
                 }))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 

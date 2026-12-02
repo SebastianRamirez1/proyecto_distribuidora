@@ -3,6 +3,8 @@ package com.distribuidora.huevos.application.dto.command;
 import com.distribuidora.huevos.domain.enums.TipoPago;
 import com.distribuidora.huevos.domain.enums.TipoProducto;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -15,6 +17,7 @@ public class RegistrarVentaCommand {
     private TipoProducto tipoProducto;
 
     @Min(value = 1, message = "La cantidad debe ser mayor a 0")
+    @Max(value = 100000, message = "La cantidad es demasiado alta")
     private int cantidad;
 
     @NotNull(message = "El tipo de pago es obligatorio")
@@ -22,6 +25,7 @@ public class RegistrarVentaCommand {
 
     /** Opcional. Si se envía, sobreescribe el precio calculado (rebaja puntual). */
     @DecimalMin(value = "0.01", message = "El precio manual debe ser mayor a 0")
+    @Digits(integer = 10, fraction = 2, message = "El precio admite hasta 10 enteros y 2 decimales")
     private BigDecimal precioManual;
 
     /**

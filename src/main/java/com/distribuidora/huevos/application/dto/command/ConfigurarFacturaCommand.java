@@ -1,26 +1,45 @@
 package com.distribuidora.huevos.application.dto.command;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public class ConfigurarFacturaCommand {
 
     @NotBlank(message = "La razón social es obligatoria")
+    @Size(max = 200, message = "La razón social admite máximo 200 caracteres")
     private String razonSocial;
 
     @NotBlank(message = "El NIT es obligatorio")
+    @Size(max = 20, message = "El NIT admite máximo 20 caracteres")
     private String nit;
 
+    @Size(max = 200, message = "La dirección admite máximo 200 caracteres")
     private String direccion;
+
+    @Size(max = 100, message = "La ciudad admite máximo 100 caracteres")
     private String ciudad;
+
+    @Size(max = 50, message = "El teléfono admite máximo 50 caracteres")
     private String telefono;
+
+    @Size(max = 150, message = "El régimen admite máximo 150 caracteres")
     private String regimen;
 
     // Resolución DIAN (puede estar vacía si aún no la tiene)
+    @Size(max = 50, message = "El número de resolución admite máximo 50 caracteres")
     private String resolucionNumero;
+
     private LocalDate resolucionFecha;
+
+    @Size(max = 10, message = "El prefijo admite máximo 10 caracteres")
     private String resolucionPrefijo;
+
+    @PositiveOrZero(message = "El rango de resolución no puede ser negativo")
     private Integer resolucionDesde;
+
+    @PositiveOrZero(message = "El rango de resolución no puede ser negativo")
     private Integer resolucionHasta;
 
     public ConfigurarFacturaCommand() {}

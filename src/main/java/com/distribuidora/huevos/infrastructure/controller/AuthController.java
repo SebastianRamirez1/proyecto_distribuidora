@@ -49,7 +49,10 @@ public class AuthController {
         if (!rateLimiter.permitir(ip)) {
             log.warn("[SECURITY] Login bloqueado por rate limit — IP: {}", LogSeguro.limpiar(ip));
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
-                    .body(new ErrorMsg("Demasiados intentos. Espera unos minutos e intenta de nuevo."));
+                    .body(GlobalExceptionHandler.problema(
+                            HttpStatus.TOO_MANY_REQUESTS,
+                            "Demasiados intentos",
+                            "Demasiados intentos. Espera unos minutos e intenta de nuevo."));
         }
 
         // ── Validación de credenciales ────────────────────────────────────────
@@ -62,7 +65,8 @@ public class AuthController {
                     LogSeguro.limpiar(ip),
                     LogSeguro.limpiar(request.getUsername()));
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new ErrorMsg("Usuario o contraseña incorrectos"));
+                    .body(GlobalExceptionHandler.problema(
+                            HttpStatus.UNAUTHORIZED, "Credenciales inválidas", "Usuario o contraseña incorrectos"));
         }
 
         // ── Login exitoso ─────────────────────────────────────────────────────
@@ -91,6 +95,4 @@ public class AuthController {
         }
         return request.getRemoteAddr();
     }
-
-    record ErrorMsg(String mensaje) {}
 }
