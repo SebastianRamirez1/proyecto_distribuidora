@@ -23,15 +23,35 @@ public class AjustarInventarioCommand {
 
     public AjustarInventarioCommand() {}
 
-    public double getStockExtra() { return stockExtra; }
-    public void   setStockExtra(double stockExtra) { this.stockExtra = stockExtra; }
+    public double getStockExtra() {
+        return stockExtra;
+    }
 
-    public double getStockAA() { return stockAA; }
-    public void   setStockAA(double stockAA) { this.stockAA = stockAA; }
+    public void setStockExtra(double stockExtra) {
+        this.stockExtra = stockExtra;
+    }
 
-    public int  getStockA() { return stockA; }
-    public void setStockA(int stockA) { this.stockA = stockA; }
+    public double getStockAA() {
+        return stockAA;
+    }
 
-    public int  getStockB() { return stockB; }
-    public void setStockB(int stockB) { this.stockB = stockB; }
+    public void setStockAA(double stockAA) {
+        this.stockAA = stockAA;
+    }
+
+    public int getStockA() {
+        return stockA;
+    }
+
+    public void setStockA(int stockA) {
+        this.stockA = stockA;
+    }
+
+    public int getStockB() {
+        return stockB;
+    }
+
+    public void setStockB(int stockB) {
+        this.stockB = stockB;
+    }
 }

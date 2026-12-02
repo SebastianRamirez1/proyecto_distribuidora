@@ -1,14 +1,13 @@
 package com.distribuidora.huevos.domain.entities;
 
+import static org.assertj.core.api.Assertions.*;
+
 import com.distribuidora.huevos.domain.enums.TipoPago;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
-import static org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests de Caja — entidad central de contabilidad.
@@ -117,7 +116,7 @@ class CajaTest {
 
     @Test
     void totalCobradoEsEfectivoMasTransferencia() {
-        caja.registrarPago(TipoPago.EFECTIVO,      Dinero.de(new BigDecimal("85000.00")));
+        caja.registrarPago(TipoPago.EFECTIVO, Dinero.de(new BigDecimal("85000.00")));
         caja.registrarPago(TipoPago.TRANSFERENCIA, Dinero.de(new BigDecimal("15000.00")));
 
         assertThat(caja.calcularTotalCobrado().getValor()).isEqualByComparingTo("100000.00");
@@ -126,7 +125,7 @@ class CajaTest {
     @Test
     void totalCobradoNoIncluye_Fiado() {
         caja.registrarPago(TipoPago.EFECTIVO, Dinero.de(new BigDecimal("50000.00")));
-        caja.registrarPago(TipoPago.FIADO,    Dinero.de(new BigDecimal("30000.00")));
+        caja.registrarPago(TipoPago.FIADO, Dinero.de(new BigDecimal("30000.00")));
 
         assertThat(caja.calcularTotalCobrado().getValor())
                 .as("El fiado no es dinero cobrado: no debe aparecer en totalCobrado")
@@ -139,7 +138,7 @@ class CajaTest {
         // totalEfectivo = 85k + 20k = 105k (el abono ya está dentro del efectivo).
         // totalCobrado debe ser 105k, NO 105k + 20k = 125k.
         caja.registrarPago(TipoPago.EFECTIVO, Dinero.de(new BigDecimal("85000.00")));
-        caja.registrarPago(TipoPago.FIADO,    Dinero.de(new BigDecimal("30000.00")));
+        caja.registrarPago(TipoPago.FIADO, Dinero.de(new BigDecimal("30000.00")));
         caja.registrarAbono(TipoPago.EFECTIVO, Dinero.de(new BigDecimal("20000.00")));
 
         assertThat(caja.getTotalEfectivo().getValor()).isEqualByComparingTo("105000.00");
@@ -158,21 +157,21 @@ class CajaTest {
     @Test
     void revertirPagoEfectivoDescuentaCorrectamente() {
         caja.registrarPago(TipoPago.EFECTIVO, Dinero.de(new BigDecimal("100.00")));
-        caja.revertirPago(TipoPago.EFECTIVO,  Dinero.de(new BigDecimal("100.00")));
+        caja.revertirPago(TipoPago.EFECTIVO, Dinero.de(new BigDecimal("100.00")));
         assertThat(caja.getTotalEfectivo().getValor()).isEqualByComparingTo("0.00");
     }
 
     @Test
     void revertirPagoFiadoDescuentaDelFiado() {
         caja.registrarPago(TipoPago.FIADO, Dinero.de(new BigDecimal("200.00")));
-        caja.revertirPago(TipoPago.FIADO,  Dinero.de(new BigDecimal("200.00")));
+        caja.revertirPago(TipoPago.FIADO, Dinero.de(new BigDecimal("200.00")));
         assertThat(caja.getTotalFiado().getValor()).isEqualByComparingTo("0.00");
     }
 
     @Test
     void revertirPagoTransferenciaDescuentaDeTransferencia() {
         caja.registrarPago(TipoPago.TRANSFERENCIA, Dinero.de(new BigDecimal("60.00")));
-        caja.revertirPago(TipoPago.TRANSFERENCIA,  Dinero.de(new BigDecimal("40.00")));
+        caja.revertirPago(TipoPago.TRANSFERENCIA, Dinero.de(new BigDecimal("40.00")));
         assertThat(caja.getTotalTransferencia().getValor()).isEqualByComparingTo("20.00");
     }
 }

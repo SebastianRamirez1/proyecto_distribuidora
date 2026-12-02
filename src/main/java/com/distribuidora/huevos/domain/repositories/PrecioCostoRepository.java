@@ -4,5 +4,6 @@ import com.distribuidora.huevos.domain.valueobjects.PrecioCosto;
 
 public interface PrecioCostoRepository {
     PrecioCosto findCurrent();
+
     PrecioCosto save(PrecioCosto precioCosto);
 }

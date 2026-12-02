@@ -1,7 +1,6 @@
 package com.distribuidora.huevos.domain.valueobjects;
 
 import com.distribuidora.huevos.domain.exceptions.PrecioInvalidoException;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
@@ -12,8 +11,7 @@ public final class Precio {
 
     public Precio(BigDecimal valor) {
         if (valor == null || valor.compareTo(BigDecimal.ZERO) < 0) {
-            throw new PrecioInvalidoException(
-                    "El precio no puede ser negativo ni nulo, se recibió: " + valor);
+            throw new PrecioInvalidoException("El precio no puede ser negativo ni nulo, se recibió: " + valor);
         }
         this.valor = valor.setScale(2, RoundingMode.HALF_UP);
     }

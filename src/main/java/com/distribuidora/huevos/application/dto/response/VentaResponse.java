@@ -2,7 +2,6 @@ package com.distribuidora.huevos.application.dto.response;
 
 import com.distribuidora.huevos.domain.enums.TipoPago;
 import com.distribuidora.huevos.domain.enums.TipoProducto;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -23,39 +22,99 @@ public class VentaResponse {
 
     public VentaResponse() {}
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public Long getClienteId() { return clienteId; }
-    public void setClienteId(Long clienteId) { this.clienteId = clienteId; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getNombreCliente() { return nombreCliente; }
-    public void setNombreCliente(String nombreCliente) { this.nombreCliente = nombreCliente; }
+    public Long getClienteId() {
+        return clienteId;
+    }
 
-    public TipoProducto getTipoProducto() { return tipoProducto; }
-    public void setTipoProducto(TipoProducto tipoProducto) { this.tipoProducto = tipoProducto; }
+    public void setClienteId(Long clienteId) {
+        this.clienteId = clienteId;
+    }
 
-    public int getCantidad() { return cantidad; }
-    public void setCantidad(int cantidad) { this.cantidad = cantidad; }
+    public String getNombreCliente() {
+        return nombreCliente;
+    }
 
-    public BigDecimal getPrecioUnitario() { return precioUnitario; }
-    public void setPrecioUnitario(BigDecimal precioUnitario) { this.precioUnitario = precioUnitario; }
+    public void setNombreCliente(String nombreCliente) {
+        this.nombreCliente = nombreCliente;
+    }
 
-    public BigDecimal getCostoUnitario() { return costoUnitario; }
-    public void setCostoUnitario(BigDecimal costoUnitario) { this.costoUnitario = costoUnitario; }
+    public TipoProducto getTipoProducto() {
+        return tipoProducto;
+    }
 
-    public BigDecimal getGanancia() { return ganancia; }
-    public void setGanancia(BigDecimal ganancia) { this.ganancia = ganancia; }
+    public void setTipoProducto(TipoProducto tipoProducto) {
+        this.tipoProducto = tipoProducto;
+    }
 
-    public BigDecimal getTotal() { return total; }
-    public void setTotal(BigDecimal total) { this.total = total; }
+    public int getCantidad() {
+        return cantidad;
+    }
 
-    public TipoPago getTipoPago() { return tipoPago; }
-    public void setTipoPago(TipoPago tipoPago) { this.tipoPago = tipoPago; }
+    public void setCantidad(int cantidad) {
+        this.cantidad = cantidad;
+    }
 
-    public LocalDateTime getFecha() { return fecha; }
-    public void setFecha(LocalDateTime fecha) { this.fecha = fecha; }
+    public BigDecimal getPrecioUnitario() {
+        return precioUnitario;
+    }
 
-    public boolean isAnulada() { return anulada; }
-    public void setAnulada(boolean anulada) { this.anulada = anulada; }
+    public void setPrecioUnitario(BigDecimal precioUnitario) {
+        this.precioUnitario = precioUnitario;
+    }
+
+    public BigDecimal getCostoUnitario() {
+        return costoUnitario;
+    }
+
+    public void setCostoUnitario(BigDecimal costoUnitario) {
+        this.costoUnitario = costoUnitario;
+    }
+
+    public BigDecimal getGanancia() {
+        return ganancia;
+    }
+
+    public void setGanancia(BigDecimal ganancia) {
+        this.ganancia = ganancia;
+    }
+
+    public BigDecimal getTotal() {
+        return total;
+    }
+
+    public void setTotal(BigDecimal total) {
+        this.total = total;
+    }
+
+    public TipoPago getTipoPago() {
+        return tipoPago;
+    }
+
+    public void setTipoPago(TipoPago tipoPago) {
+        this.tipoPago = tipoPago;
+    }
+
+    public LocalDateTime getFecha() {
+        return fecha;
+    }
+
+    public void setFecha(LocalDateTime fecha) {
+        this.fecha = fecha;
+    }
+
+    public boolean isAnulada() {
+        return anulada;
+    }
+
+    public void setAnulada(boolean anulada) {
+        this.anulada = anulada;
+    }
 }

@@ -2,7 +2,6 @@ package com.distribuidora.huevos.application.dto.command;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
-
 import java.math.BigDecimal;
 
 public class CargarSaldoCommand {
@@ -16,9 +15,19 @@ public class CargarSaldoCommand {
 
     public CargarSaldoCommand() {}
 
-    public BigDecimal getMonto()            { return monto; }
-    public void setMonto(BigDecimal monto)  { this.monto = monto; }
+    public BigDecimal getMonto() {
+        return monto;
+    }
 
-    public String getDescripcion()                  { return descripcion; }
-    public void setDescripcion(String descripcion)  { this.descripcion = descripcion; }
+    public void setMonto(BigDecimal monto) {
+        this.monto = monto;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
 }

@@ -21,15 +21,15 @@ public class CargarInventarioService {
     }
 
     public InventarioResponse ejecutar(CargarInventarioCommand command) {
-        if (command.getTipoProducto() == TipoProducto.EXTRA_MEDIA ||
-            command.getTipoProducto() == TipoProducto.AA_MEDIA) {
+        if (command.getTipoProducto() == TipoProducto.EXTRA_MEDIA
+                || command.getTipoProducto() == TipoProducto.AA_MEDIA) {
             throw new OperacionNoPermitidaException(
-                "Las medias canastas no se cargan al inventario. Carga canastas EXTRA o AA completas.");
+                    "Las medias canastas no se cargan al inventario. Carga canastas EXTRA o AA completas.");
         }
         Inventario inventario = inventarioRepository.findUnico();
         inventario.agregar(command.getTipoProducto(), new Cantidad(command.getCantidad()));
         inventarioRepository.save(inventario);
-        return new InventarioResponse(inventario.getStockExtra(), inventario.getStockAA(),
-                inventario.getStockA(), inventario.getStockB());
+        return new InventarioResponse(
+                inventario.getStockExtra(), inventario.getStockAA(), inventario.getStockA(), inventario.getStockB());
     }
 }

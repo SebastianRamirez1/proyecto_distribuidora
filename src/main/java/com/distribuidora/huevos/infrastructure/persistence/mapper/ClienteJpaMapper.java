@@ -12,8 +12,8 @@ public class ClienteJpaMapper {
         PrecioEspecial precioEspecial = null;
         if (entity.getPrecioEspecialExtra() != null
                 && entity.getPrecioEspecialAA() != null
-                && entity.getPrecioEspecialA()  != null
-                && entity.getPrecioEspecialB()  != null) {
+                && entity.getPrecioEspecialA() != null
+                && entity.getPrecioEspecialB() != null) {
             precioEspecial = new PrecioEspecial(
                     Precio.de(entity.getPrecioEspecialExtra()),
                     Precio.de(entity.getPrecioEspecialAA()),
@@ -24,9 +24,9 @@ public class ClienteJpaMapper {
         DescuentoPorVolumen descuentoVolumen = null;
         if (entity.getDescuentoDesdeCanastas() != null
                 && entity.getDescuentoPrecioExtra() != null
-                && entity.getDescuentoPrecioAA()    != null
-                && entity.getDescuentoPrecioA()     != null
-                && entity.getDescuentoPrecioB()     != null) {
+                && entity.getDescuentoPrecioAA() != null
+                && entity.getDescuentoPrecioA() != null
+                && entity.getDescuentoPrecioB() != null) {
             descuentoVolumen = new DescuentoPorVolumen(
                     new Cantidad(entity.getDescuentoDesdeCanastas()),
                     Precio.de(entity.getDescuentoPrecioExtra()),
@@ -35,8 +35,13 @@ public class ClienteJpaMapper {
                     Precio.de(entity.getDescuentoPrecioB()));
         }
 
-        return new Cliente(entity.getId(), entity.getNombre(), entity.getTipo(),
-                precioEspecial, descuentoVolumen, entity.getNotas());
+        return new Cliente(
+                entity.getId(),
+                entity.getNombre(),
+                entity.getTipo(),
+                precioEspecial,
+                descuentoVolumen,
+                entity.getNotas());
     }
 
     public ClienteJpaEntity toJpa(Cliente cliente) {
@@ -46,18 +51,24 @@ public class ClienteJpaMapper {
         entity.setTipo(cliente.getTipo());
 
         if (cliente.getPrecioEspecial() != null) {
-            entity.setPrecioEspecialExtra(cliente.getPrecioEspecial().getPrecioExtra().getValor());
+            entity.setPrecioEspecialExtra(
+                    cliente.getPrecioEspecial().getPrecioExtra().getValor());
             entity.setPrecioEspecialAA(cliente.getPrecioEspecial().getPrecioAA().getValor());
             entity.setPrecioEspecialA(cliente.getPrecioEspecial().getPrecioA().getValor());
             entity.setPrecioEspecialB(cliente.getPrecioEspecial().getPrecioB().getValor());
         }
 
         if (cliente.getDescuentoVolumen() != null) {
-            entity.setDescuentoDesdeCanastas(cliente.getDescuentoVolumen().getDesdeCanastas().getValor());
-            entity.setDescuentoPrecioExtra(cliente.getDescuentoVolumen().getPrecioExtra().getValor());
-            entity.setDescuentoPrecioAA(cliente.getDescuentoVolumen().getPrecioAA().getValor());
-            entity.setDescuentoPrecioA(cliente.getDescuentoVolumen().getPrecioA().getValor());
-            entity.setDescuentoPrecioB(cliente.getDescuentoVolumen().getPrecioB().getValor());
+            entity.setDescuentoDesdeCanastas(
+                    cliente.getDescuentoVolumen().getDesdeCanastas().getValor());
+            entity.setDescuentoPrecioExtra(
+                    cliente.getDescuentoVolumen().getPrecioExtra().getValor());
+            entity.setDescuentoPrecioAA(
+                    cliente.getDescuentoVolumen().getPrecioAA().getValor());
+            entity.setDescuentoPrecioA(
+                    cliente.getDescuentoVolumen().getPrecioA().getValor());
+            entity.setDescuentoPrecioB(
+                    cliente.getDescuentoVolumen().getPrecioB().getValor());
         }
 
         entity.setNotas(cliente.getNotas());

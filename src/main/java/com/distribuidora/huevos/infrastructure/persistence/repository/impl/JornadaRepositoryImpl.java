@@ -5,9 +5,8 @@ import com.distribuidora.huevos.domain.enums.EstadoJornada;
 import com.distribuidora.huevos.domain.repositories.JornadaRepository;
 import com.distribuidora.huevos.infrastructure.persistence.entity.JornadaJpaEntity;
 import com.distribuidora.huevos.infrastructure.persistence.repository.JornadaJpaRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class JornadaRepositoryImpl implements JornadaRepository {

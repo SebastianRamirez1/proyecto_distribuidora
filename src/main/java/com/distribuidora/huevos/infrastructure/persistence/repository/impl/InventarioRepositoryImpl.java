@@ -12,15 +12,15 @@ public class InventarioRepositoryImpl implements InventarioRepository {
     private final InventarioJpaRepository jpaRepository;
     private final InventarioJpaMapper mapper;
 
-    public InventarioRepositoryImpl(InventarioJpaRepository jpaRepository,
-                                    InventarioJpaMapper mapper) {
+    public InventarioRepositoryImpl(InventarioJpaRepository jpaRepository, InventarioJpaMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
     }
 
     @Override
     public Inventario findUnico() {
-        return jpaRepository.findFirstByOrderByIdAsc()
+        return jpaRepository
+                .findFirstByOrderByIdAsc()
                 .map(mapper::toDomain)
                 .orElseThrow(() -> new IllegalStateException(
                         "No existe registro de inventario. Verifique que schema.sql se haya ejecutado."));

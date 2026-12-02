@@ -1,11 +1,10 @@
 package com.distribuidora.huevos.domain.valueobjects;
 
-import com.distribuidora.huevos.domain.exceptions.PrecioInvalidoException;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-
 import static org.assertj.core.api.Assertions.*;
+
+import com.distribuidora.huevos.domain.exceptions.PrecioInvalidoException;
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
 
 class PrecioTest {
 
@@ -30,8 +29,7 @@ class PrecioTest {
 
     @Test
     void precioNuloLanzaExcepcion() {
-        assertThatThrownBy(() -> new Precio(null))
-                .isInstanceOf(PrecioInvalidoException.class);
+        assertThatThrownBy(() -> new Precio(null)).isInstanceOf(PrecioInvalidoException.class);
     }
 
     @Test

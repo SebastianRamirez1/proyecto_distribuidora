@@ -22,7 +22,8 @@ public class CerrarJornadaService {
      * Llamar solo cuando ya no quedan ventas rezagadas de esa hoja.
      */
     public JornadaResponse ejecutar() {
-        Jornada enCierre = jornadaRepository.findEnCierre()
+        Jornada enCierre = jornadaRepository
+                .findEnCierre()
                 .orElseThrow(() -> new OperacionNoPermitidaException(
                         "No hay ninguna jornada en cierre para cerrar definitivamente."));
 

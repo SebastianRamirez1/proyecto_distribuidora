@@ -3,12 +3,11 @@ package com.distribuidora.huevos.application.service;
 import com.distribuidora.huevos.application.dto.response.VentaResponse;
 import com.distribuidora.huevos.application.mapper.VentaMapper;
 import com.distribuidora.huevos.domain.repositories.VentaRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)

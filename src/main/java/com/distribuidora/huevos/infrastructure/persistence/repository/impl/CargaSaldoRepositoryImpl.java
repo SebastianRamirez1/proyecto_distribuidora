@@ -5,9 +5,8 @@ import com.distribuidora.huevos.domain.repositories.CargaSaldoRepository;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import com.distribuidora.huevos.infrastructure.persistence.entity.CargaSaldoJpaEntity;
 import com.distribuidora.huevos.infrastructure.persistence.repository.CargaSaldoJpaRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class CargaSaldoRepositoryImpl implements CargaSaldoRepository {
@@ -48,11 +47,6 @@ public class CargaSaldoRepositoryImpl implements CargaSaldoRepository {
     }
 
     private CargaSaldo toDomain(CargaSaldoJpaEntity e) {
-        return new CargaSaldo(
-                e.getId(),
-                e.getClienteId(),
-                Dinero.de(e.getMonto()),
-                e.getDescripcion(),
-                e.getFecha());
+        return new CargaSaldo(e.getId(), e.getClienteId(), Dinero.de(e.getMonto()), e.getDescripcion(), e.getFecha());
     }
 }

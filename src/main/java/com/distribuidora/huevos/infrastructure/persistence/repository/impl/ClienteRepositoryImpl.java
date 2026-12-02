@@ -4,11 +4,10 @@ import com.distribuidora.huevos.domain.entities.Cliente;
 import com.distribuidora.huevos.domain.repositories.ClienteRepository;
 import com.distribuidora.huevos.infrastructure.persistence.mapper.ClienteJpaMapper;
 import com.distribuidora.huevos.infrastructure.persistence.repository.ClienteJpaRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class ClienteRepositoryImpl implements ClienteRepository {
@@ -33,9 +32,7 @@ public class ClienteRepositoryImpl implements ClienteRepository {
 
     @Override
     public List<Cliente> findAll() {
-        return jpaRepository.findAll().stream()
-                .map(mapper::toDomain)
-                .collect(Collectors.toList());
+        return jpaRepository.findAll().stream().map(mapper::toDomain).collect(Collectors.toList());
     }
 
     @Override

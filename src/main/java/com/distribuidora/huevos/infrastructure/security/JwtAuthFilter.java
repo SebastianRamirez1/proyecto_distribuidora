@@ -4,15 +4,14 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.IOException;
-import java.util.List;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
@@ -26,9 +25,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain chain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith("Bearer ")) {
@@ -41,8 +39,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             } else {
                 // Token presente pero inválido (expirado, manipulado, firma incorrecta)
                 String ip = resolverIp(request);
-                log.warn("[SECURITY] Token JWT inválido rechazado — IP: {}, path: {}",
-                        ip, request.getRequestURI());
+                log.warn(
+                        "[SECURITY] Token JWT inválido rechazado — IP: {}, path: {}",
+                        LogSeguro.limpiar(ip),
+                        LogSeguro.limpiar(request.getRequestURI()));
             }
         }
 

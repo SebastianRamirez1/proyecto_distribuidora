@@ -52,11 +52,18 @@ public class ConfiguracionFacturaRepositoryImpl implements ConfiguracionFacturaR
 
     private ConfiguracionFactura toDomain(ConfiguracionFacturaJpaEntity e) {
         return new ConfiguracionFactura(
-                e.getId(), e.getRazonSocial(), e.getNit(),
-                e.getDireccion(), e.getCiudad(), e.getTelefono(),
-                e.getRegimen(), e.getResolucionNumero(), e.getResolucionFecha(),
-                e.getResolucionPrefijo(), e.getResolucionDesde(),
-                e.getResolucionHasta(), e.getConsecutivoActual()
-        );
+                e.getId(),
+                e.getRazonSocial(),
+                e.getNit(),
+                e.getDireccion(),
+                e.getCiudad(),
+                e.getTelefono(),
+                e.getRegimen(),
+                e.getResolucionNumero(),
+                e.getResolucionFecha(),
+                e.getResolucionPrefijo(),
+                e.getResolucionDesde(),
+                e.getResolucionHasta(),
+                e.getConsecutivoActual());
     }
 }

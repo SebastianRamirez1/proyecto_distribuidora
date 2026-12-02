@@ -18,8 +18,10 @@ public class PrecioPublicoRepositoryImpl implements PrecioPublicoRepository {
 
     @Override
     public PrecioPublico findCurrent() {
-        return jpaRepository.findFirstByOrderByIdAsc()
-                .map(e -> new PrecioPublico(e.getId(),
+        return jpaRepository
+                .findFirstByOrderByIdAsc()
+                .map(e -> new PrecioPublico(
+                        e.getId(),
                         Precio.de(e.getPrecioExtra()),
                         Precio.de(e.getPrecioAA()),
                         Precio.de(e.getPrecioA()),
@@ -37,7 +39,8 @@ public class PrecioPublicoRepositoryImpl implements PrecioPublicoRepository {
         entity.setPrecioA(precioPublico.getPrecioA().getValor());
         entity.setPrecioB(precioPublico.getPrecioB().getValor());
         PrecioPublicoJpaEntity saved = jpaRepository.save(entity);
-        return new PrecioPublico(saved.getId(),
+        return new PrecioPublico(
+                saved.getId(),
                 Precio.de(saved.getPrecioExtra()),
                 Precio.de(saved.getPrecioAA()),
                 Precio.de(saved.getPrecioA()),

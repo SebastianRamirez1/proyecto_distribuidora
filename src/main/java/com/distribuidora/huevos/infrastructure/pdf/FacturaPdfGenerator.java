@@ -3,14 +3,13 @@ package com.distribuidora.huevos.infrastructure.pdf;
 import com.distribuidora.huevos.domain.entities.ConfiguracionFactura;
 import com.distribuidora.huevos.domain.entities.Factura;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
-
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 /**
  * Genera el PDF de una factura de venta segun los requisitos legales colombianos.
@@ -40,8 +39,12 @@ public class FacturaPdfGenerator {
             builder.run();
             return os.toByteArray();
         } catch (Exception e) {
-            log.error("Error generando PDF de factura #{}: [{}] {}",
-                    factura.getNumero(), e.getClass().getSimpleName(), e.getMessage(), e);
+            log.error(
+                    "Error generando PDF de factura #{}: [{}] {}",
+                    factura.getNumero(),
+                    e.getClass().getSimpleName(),
+                    e.getMessage(),
+                    e);
             throw new RuntimeException(
                     "Error generando PDF (" + e.getClass().getSimpleName() + "): " + e.getMessage(), e);
         }
@@ -53,33 +56,35 @@ public class FacturaPdfGenerator {
         String fmt2 = "%,.2f";
         BigDecimal subtotal = f.getTotal();
 
-        String resolucionInfo = cfg.getResolucionNumero() != null && !cfg.getResolucionNumero().isBlank()
-                ? String.format("Resolucion DIAN No. %s del %s - Del %05d al %05d",
-                    cfg.getResolucionNumero(),
-                    cfg.getResolucionFecha() != null ? cfg.getResolucionFecha().format(FECHA_CORTA) : "-",
-                    cfg.getResolucionDesde(),
-                    cfg.getResolucionHasta())
-                : "Resolucion DIAN: pendiente de tramite";
+        String resolucionInfo =
+                cfg.getResolucionNumero() != null && !cfg.getResolucionNumero().isBlank()
+                        ? String.format(
+                                "Resolucion DIAN No. %s del %s - Del %05d al %05d",
+                                cfg.getResolucionNumero(),
+                                cfg.getResolucionFecha() != null
+                                        ? cfg.getResolucionFecha().format(FECHA_CORTA)
+                                        : "-",
+                                cfg.getResolucionDesde(),
+                                cfg.getResolucionHasta())
+                        : "Resolucion DIAN: pendiente de tramite";
 
         String tipoLabel = switch (f.getTipoProducto()) {
-            case EXTRA       -> "Canastas de huevo tipo EXTRA";
-            case AA          -> "Canastas de huevo tipo AA";
-            case A           -> "Canastas de huevo tipo A";
-            case B           -> "Canastas de huevo tipo B";
+            case EXTRA -> "Canastas de huevo tipo EXTRA";
+            case AA -> "Canastas de huevo tipo AA";
+            case A -> "Canastas de huevo tipo A";
+            case B -> "Canastas de huevo tipo B";
             case EXTRA_MEDIA -> "Medias canastas de huevo tipo EXTRA";
-            case AA_MEDIA    -> "Medias canastas de huevo tipo AA";
+            case AA_MEDIA -> "Medias canastas de huevo tipo AA";
         };
 
         String pagoLabel = switch (f.getTipoPago()) {
-            case EFECTIVO      -> "Efectivo";
+            case EFECTIVO -> "Efectivo";
             case TRANSFERENCIA -> "Transferencia bancaria";
-            case FIADO         -> "Credito (fiado)";
-            default            -> f.getTipoPago().name();
+            case FIADO -> "Credito (fiado)";
+            default -> f.getTipoPago().name();
         };
 
-        String tipoFacturaTexto = f.getTipo().name().equals("ELECTRONICA")
-                ? "FACTURA ELECTRONICA"
-                : "FACTURA DE VENTA";
+        String tipoFacturaTexto = f.getTipo().name().equals("ELECTRONICA") ? "FACTURA ELECTRONICA" : "FACTURA DE VENTA";
 
         return """
                 <!DOCTYPE html>
@@ -245,40 +250,42 @@ public class FacturaPdfGenerator {
                 </body>
                 </html>
                 """.formatted(
-                // Encabezado empresa
-                esc(cfg.getRazonSocial()),
-                esc(cfg.getNit()),
-                esc(cfg.getDireccion()), esc(cfg.getCiudad()),
-                esc(cfg.getTelefono()),
-                esc(cfg.getRegimen()),
-                // Badge tipo + numero + fecha
-                f.getTipo().name().equals("ELECTRONICA") ? "factura-badge-elec" : "factura-badge",
-                esc(tipoFacturaTexto),
-                esc(f.getNumero()),
-                f.getFechaEmision().format(FECHA_FMT),
-                // Resolucion
-                esc(resolucionInfo),
-                // Emisor
-                esc(cfg.getRazonSocial()), esc(cfg.getNit()),
-                esc(cfg.getDireccion()), esc(cfg.getCiudad()),
-                esc(cfg.getRegimen()),
-                // Receptor
-                esc(f.getNombreCliente()),
-                esc(f.getNitCliente()),
-                // Linea de producto
-                esc(tipoLabel),
-                f.getCantidad(),
-                String.format(Locale.US, fmt2, f.getPrecioUnitario()),
-                String.format(Locale.US, fmt2, f.getTotal()),
-                // Totales
-                String.format(Locale.US, fmt2, subtotal),
-                String.format(Locale.US, fmt2, f.getTotal()),
-                // Pago
-                esc(pagoLabel),
-                // Footer
-                esc(cfg.getRazonSocial()),
-                f.getFechaEmision().format(FECHA_CORTA)
-        );
+                        // Encabezado empresa
+                        esc(cfg.getRazonSocial()),
+                        esc(cfg.getNit()),
+                        esc(cfg.getDireccion()),
+                        esc(cfg.getCiudad()),
+                        esc(cfg.getTelefono()),
+                        esc(cfg.getRegimen()),
+                        // Badge tipo + numero + fecha
+                        f.getTipo().name().equals("ELECTRONICA") ? "factura-badge-elec" : "factura-badge",
+                        esc(tipoFacturaTexto),
+                        esc(f.getNumero()),
+                        f.getFechaEmision().format(FECHA_FMT),
+                        // Resolucion
+                        esc(resolucionInfo),
+                        // Emisor
+                        esc(cfg.getRazonSocial()),
+                        esc(cfg.getNit()),
+                        esc(cfg.getDireccion()),
+                        esc(cfg.getCiudad()),
+                        esc(cfg.getRegimen()),
+                        // Receptor
+                        esc(f.getNombreCliente()),
+                        esc(f.getNitCliente()),
+                        // Linea de producto
+                        esc(tipoLabel),
+                        f.getCantidad(),
+                        String.format(Locale.US, fmt2, f.getPrecioUnitario()),
+                        String.format(Locale.US, fmt2, f.getTotal()),
+                        // Totales
+                        String.format(Locale.US, fmt2, subtotal),
+                        String.format(Locale.US, fmt2, f.getTotal()),
+                        // Pago
+                        esc(pagoLabel),
+                        // Footer
+                        esc(cfg.getRazonSocial()),
+                        f.getFechaEmision().format(FECHA_CORTA));
     }
 
     private String esc(String s) {

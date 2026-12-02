@@ -1,11 +1,10 @@
 package com.distribuidora.huevos.infrastructure.persistence.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDate;
 
 @Entity
 @Table(name = "configuracion_factura")

@@ -14,9 +14,19 @@ public class CargarInventarioCommand {
 
     public CargarInventarioCommand() {}
 
-    public TipoProducto getTipoProducto() { return tipoProducto; }
-    public void setTipoProducto(TipoProducto tipoProducto) { this.tipoProducto = tipoProducto; }
+    public TipoProducto getTipoProducto() {
+        return tipoProducto;
+    }
 
-    public int getCantidad() { return cantidad; }
-    public void setCantidad(int cantidad) { this.cantidad = cantidad; }
+    public void setTipoProducto(TipoProducto tipoProducto) {
+        this.tipoProducto = tipoProducto;
+    }
+
+    public int getCantidad() {
+        return cantidad;
+    }
+
+    public void setCantidad(int cantidad) {
+        this.cantidad = cantidad;
+    }
 }

@@ -4,10 +4,9 @@ import com.distribuidora.huevos.domain.entities.Caja;
 import com.distribuidora.huevos.domain.repositories.CajaRepository;
 import com.distribuidora.huevos.infrastructure.persistence.mapper.CajaJpaMapper;
 import com.distribuidora.huevos.infrastructure.persistence.repository.CajaJpaRepository;
-import org.springframework.stereotype.Repository;
-
 import java.time.LocalDate;
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class CajaRepositoryImpl implements CajaRepository {

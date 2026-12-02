@@ -15,24 +15,59 @@ public class ReporteCajaResponse {
 
     public ReporteCajaResponse() {}
 
-    public LocalDate getFecha() { return fecha; }
-    public void setFecha(LocalDate fecha) { this.fecha = fecha; }
+    public LocalDate getFecha() {
+        return fecha;
+    }
 
-    public BigDecimal getTotalEfectivo() { return totalEfectivo; }
-    public void setTotalEfectivo(BigDecimal totalEfectivo) { this.totalEfectivo = totalEfectivo; }
+    public void setFecha(LocalDate fecha) {
+        this.fecha = fecha;
+    }
 
-    public BigDecimal getTotalTransferencia() { return totalTransferencia; }
-    public void setTotalTransferencia(BigDecimal totalTransferencia) { this.totalTransferencia = totalTransferencia; }
+    public BigDecimal getTotalEfectivo() {
+        return totalEfectivo;
+    }
 
-    public BigDecimal getTotalFiado() { return totalFiado; }
-    public void setTotalFiado(BigDecimal totalFiado) { this.totalFiado = totalFiado; }
+    public void setTotalEfectivo(BigDecimal totalEfectivo) {
+        this.totalEfectivo = totalEfectivo;
+    }
 
-    public BigDecimal getTotalAbonos() { return totalAbonos; }
-    public void setTotalAbonos(BigDecimal totalAbonos) { this.totalAbonos = totalAbonos; }
+    public BigDecimal getTotalTransferencia() {
+        return totalTransferencia;
+    }
 
-    public BigDecimal getTotalCobrado() { return totalCobrado; }
-    public void setTotalCobrado(BigDecimal totalCobrado) { this.totalCobrado = totalCobrado; }
+    public void setTotalTransferencia(BigDecimal totalTransferencia) {
+        this.totalTransferencia = totalTransferencia;
+    }
 
-    public BigDecimal getTotalGanancia() { return totalGanancia; }
-    public void setTotalGanancia(BigDecimal totalGanancia) { this.totalGanancia = totalGanancia; }
+    public BigDecimal getTotalFiado() {
+        return totalFiado;
+    }
+
+    public void setTotalFiado(BigDecimal totalFiado) {
+        this.totalFiado = totalFiado;
+    }
+
+    public BigDecimal getTotalAbonos() {
+        return totalAbonos;
+    }
+
+    public void setTotalAbonos(BigDecimal totalAbonos) {
+        this.totalAbonos = totalAbonos;
+    }
+
+    public BigDecimal getTotalCobrado() {
+        return totalCobrado;
+    }
+
+    public void setTotalCobrado(BigDecimal totalCobrado) {
+        this.totalCobrado = totalCobrado;
+    }
+
+    public BigDecimal getTotalGanancia() {
+        return totalGanancia;
+    }
+
+    public void setTotalGanancia(BigDecimal totalGanancia) {
+        this.totalGanancia = totalGanancia;
+    }
 }

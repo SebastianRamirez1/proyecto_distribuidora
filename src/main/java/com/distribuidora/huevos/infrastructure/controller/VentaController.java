@@ -8,13 +8,12 @@ import com.distribuidora.huevos.application.service.ConsultarVentasDiaService;
 import com.distribuidora.huevos.application.service.RegistrarAbonoService;
 import com.distribuidora.huevos.application.service.RegistrarVentaService;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
+import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.time.LocalDate;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/ventas")
@@ -25,10 +24,11 @@ public class VentaController {
     private final ConsultarVentasDiaService consultarVentasDiaService;
     private final AnularVentaService anularVentaService;
 
-    public VentaController(RegistrarVentaService registrarVentaService,
-                           RegistrarAbonoService registrarAbonoService,
-                           ConsultarVentasDiaService consultarVentasDiaService,
-                           AnularVentaService anularVentaService) {
+    public VentaController(
+            RegistrarVentaService registrarVentaService,
+            RegistrarAbonoService registrarAbonoService,
+            ConsultarVentasDiaService consultarVentasDiaService,
+            AnularVentaService anularVentaService) {
         this.registrarVentaService = registrarVentaService;
         this.registrarAbonoService = registrarAbonoService;
         this.consultarVentasDiaService = consultarVentasDiaService;
@@ -47,15 +47,12 @@ public class VentaController {
     }
 
     @PostMapping
-    public ResponseEntity<VentaResponse> registrarVenta(
-            @Valid @RequestBody RegistrarVentaCommand command) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(registrarVentaService.ejecutar(command));
+    public ResponseEntity<VentaResponse> registrarVenta(@Valid @RequestBody RegistrarVentaCommand command) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(registrarVentaService.ejecutar(command));
     }
 
     @PostMapping("/abono")
-    public ResponseEntity<Void> registrarAbono(
-            @Valid @RequestBody RegistrarAbonoCommand command) {
+    public ResponseEntity<Void> registrarAbono(@Valid @RequestBody RegistrarAbonoCommand command) {
         registrarAbonoService.ejecutar(command);
         return ResponseEntity.ok().build();
     }

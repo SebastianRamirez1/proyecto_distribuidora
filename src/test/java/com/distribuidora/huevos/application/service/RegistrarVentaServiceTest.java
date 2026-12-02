@@ -1,10 +1,14 @@
 package com.distribuidora.huevos.application.service;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.distribuidora.huevos.application.dto.command.RegistrarVentaCommand;
 import com.distribuidora.huevos.application.dto.response.VentaResponse;
 import com.distribuidora.huevos.application.mapper.VentaMapper;
-import com.distribuidora.huevos.domain.entities.Jornada;
 import com.distribuidora.huevos.domain.entities.*;
+import com.distribuidora.huevos.domain.entities.Jornada;
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import com.distribuidora.huevos.domain.enums.TipoPago;
 import com.distribuidora.huevos.domain.enums.TipoProducto;
@@ -13,6 +17,9 @@ import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.exceptions.StockInsuficienteException;
 import com.distribuidora.huevos.domain.repositories.*;
 import com.distribuidora.huevos.domain.valueobjects.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,26 +27,35 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class RegistrarVentaServiceTest {
 
-    @Mock private ClienteRepository clienteRepository;
-    @Mock private VentaRepository ventaRepository;
-    @Mock private InventarioRepository inventarioRepository;
-    @Mock private CajaRepository cajaRepository;
-    @Mock private CreditoRepository creditoRepository;
-    @Mock private PrecioPublicoRepository precioPublicoRepository;
-    @Mock private PrecioCostoRepository precioCostoRepository;
-    @Mock private JornadaRepository jornadaRepository;
-    @Mock private VentaMapper ventaMapper;
+    @Mock
+    private ClienteRepository clienteRepository;
+
+    @Mock
+    private VentaRepository ventaRepository;
+
+    @Mock
+    private InventarioRepository inventarioRepository;
+
+    @Mock
+    private CajaRepository cajaRepository;
+
+    @Mock
+    private CreditoRepository creditoRepository;
+
+    @Mock
+    private PrecioPublicoRepository precioPublicoRepository;
+
+    @Mock
+    private PrecioCostoRepository precioCostoRepository;
+
+    @Mock
+    private JornadaRepository jornadaRepository;
+
+    @Mock
+    private VentaMapper ventaMapper;
 
     @InjectMocks
     private RegistrarVentaService service;
@@ -56,20 +72,22 @@ class RegistrarVentaServiceTest {
     void setUp() {
         clienteNormal = new Cliente(1L, "Juan", TipoCliente.NORMAL, null, null);
 
-        PrecioEspecial precioEspecial = new PrecioEspecial(
-                Precio.de("3.50"), Precio.de("3.20"), Precio.de("2.80"), Precio.de("2.40"));
-        clienteEspecial = new Cliente(2L, "Bodega Lopez", TipoCliente.ESPECIAL,
-                precioEspecial, null);
+        PrecioEspecial precioEspecial =
+                new PrecioEspecial(Precio.de("3.50"), Precio.de("3.20"), Precio.de("2.80"), Precio.de("2.40"));
+        clienteEspecial = new Cliente(2L, "Bodega Lopez", TipoCliente.ESPECIAL, precioEspecial, null);
 
-        inventario  = new Inventario(1L, 100, 100, 100, 100);
-        precioPublico = new PrecioPublico(1L,
-                Precio.de("4.00"), Precio.de("3.60"), Precio.de("3.00"), Precio.de("2.50"));
-        precioCosto = new PrecioCosto(1L,
-                Precio.cero(), Precio.cero(), Precio.cero(), Precio.cero());
+        inventario = new Inventario(1L, 100, 100, 100, 100);
+        precioPublico =
+                new PrecioPublico(1L, Precio.de("4.00"), Precio.de("3.60"), Precio.de("3.00"), Precio.de("2.50"));
+        precioCosto = new PrecioCosto(1L, Precio.cero(), Precio.cero(), Precio.cero(), Precio.cero());
 
         // La jornada activa por defecto para todos los tests que no pasan jornadaId
-        Jornada jornadaActiva = new Jornada(1L, FECHA_JORNADA, com.distribuidora.huevos.domain.enums.EstadoJornada.ABIERTA,
-                LocalDateTime.now(), null);
+        Jornada jornadaActiva = new Jornada(
+                1L,
+                FECHA_JORNADA,
+                com.distribuidora.huevos.domain.enums.EstadoJornada.ABIERTA,
+                LocalDateTime.now(),
+                null);
         lenient().when(jornadaRepository.findActiva()).thenReturn(Optional.of(jornadaActiva));
     }
 
@@ -85,8 +103,15 @@ class RegistrarVentaServiceTest {
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(java.time.LocalDate.now()));
 
-        Venta ventaSaved = new Venta(10L, clienteNormal, TipoProducto.EXTRA,
-                new Cantidad(2), Precio.de("4.00"), Precio.cero(), TipoPago.EFECTIVO, LocalDateTime.now());
+        Venta ventaSaved = new Venta(
+                10L,
+                clienteNormal,
+                TipoProducto.EXTRA,
+                new Cantidad(2),
+                Precio.de("4.00"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
         when(ventaRepository.save(any())).thenReturn(ventaSaved);
 
         VentaResponse response = new VentaResponse();
@@ -113,8 +138,15 @@ class RegistrarVentaServiceTest {
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(java.time.LocalDate.now()));
 
-        Venta ventaSaved = new Venta(11L, clienteEspecial, TipoProducto.EXTRA,
-                new Cantidad(2), Precio.de("3.50"), Precio.cero(), TipoPago.TRANSFERENCIA, LocalDateTime.now());
+        Venta ventaSaved = new Venta(
+                11L,
+                clienteEspecial,
+                TipoProducto.EXTRA,
+                new Cantidad(2),
+                Precio.de("3.50"),
+                Precio.cero(),
+                TipoPago.TRANSFERENCIA,
+                LocalDateTime.now());
         when(ventaRepository.save(any())).thenReturn(ventaSaved);
 
         VentaResponse response = new VentaResponse();
@@ -147,8 +179,7 @@ class RegistrarVentaServiceTest {
         when(precioCostoRepository.findCurrent()).thenReturn(precioCosto);
         when(inventarioRepository.findUnico()).thenReturn(sinStock);
 
-        assertThatThrownBy(() -> service.ejecutar(command))
-                .isInstanceOf(StockInsuficienteException.class);
+        assertThatThrownBy(() -> service.ejecutar(command)).isInstanceOf(StockInsuficienteException.class);
     }
 
     @Test
@@ -163,11 +194,18 @@ class RegistrarVentaServiceTest {
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(java.time.LocalDate.now()));
         when(creditoRepository.findByClienteId(1L)).thenReturn(Optional.empty());
-        when(creditoRepository.save(any())).thenReturn(
-                Credito.nuevo(clienteNormal, Dinero.de(new java.math.BigDecimal("8.00"))));
+        when(creditoRepository.save(any()))
+                .thenReturn(Credito.nuevo(clienteNormal, Dinero.de(new java.math.BigDecimal("8.00"))));
 
-        Venta ventaSaved = new Venta(12L, clienteNormal, TipoProducto.EXTRA,
-                new Cantidad(2), Precio.de("4.00"), Precio.cero(), TipoPago.FIADO, LocalDateTime.now());
+        Venta ventaSaved = new Venta(
+                12L,
+                clienteNormal,
+                TipoProducto.EXTRA,
+                new Cantidad(2),
+                Precio.de("4.00"),
+                Precio.cero(),
+                TipoPago.FIADO,
+                LocalDateTime.now());
         when(ventaRepository.save(any())).thenReturn(ventaSaved);
         when(ventaMapper.toResponse(any())).thenReturn(new VentaResponse());
 
@@ -190,9 +228,15 @@ class RegistrarVentaServiceTest {
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(java.time.LocalDate.now()));
 
-        Venta ventaSaved = new Venta(13L, null, TipoProducto.EXTRA,
-                new Cantidad(3), Precio.de("4.00"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        Venta ventaSaved = new Venta(
+                13L,
+                null,
+                TipoProducto.EXTRA,
+                new Cantidad(3),
+                Precio.de("4.00"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
         when(ventaRepository.save(any())).thenReturn(ventaSaved);
 
         VentaResponse response = new VentaResponse();
@@ -236,9 +280,15 @@ class RegistrarVentaServiceTest {
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(java.time.LocalDate.now()));
 
-        Venta ventaSaved = new Venta(14L, clienteNormal, TipoProducto.EXTRA,
-                new Cantidad(2), Precio.de("3.00"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        Venta ventaSaved = new Venta(
+                14L,
+                clienteNormal,
+                TipoProducto.EXTRA,
+                new Cantidad(2),
+                Precio.de("3.00"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
         when(ventaRepository.save(any())).thenReturn(ventaSaved);
 
         VentaResponse response = new VentaResponse();
@@ -254,8 +304,7 @@ class RegistrarVentaServiceTest {
     @Test
     void ventaConPrecioPublicoCeroLanzaExcepcion() {
         // precio_publico recién inicializado — todos los tipos en S/ 0.00
-        PrecioPublico preciosCero = new PrecioPublico(1L,
-                Precio.cero(), Precio.cero(), Precio.cero(), Precio.cero());
+        PrecioPublico preciosCero = new PrecioPublico(1L, Precio.cero(), Precio.cero(), Precio.cero(), Precio.cero());
 
         RegistrarVentaCommand command = crearCommand(1L, TipoProducto.EXTRA, 2, TipoPago.EFECTIVO);
 
@@ -279,16 +328,21 @@ class RegistrarVentaServiceTest {
         when(precioCostoRepository.findCurrent()).thenReturn(precioCosto);
         when(inventarioRepository.findUnico()).thenReturn(inventario); // stockExtra = 100
 
-        org.mockito.ArgumentCaptor<Inventario> invCaptor =
-                org.mockito.ArgumentCaptor.forClass(Inventario.class);
+        org.mockito.ArgumentCaptor<Inventario> invCaptor = org.mockito.ArgumentCaptor.forClass(Inventario.class);
         when(inventarioRepository.save(invCaptor.capture())).thenAnswer(inv -> inv.getArgument(0));
 
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(java.time.LocalDate.now()));
 
-        Venta ventaSaved = new Venta(20L, null, TipoProducto.EXTRA_MEDIA,
-                new Cantidad(2), Precio.de("2.00"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        Venta ventaSaved = new Venta(
+                20L,
+                null,
+                TipoProducto.EXTRA_MEDIA,
+                new Cantidad(2),
+                Precio.de("2.00"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
         when(ventaRepository.save(any())).thenReturn(ventaSaved);
         when(ventaMapper.toResponse(any())).thenReturn(new VentaResponse());
 
@@ -310,20 +364,24 @@ class RegistrarVentaServiceTest {
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(java.time.LocalDate.now()));
 
-        org.mockito.ArgumentCaptor<Venta> ventaCaptor =
-                org.mockito.ArgumentCaptor.forClass(Venta.class);
+        org.mockito.ArgumentCaptor<Venta> ventaCaptor = org.mockito.ArgumentCaptor.forClass(Venta.class);
         when(ventaRepository.save(ventaCaptor.capture())).thenAnswer(inv -> {
             Venta v = inv.getArgument(0);
-            return new Venta(21L, null, v.getTipoProducto(),
-                    v.getCantidad(), v.getPrecioUnitario(), v.getCostoUnitario(),
-                    v.getTipoPago(), v.getFecha());
+            return new Venta(
+                    21L,
+                    null,
+                    v.getTipoProducto(),
+                    v.getCantidad(),
+                    v.getPrecioUnitario(),
+                    v.getCostoUnitario(),
+                    v.getTipoPago(),
+                    v.getFecha());
         });
         when(ventaMapper.toResponse(any())).thenReturn(new VentaResponse());
 
         service.ejecutar(command);
 
-        assertThat(ventaCaptor.getValue().getPrecioUnitario().getValor())
-                .isEqualByComparingTo("2.00");
+        assertThat(ventaCaptor.getValue().getPrecioUnitario().getValor()).isEqualByComparingTo("2.00");
     }
 
     @Test
@@ -335,16 +393,21 @@ class RegistrarVentaServiceTest {
         when(precioCostoRepository.findCurrent()).thenReturn(precioCosto);
         when(inventarioRepository.findUnico()).thenReturn(inventario); // stockAA = 100
 
-        org.mockito.ArgumentCaptor<Inventario> invCaptor =
-                org.mockito.ArgumentCaptor.forClass(Inventario.class);
+        org.mockito.ArgumentCaptor<Inventario> invCaptor = org.mockito.ArgumentCaptor.forClass(Inventario.class);
         when(inventarioRepository.save(invCaptor.capture())).thenAnswer(inv -> inv.getArgument(0));
 
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(java.time.LocalDate.now()));
 
-        Venta ventaSaved = new Venta(22L, null, TipoProducto.AA_MEDIA,
-                new Cantidad(4), Precio.de("1.80"), Precio.cero(),
-                TipoPago.EFECTIVO, LocalDateTime.now());
+        Venta ventaSaved = new Venta(
+                22L,
+                null,
+                TipoProducto.AA_MEDIA,
+                new Cantidad(4),
+                Precio.de("1.80"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now());
         when(ventaRepository.save(any())).thenReturn(ventaSaved);
         when(ventaMapper.toResponse(any())).thenReturn(new VentaResponse());
 
@@ -366,20 +429,24 @@ class RegistrarVentaServiceTest {
         when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(java.time.LocalDate.now()));
 
-        org.mockito.ArgumentCaptor<Venta> ventaCaptor =
-                org.mockito.ArgumentCaptor.forClass(Venta.class);
+        org.mockito.ArgumentCaptor<Venta> ventaCaptor = org.mockito.ArgumentCaptor.forClass(Venta.class);
         when(ventaRepository.save(ventaCaptor.capture())).thenAnswer(inv -> {
             Venta v = inv.getArgument(0);
-            return new Venta(23L, null, v.getTipoProducto(),
-                    v.getCantidad(), v.getPrecioUnitario(), v.getCostoUnitario(),
-                    v.getTipoPago(), v.getFecha());
+            return new Venta(
+                    23L,
+                    null,
+                    v.getTipoProducto(),
+                    v.getCantidad(),
+                    v.getPrecioUnitario(),
+                    v.getCostoUnitario(),
+                    v.getTipoPago(),
+                    v.getFecha());
         });
         when(ventaMapper.toResponse(any())).thenReturn(new VentaResponse());
 
         service.ejecutar(command);
 
-        assertThat(ventaCaptor.getValue().getPrecioUnitario().getValor())
-                .isEqualByComparingTo("1.80");
+        assertThat(ventaCaptor.getValue().getPrecioUnitario().getValor()).isEqualByComparingTo("1.80");
     }
 
     // ── jornada específica (hoja anterior) ───────────────────────────────────
@@ -388,9 +455,12 @@ class RegistrarVentaServiceTest {
     void ventaConJornadaIdUsaFechaDeEsaJornada() {
         // Venta asignada a una jornada anterior (jornadaId = 99, fecha = 2026-01-10)
         LocalDate fechaAnterior = LocalDate.of(2026, 1, 10);
-        Jornada jornadaAnterior = new Jornada(99L, fechaAnterior,
+        Jornada jornadaAnterior = new Jornada(
+                99L,
+                fechaAnterior,
                 com.distribuidora.huevos.domain.enums.EstadoJornada.EN_CIERRE,
-                LocalDateTime.now().minusDays(1), null);
+                LocalDateTime.now().minusDays(1),
+                null);
 
         RegistrarVentaCommand command = crearCommand(null, TipoProducto.EXTRA, 1, TipoPago.EFECTIVO);
         command.setJornadaId(99L);
@@ -403,13 +473,18 @@ class RegistrarVentaServiceTest {
         when(cajaRepository.findByFecha(fechaAnterior)).thenReturn(Optional.empty());
         when(cajaRepository.save(any())).thenReturn(Caja.nueva(fechaAnterior));
 
-        org.mockito.ArgumentCaptor<Venta> ventaCaptor =
-                org.mockito.ArgumentCaptor.forClass(Venta.class);
+        org.mockito.ArgumentCaptor<Venta> ventaCaptor = org.mockito.ArgumentCaptor.forClass(Venta.class);
         when(ventaRepository.save(ventaCaptor.capture())).thenAnswer(inv -> {
             Venta v = inv.getArgument(0);
-            return new Venta(30L, null, v.getTipoProducto(),
-                    v.getCantidad(), v.getPrecioUnitario(), v.getCostoUnitario(),
-                    v.getTipoPago(), v.getFecha());
+            return new Venta(
+                    30L,
+                    null,
+                    v.getTipoProducto(),
+                    v.getCantidad(),
+                    v.getPrecioUnitario(),
+                    v.getCostoUnitario(),
+                    v.getTipoPago(),
+                    v.getFecha());
         });
         when(ventaMapper.toResponse(any())).thenReturn(new VentaResponse());
 
@@ -439,8 +514,7 @@ class RegistrarVentaServiceTest {
                 .hasMessageContaining("999");
     }
 
-    private RegistrarVentaCommand crearCommand(Long clienteId, TipoProducto tipo,
-                                               int cantidad, TipoPago tipoPago) {
+    private RegistrarVentaCommand crearCommand(Long clienteId, TipoProducto tipo, int cantidad, TipoPago tipoPago) {
         RegistrarVentaCommand command = new RegistrarVentaCommand();
         command.setClienteId(clienteId);
         command.setTipoProducto(tipo);

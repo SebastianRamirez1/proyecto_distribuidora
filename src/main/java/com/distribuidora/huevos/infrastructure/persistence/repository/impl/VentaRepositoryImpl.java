@@ -4,13 +4,12 @@ import com.distribuidora.huevos.domain.entities.Venta;
 import com.distribuidora.huevos.domain.repositories.VentaRepository;
 import com.distribuidora.huevos.infrastructure.persistence.mapper.VentaJpaMapper;
 import com.distribuidora.huevos.infrastructure.persistence.repository.VentaJpaRepository;
-import org.springframework.stereotype.Repository;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class VentaRepositoryImpl implements VentaRepository {
@@ -30,9 +29,7 @@ public class VentaRepositoryImpl implements VentaRepository {
 
     @Override
     public List<Venta> findByFecha(LocalDate fecha) {
-        return jpaRepository.findByFecha(fecha).stream()
-                .map(mapper::toDomain)
-                .collect(Collectors.toList());
+        return jpaRepository.findByFecha(fecha).stream().map(mapper::toDomain).collect(Collectors.toList());
     }
 
     @Override
