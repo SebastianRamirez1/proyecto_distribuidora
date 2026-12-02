@@ -20,7 +20,7 @@ function CajaRow({ icon, label, value, highlight = false }) {
           {label}
         </span>
       </div>
-      <span className={`font-bold ${highlight ? 'text-xl text-amber-600' : 'text-slate-800'}`}>
+      <span className={`font-bold ${highlight ? 'text-xl text-amber-700' : 'text-slate-800'}`}>
         {fmt(value)}
       </span>
     </div>
@@ -140,15 +140,15 @@ export default function Reportes() {
 
   // Tipos de producto en orden canónico — solo se muestran los que tienen ventas
   const TIPOS_REPORTE = [
-    { key: 'EXTRA', label: 'EXTRA', unidad: 'Can.', bg: 'bg-amber-50', text: 'text-amber-600' },
+    { key: 'EXTRA', label: 'EXTRA', unidad: 'Can.', bg: 'bg-amber-50', text: 'text-amber-700' },
     {
       key: 'EXTRA_MEDIA',
       label: '½ EXTRA',
       unidad: 'Medias',
       bg: 'bg-orange-50',
-      text: 'text-orange-500',
+      text: 'text-orange-700',
     },
-    { key: 'AA', label: 'AA', unidad: 'Can.', bg: 'bg-yellow-50', text: 'text-yellow-600' },
+    { key: 'AA', label: 'AA', unidad: 'Can.', bg: 'bg-yellow-50', text: 'text-yellow-700' },
     { key: 'AA_MEDIA', label: '½ AA', unidad: 'Medias', bg: 'bg-lime-50', text: 'text-lime-600' },
     { key: 'A', label: 'A', unidad: 'Can.', bg: 'bg-blue-50', text: 'text-blue-600' },
     { key: 'B', label: 'B', unidad: 'Can.', bg: 'bg-slate-100', text: 'text-slate-600' },
@@ -203,7 +203,7 @@ export default function Reportes() {
       {/* Selector de fecha */}
       <form
         onSubmit={handleBuscar}
-        className="flex items-center gap-3 mb-6 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm"
+        className="flex flex-wrap items-center gap-3 mb-6 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm"
       >
         <label
           htmlFor="repo-fecha"
@@ -217,7 +217,7 @@ export default function Reportes() {
           max={maxFecha}
           value={fecha}
           onChange={(e) => setFecha(e.target.value)}
-          className="input flex-1 max-w-xs"
+          className="input flex-1 min-w-0 max-w-xs"
         />
         <Button type="submit" loading={buscando} className="whitespace-nowrap">
           Buscar
@@ -264,7 +264,7 @@ export default function Reportes() {
             </h2>
             <Card>
               {ventas.length === 0 ? (
-                <p className="text-slate-400 text-sm text-center py-6">
+                <p className="text-slate-500 text-sm text-center py-6">
                   No hay ventas registradas este día
                 </p>
               ) : (
@@ -272,19 +272,19 @@ export default function Reportes() {
                   <div className="grid grid-cols-3 gap-3 mb-4">
                     <div className="text-center bg-slate-50 rounded-lg p-3">
                       <p className="text-2xl font-bold text-slate-700">{ventas.length}</p>
-                      <p className="text-xs text-slate-400 mt-1">Ventas</p>
+                      <p className="text-xs text-slate-500 mt-1">Ventas</p>
                     </div>
                     <div className="text-center bg-slate-50 rounded-lg p-3">
                       <p className="text-2xl font-bold text-slate-700">
                         {fmtCanastas(totalCanastas)}
                       </p>
-                      <p className="text-xs text-slate-400 mt-1">Total canastas</p>
+                      <p className="text-xs text-slate-500 mt-1">Total canastas</p>
                     </div>
                     <div className="text-center bg-slate-50 rounded-lg p-3">
-                      <p className="text-xl font-bold text-amber-600">
+                      <p className="text-xl font-bold text-amber-700">
                         {fmt(ventas.reduce((a, v) => a + Number(v.total || 0), 0))}
                       </p>
-                      <p className="text-xs text-slate-400 mt-1">Total $</p>
+                      <p className="text-xs text-slate-500 mt-1">Total $</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-4 gap-2 mb-4">
@@ -296,14 +296,14 @@ export default function Reportes() {
                       return (
                         <div key={key} className={`text-center ${bg} rounded-lg p-2`}>
                           <p className={`text-xl font-bold ${text}`}>{total}</p>
-                          <p className="text-xs text-slate-400 mt-1">
+                          <p className="text-xs text-slate-500 mt-1">
                             {unidad} {label}
                           </p>
                           {gan != null && (
                             <>
                               <div className="border-t border-white/60 my-1.5" />
-                              <p className="text-xs font-semibold text-emerald-600">{fmt(gan)}</p>
-                              <p className="text-xs text-slate-400">ganancia</p>
+                              <p className="text-xs font-semibold text-emerald-700">{fmt(gan)}</p>
+                              <p className="text-xs text-slate-500">ganancia</p>
                             </>
                           )}
                         </div>
@@ -319,7 +319,7 @@ export default function Reportes() {
                         <div key={tipo} className="flex items-center justify-between text-sm">
                           <div className="flex items-center gap-2">
                             <Badge color={tipoPagoColor[tipo]}>{tipo}</Badge>
-                            <span className="text-slate-400">
+                            <span className="text-slate-500">
                               {filtradas.length} venta{filtradas.length !== 1 ? 's' : ''}
                             </span>
                           </div>
@@ -340,7 +340,7 @@ export default function Reportes() {
             <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">
               📋 Detalle de ventas ({ventas.length})
             </h2>
-            <Card className="p-0 overflow-hidden">
+            <Card className="p-0 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="table-head">
@@ -358,14 +358,14 @@ export default function Reportes() {
                 <tbody className="divide-y divide-slate-100">
                   {ventas.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="text-center text-slate-400 py-8">
+                      <td colSpan={9} className="text-center text-slate-500 py-8">
                         No hay ventas registradas este día
                       </td>
                     </tr>
                   ) : (
                     ventas.map((v, i) => (
                       <tr key={v.id} className="hover:bg-slate-50">
-                        <td className="table-cell text-slate-400">{i + 1}</td>
+                        <td className="table-cell text-slate-500">{i + 1}</td>
                         <td className="table-cell font-medium">{v.nombreCliente}</td>
                         <td className="table-cell">
                           <Badge color={tipoColor[v.tipoProducto]}>
@@ -375,17 +375,17 @@ export default function Reportes() {
                         <td className="table-cell text-right">{v.cantidad}</td>
                         <td className="table-cell text-right">{fmt(v.precioUnitario)}</td>
                         <td className="table-cell text-right font-semibold">{fmt(v.total)}</td>
-                        <td className="table-cell text-right text-emerald-600 text-xs">
+                        <td className="table-cell text-right text-emerald-700 text-xs">
                           {v.ganancia != null ? (
                             fmt(v.ganancia)
                           ) : (
-                            <span className="text-slate-300">—</span>
+                            <span className="text-slate-500">—</span>
                           )}
                         </td>
                         <td className="table-cell">
                           <Badge color={tipoPagoColor[v.tipoPago]}>{v.tipoPago}</Badge>
                         </td>
-                        <td className="table-cell text-slate-400 text-xs">
+                        <td className="table-cell text-slate-500 text-xs">
                           {v.fecha
                             ? new Date(v.fecha).toLocaleTimeString('es-PE', {
                                 hour: '2-digit',
@@ -405,10 +405,10 @@ export default function Reportes() {
                       </td>
                       <td className="px-4 py-3 text-right text-sm">{fmtCanastas(totalCanastas)}</td>
                       <td></td>
-                      <td className="px-4 py-3 text-right text-amber-600">
+                      <td className="px-4 py-3 text-right text-amber-700">
                         {fmt(ventas.reduce((a, v) => a + Number(v.total || 0), 0))}
                       </td>
-                      <td className="px-4 py-3 text-right text-emerald-600 text-xs">
+                      <td className="px-4 py-3 text-right text-emerald-700 text-xs">
                         {ventas.some((v) => v.ganancia != null) ? (
                           fmt(
                             ventas
@@ -416,7 +416,7 @@ export default function Reportes() {
                               .reduce((a, v) => a + Number(v.ganancia), 0),
                           )
                         ) : (
-                          <span className="text-slate-300">—</span>
+                          <span className="text-slate-500">—</span>
                         )}
                       </td>
                       <td colSpan={2}></td>

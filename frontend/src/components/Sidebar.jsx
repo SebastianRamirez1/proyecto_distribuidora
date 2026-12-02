@@ -85,7 +85,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
                 ${collapsed ? 'lg:justify-center lg:px-0 px-3 py-2.5' : 'px-3 py-2.5'}
                 ${
                   isActive
-                    ? 'bg-amber-500 text-white shadow-md'
+                    ? 'bg-amber-500 text-slate-900 shadow-md'
                     : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                 }`
               }

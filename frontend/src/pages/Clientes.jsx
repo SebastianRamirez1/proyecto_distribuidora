@@ -22,9 +22,9 @@ import Spinner from '../components/ui/Spinner'
 const tipoColor = { NORMAL: 'slate', ESPECIAL: 'amber' }
 
 const tipoMovLabel = {
-  MIGRACION: { label: 'Saldo anterior', color: 'text-orange-600', bg: 'bg-orange-50' },
+  MIGRACION: { label: 'Saldo anterior', color: 'text-orange-700', bg: 'bg-orange-50' },
   VENTA_FIADO: { label: 'Venta fiado', color: 'text-red-600', bg: 'bg-red-50' },
-  ABONO: { label: 'Abono', color: 'text-emerald-600', bg: 'bg-emerald-50' },
+  ABONO: { label: 'Abono', color: 'text-emerald-700', bg: 'bg-emerald-50' },
 }
 
 const initCrear = {
@@ -280,19 +280,19 @@ export default function Clientes() {
               <tbody className="divide-y divide-slate-100">
                 {clientes.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="text-center text-slate-400 py-8">
+                    <td colSpan={8} className="text-center text-slate-500 py-8">
                       No hay clientes registrados
                     </td>
                   </tr>
                 ) : (
                   clientes.map((c) => (
                     <tr key={c.id} className="hover:bg-slate-50">
-                      <td className="table-cell text-slate-400">#{c.id}</td>
+                      <td className="table-cell text-slate-500">#{c.id}</td>
                       <td className="table-cell">
                         <div className="font-medium">{c.nombre}</div>
                         {c.notas && (
                           <div
-                            className="text-xs text-slate-400 mt-0.5 truncate max-w-[180px]"
+                            className="text-xs text-slate-500 mt-0.5 truncate max-w-[180px]"
                             title={c.notas}
                           >
                             📝 {c.notas}
@@ -317,7 +317,7 @@ export default function Clientes() {
                           </Button>
                           <Button
                             variant="secondary"
-                            className="text-xs py-1 px-2 text-orange-600 hover:bg-orange-50"
+                            className="text-xs py-1 px-2 text-orange-700 hover:bg-orange-50"
                             onClick={() => openSaldo(c)}
                           >
                             📒 Saldo ant.
@@ -411,7 +411,7 @@ export default function Clientes() {
               htmlFor="clie-notas-internas"
               className="block text-sm font-medium text-slate-700 mb-1"
             >
-              Notas internas <span className="text-slate-400 font-normal">(opcional)</span>
+              Notas internas <span className="text-slate-500 font-normal">(opcional)</span>
             </label>
             <textarea
               id="clie-notas-internas"
@@ -484,7 +484,7 @@ export default function Clientes() {
               htmlFor="clie-notas-internas-2"
               className="block text-sm font-medium text-slate-700 mb-1"
             >
-              Notas internas <span className="text-slate-400 font-normal">(opcional)</span>
+              Notas internas <span className="text-slate-500 font-normal">(opcional)</span>
             </label>
             <textarea
               id="clie-notas-internas-2"
@@ -595,7 +595,7 @@ export default function Clientes() {
         ) : estadoCuenta.error ? (
           <Alert type="info" message={estadoCuenta.error} />
         ) : estadoCuenta.length === 0 ? (
-          <p className="text-slate-400 text-sm text-center py-6">Sin movimientos registrados</p>
+          <p className="text-slate-500 text-sm text-center py-6">Sin movimientos registrados</p>
         ) : (
           <div className="space-y-1 max-h-96 overflow-y-auto">
             {estadoCuenta.map((m, i) => {
@@ -612,7 +612,7 @@ export default function Clientes() {
                   <div className="flex-1 min-w-0">
                     <span className={`text-xs font-semibold ${meta.color}`}>{meta.label}</span>
                     <p className="text-xs text-slate-600 mt-0.5 truncate">{m.descripcion}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       {new Date(m.fecha).toLocaleDateString('es-CO', {
                         day: '2-digit',
                         month: 'short',
@@ -621,7 +621,7 @@ export default function Clientes() {
                     </p>
                   </div>
                   <span
-                    className={`text-sm font-bold ml-3 whitespace-nowrap ${m.esDebito ? 'text-red-600' : 'text-emerald-600'}`}
+                    className={`text-sm font-bold ml-3 whitespace-nowrap ${m.esDebito ? 'text-red-600' : 'text-emerald-700'}`}
                   >
                     {m.esDebito ? '+' : '−'} {fmt(m.monto)}
                   </span>
@@ -671,12 +671,12 @@ export default function Clientes() {
             </div>
             <div className="flex justify-between py-2 border-b">
               <span className="text-slate-500">Monto pagado</span>
-              <span className="font-semibold text-emerald-600">{fmt(credito.montoPagado)}</span>
+              <span className="font-semibold text-emerald-700">{fmt(credito.montoPagado)}</span>
             </div>
             <div className="flex justify-between py-2">
               <span className="text-slate-700 font-medium">Saldo pendiente</span>
               <span
-                className={`text-lg font-bold ${Number(credito.saldoPendiente) > 0 ? 'text-red-600' : 'text-emerald-600'}`}
+                className={`text-lg font-bold ${Number(credito.saldoPendiente) > 0 ? 'text-red-600' : 'text-emerald-700'}`}
               >
                 {fmt(credito.saldoPendiente)}
               </span>

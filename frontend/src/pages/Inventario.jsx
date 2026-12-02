@@ -24,8 +24,8 @@ const fmtStock = (v) =>
   v == null ? 0 : Number.isInteger(Number(v)) ? Number(v) : Number(v).toFixed(1)
 
 const colorMap = {
-  amber: { bg: 'bg-amber-100', text: 'text-amber-600' },
-  yellow: { bg: 'bg-yellow-100', text: 'text-yellow-600' },
+  amber: { bg: 'bg-amber-100', text: 'text-amber-700' },
+  yellow: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
   blue: { bg: 'bg-blue-100', text: 'text-blue-600' },
   slate: { bg: 'bg-slate-100', text: 'text-slate-600' },
 }
@@ -177,7 +177,7 @@ export default function Inventario() {
                   <div className="flex-1">
                     <p className="text-slate-500 text-sm">Canastas {label}</p>
                     <p className={`text-4xl font-bold ${text}`}>{fmtStock(stock)}</p>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                       {tieneMediaAbierta ? '½ canasta abierta incluida' : 'unidades disponibles'}
                     </p>
                   </div>
@@ -208,13 +208,13 @@ export default function Inventario() {
             <div className="flex mb-4 bg-slate-100 rounded-lg p-1">
               <button
                 onClick={() => setTab('agregar')}
-                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'agregar' ? 'bg-white shadow text-amber-600' : 'text-slate-500 hover:text-slate-700'}`}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'agregar' ? 'bg-white shadow text-amber-700' : 'text-slate-600 hover:text-slate-700'}`}
               >
                 📦 Agregar canastas
               </button>
               <button
                 onClick={() => setTab('ajustar')}
-                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'ajustar' ? 'bg-white shadow text-rose-600' : 'text-slate-500 hover:text-slate-700'}`}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'ajustar' ? 'bg-white shadow text-rose-600' : 'text-slate-600 hover:text-slate-700'}`}
               >
                 ✏️ Ajustar stock
               </button>
@@ -223,7 +223,7 @@ export default function Inventario() {
             {tab === 'agregar' ? (
               <Card>
                 <h3 className="font-semibold text-slate-700 mb-1">Cargar inventario</h3>
-                <p className="text-xs text-slate-400 mb-4">Suma canastas al stock actual.</p>
+                <p className="text-xs text-slate-500 mb-4">Suma canastas al stock actual.</p>
                 <form onSubmit={handleAgregar}>
                   {TIPOS.map(({ tipo, label, key }) => {
                     const stockActual = inventario?.[key] ?? 0
@@ -233,7 +233,7 @@ export default function Inventario() {
                       <div key={tipo} className="mb-3">
                         <label htmlFor={`inv-agregar-${tipo}`} className="label">
                           Canastas {label} a agregar
-                          <span className="ml-2 text-xs font-normal text-slate-400">
+                          <span className="ml-2 text-xs font-normal text-slate-500">
                             (actual: {stockActual})
                           </span>
                         </label>
@@ -249,7 +249,7 @@ export default function Inventario() {
                           }
                         />
                         {aAgregar > 0 && (
-                          <p className="text-xs text-emerald-600 mt-1 font-medium">
+                          <p className="text-xs text-emerald-700 mt-1 font-medium">
                             {stockActual} + {aAgregar} = <strong>{nuevoTotal}</strong> canastas
                           </p>
                         )}
@@ -267,7 +267,7 @@ export default function Inventario() {
             ) : (
               <Card>
                 <h3 className="font-semibold text-slate-700 mb-1">Ajustar stock</h3>
-                <p className="text-xs text-slate-400 mb-4">
+                <p className="text-xs text-slate-500 mb-4">
                   Corrige el stock a un valor exacto. Úsalo cuando alguien tomó canastas sin
                   registrar una venta, hubo una merma, o el conteo físico no coincide.
                 </p>
@@ -279,12 +279,12 @@ export default function Inventario() {
                     const diffLabel =
                       diff === 0 ? null : diff > 0 ? `+${diff} vs actual` : `${diff} vs actual`
                     const diffColor =
-                      diff > 0 ? 'text-emerald-600' : diff < 0 ? 'text-rose-600' : ''
+                      diff > 0 ? 'text-emerald-700' : diff < 0 ? 'text-rose-600' : ''
                     return (
                       <div key={key} className="mb-3">
                         <label htmlFor={`inv-ajustar-${key}`} className="label">
                           Canastas {label}
-                          <span className="ml-2 text-xs font-normal text-slate-400">
+                          <span className="ml-2 text-xs font-normal text-slate-500">
                             (actual: {fmtStock(actual)})
                           </span>
                         </label>

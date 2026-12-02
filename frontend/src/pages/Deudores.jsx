@@ -160,7 +160,7 @@ export default function Deudores() {
 
           {/* Tabla */}
           {filtrados.length === 0 ? (
-            <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-400">
+            <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500">
               {busqueda
                 ? 'No se encontraron deudores con ese nombre.'
                 : '🎉 ¡No hay deudores pendientes!'}
@@ -204,7 +204,7 @@ export default function Deudores() {
                             {fmt(d.montoTotal)}
                           </td>
                           <td className="px-2 py-2.5 text-right">
-                            <span className="text-emerald-600 font-medium">
+                            <span className="text-emerald-700 font-medium">
                               {fmt(d.montoPagado)}
                             </span>
                             <div className="mt-1 h-1.5 w-20 ml-auto bg-slate-200 rounded-full overflow-hidden">
@@ -246,7 +246,7 @@ export default function Deudores() {
                       <td className="px-2 py-2.5 text-right font-semibold text-slate-600">
                         {fmt(filtrados.reduce((s, d) => s + Number(d.montoTotal), 0))}
                       </td>
-                      <td className="px-2 py-2.5 text-right font-semibold text-emerald-600">
+                      <td className="px-2 py-2.5 text-right font-semibold text-emerald-700">
                         {fmt(filtrados.reduce((s, d) => s + Number(d.montoPagado), 0))}
                       </td>
                       <td className="px-2 py-2.5 text-right font-bold text-rose-600">
@@ -286,7 +286,7 @@ export default function Deudores() {
                   aria-pressed={medioPago === op}
                   className={`flex-1 py-2 rounded-lg text-sm font-medium border transition-colors ${
                     medioPago === op
-                      ? 'bg-amber-500 border-amber-500 text-white'
+                      ? 'bg-amber-500 border-amber-500 text-slate-900'
                       : 'border-slate-300 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -338,7 +338,7 @@ export default function Deudores() {
               </div>
               <button
                 onClick={() => setHistorialModal(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
+                className="text-slate-500 hover:text-slate-600 p-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded"
                 aria-label="Cerrar historial"
               >
                 <svg
@@ -360,7 +360,7 @@ export default function Deudores() {
                   <div className="animate-spin h-6 w-6 border-2 border-amber-500 border-t-transparent rounded-full" />
                 </div>
               ) : historial.length === 0 ? (
-                <div className="text-center text-slate-400 py-10">
+                <div className="text-center text-slate-500 py-10">
                   <p className="text-3xl mb-2">📭</p>
                   <p className="text-sm">Este cliente no tiene abonos registrados.</p>
                 </div>
@@ -372,12 +372,12 @@ export default function Deudores() {
                       className="flex items-center justify-between px-4 py-3 rounded-lg bg-slate-50 border border-slate-100"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-slate-400 text-xs font-mono w-5 text-right">
+                        <span className="text-slate-500 text-xs font-mono w-5 text-right">
                           {i + 1}
                         </span>
                         <div>
                           <p className="text-sm font-semibold text-slate-800">{fmt(a.monto)}</p>
-                          <p className="text-xs text-slate-400">{fmtFecha(a.fecha)}</p>
+                          <p className="text-xs text-slate-500">{fmtFecha(a.fecha)}</p>
                         </div>
                       </div>
                       <span
@@ -398,7 +398,7 @@ export default function Deudores() {
                   {historial.length} abono{historial.length !== 1 ? 's' : ''} registrado
                   {historial.length !== 1 ? 's' : ''}
                 </span>
-                <span className="font-bold text-emerald-600">{fmt(totalHistorial)} pagado</span>
+                <span className="font-bold text-emerald-700">{fmt(totalHistorial)} pagado</span>
               </div>
             )}
 
