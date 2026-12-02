@@ -1,0 +1,46 @@
+name: CodeQL
+
+# SAST (directriz 05 §8): análisis estático del código propio en cada PR,
+# en cada push a main y una vez por semana (detecta reglas nuevas de CodeQL).
+# Los hallazgos aparecen en Security → Code scanning.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'   # lunes 06:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: SAST — CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # subir resultados a Code scanning
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [java-kotlin, javascript-typescript]
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Inicializar CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          # Java sin compilar: CodeQL extrae el código fuente directamente.
+          build-mode: none
+          queries: security-extended
+
+      - name: Analizar
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}

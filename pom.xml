@@ -20,6 +20,8 @@
     <properties>
         <!-- Java 21 LTS: compatible con JDK 22 local y JDK 21 en cloud -->
         <java.version>21</java.version>
+        <!-- Cobertura mínima de líneas por paquete crítico (2026-12: servicios 41 %, value objects 56 %, entidades 80 %) -->
+        <jacoco.minimo.lineas>0.40</jacoco.minimo.lineas>
         <!-- Driver por encima del que trae Spring Boot: corrige GHSA-j92g-9f8w-j867 (fix en 42.7.12) -->
         <postgresql.version>42.7.15</postgresql.version>
         <!-- Parches de seguridad por encima de lo que gestiona Spring Boot 3.5.16 (ver OSV-Scanner).
@@ -112,6 +114,50 @@
                         </exclude>
                     </excludes>
                 </configuration>
+            </plugin>
+
+            <!-- Cobertura de tests (directriz 04 §3). Reporte en target/site/jacoco/.
+                 `mvn verify` falla si la cobertura de líneas de algún módulo crítico
+                 baja del mínimo. El umbral solo sube; meta de la directriz: 70-80 %. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.16</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals><goal>report</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>check</id>
+                        <goals><goal>check</goal></goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <!-- Módulos críticos: reglas de negocio y casos de uso -->
+                                        <include>com.distribuidora.huevos.domain.entities</include>
+                                        <include>com.distribuidora.huevos.domain.valueobjects</include>
+                                        <include>com.distribuidora.huevos.application.service</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${jacoco.minimo.lineas}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
