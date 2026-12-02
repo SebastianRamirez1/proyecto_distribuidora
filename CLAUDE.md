@@ -13,6 +13,7 @@ Stack: Java 21 + Spring Boot 3.5, PostgreSQL (H2 en local), React 19 + Vite + Ta
 - Levantar frontend: `cd frontend && pnpm dev` (proxy a :8080)
 - Tests backend: `mvn test` · uno solo: `mvn test -Dtest=NombreTest`
 - Tests + cobertura (gate JaCoCo, igual que el CI): `mvn verify` → reporte en `target/site/jacoco/index.html`
+- Lint y formato frontend: `cd frontend && pnpm lint` · `pnpm format` (el CI exige `pnpm format:check`)
 - Build frontend: `cd frontend && pnpm build`
 - Build completo: `mvn package -DskipTests` (empaqueta el frontend ya construido)
 
