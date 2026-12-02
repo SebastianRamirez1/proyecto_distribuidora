@@ -30,10 +30,10 @@ server:
 
 app:
   username: ${APP_USERNAME:admin}
-  password: ${APP_PASSWORD:admin123}
+  password: ${APP_PASSWORD:}          # vacío en local → se genera una al arrancar (ver log)
   allowed-origin: ${APP_ALLOWED_ORIGIN:http://localhost:5173}
   jwt:
-    secret: ${JWT_SECRET:3d8f2a1b9c4e7f0a2b5d8e1c4f7a0b3d6e9f2a5b8c1d4e7f0a3b6c9d2e5f8a1b}
+    secret: ${JWT_SECRET:}            # vacío en local → se genera uno aleatorio al arrancar
     expiration: 86400000  # 24 horas
 
 ---
