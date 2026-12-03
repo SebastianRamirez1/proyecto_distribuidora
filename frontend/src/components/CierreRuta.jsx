@@ -34,7 +34,7 @@ const aFormulario = (d) => ({
  * Bloque de la ruta en la hoja de liquidación. La ruta no usa la app: cada noche se pasan los
  * totales de sus cuadernos (fiados por barrio) y lo que entrega en dinero.
  */
-export default function CierreRuta({ fecha }) {
+export default function CierreRuta({ fecha, onGuardado }) {
   const [datos, setDatos] = useState(null)
   const [form, setForm] = useState(null)
   const [barrios, setBarrios] = useState([])
@@ -120,6 +120,7 @@ export default function CierreRuta({ fecha }) {
       setDatos(d)
       setForm(aFormulario(d))
       setExito('Cierre de la ruta guardado')
+      onGuardado?.()
     } catch (err) {
       setError(err.message)
     } finally {
