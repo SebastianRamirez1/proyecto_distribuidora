@@ -10,6 +10,7 @@ import Precios from './pages/Precios'
 import Reportes from './pages/Reportes'
 import Deudores from './pages/Deudores'
 import Facturas from './pages/Facturas'
+import Mayoristas from './pages/Mayoristas'
 
 function RutaProtegida({ children }) {
   const { estaAutenticado } = useAuth()
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="inventario" element={<Inventario />} />
             <Route path="precios" element={<Precios />} />
             <Route path="deudores" element={<Deudores />} />
+            <Route path="mayoristas" element={<Mayoristas />} />
             <Route path="reportes" element={<Reportes />} />
             <Route path="facturas" element={<Facturas />} />
           </Route>

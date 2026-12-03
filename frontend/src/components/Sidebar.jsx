@@ -8,6 +8,7 @@ const links = [
   { to: '/inventario', label: 'Inventario', icon: '📦' },
   { to: '/precios', label: 'Precios', icon: '💰' },
   { to: '/deudores', label: 'Deudores', icon: '🏦' },
+  { to: '/mayoristas', label: 'Mayoristas', icon: '🤝' },
   { to: '/reportes', label: 'Reportes', icon: '📈' },
   { to: '/facturas', label: 'Facturas', icon: '🧾' },
 ]

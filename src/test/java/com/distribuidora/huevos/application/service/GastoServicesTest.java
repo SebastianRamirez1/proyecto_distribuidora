@@ -54,7 +54,8 @@ class GastoServicesTest {
         when(jornadaRepository.findActiva()).thenReturn(Optional.of(jornada(1L, JORNADA, EstadoJornada.ABIERTA)));
         when(gastoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        GastoResponse r = new RegistrarGastoService(gastoRepository, jornadaRepository).ejecutar(cmd(null));
+        GastoResponse r =
+                new RegistrarGastoService(gastoRepository, new JornadaVigente(jornadaRepository)).ejecutar(cmd(null));
 
         assertThat(r.fecha()).isEqualTo(JORNADA);
         assertThat(r.monto()).isEqualByComparingTo("15000");
@@ -66,7 +67,8 @@ class GastoServicesTest {
         when(jornadaRepository.findById(7L)).thenReturn(Optional.of(jornada(7L, ayer, EstadoJornada.EN_CIERRE)));
         when(gastoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        GastoResponse r = new RegistrarGastoService(gastoRepository, jornadaRepository).ejecutar(cmd(7L));
+        GastoResponse r =
+                new RegistrarGastoService(gastoRepository, new JornadaVigente(jornadaRepository)).ejecutar(cmd(7L));
 
         assertThat(r.fecha()).isEqualTo(ayer);
     }
@@ -75,7 +77,8 @@ class GastoServicesTest {
     void noRegistraEnJornadaCerrada() {
         when(jornadaRepository.findById(7L)).thenReturn(Optional.of(jornada(7L, JORNADA, EstadoJornada.CERRADA)));
 
-        RegistrarGastoService service = new RegistrarGastoService(gastoRepository, jornadaRepository);
+        RegistrarGastoService service =
+                new RegistrarGastoService(gastoRepository, new JornadaVigente(jornadaRepository));
 
         assertThatThrownBy(() -> service.ejecutar(cmd(7L))).isInstanceOf(OperacionNoPermitidaException.class);
         verify(gastoRepository, never()).save(any());
@@ -87,7 +90,7 @@ class GastoServicesTest {
         when(gastoRepository.findById(3L)).thenReturn(Optional.of(g));
         when(jornadaRepository.findActiva()).thenReturn(Optional.of(jornada(1L, JORNADA, EstadoJornada.ABIERTA)));
 
-        new EliminarGastoService(gastoRepository, jornadaRepository).ejecutar(3L);
+        new EliminarGastoService(gastoRepository, new JornadaVigente(jornadaRepository)).ejecutar(3L);
 
         verify(gastoRepository).deleteById(3L);
     }
@@ -99,7 +102,7 @@ class GastoServicesTest {
         when(jornadaRepository.findActiva()).thenReturn(Optional.of(jornada(1L, JORNADA, EstadoJornada.ABIERTA)));
         when(jornadaRepository.findEnCierre()).thenReturn(Optional.empty());
 
-        EliminarGastoService service = new EliminarGastoService(gastoRepository, jornadaRepository);
+        EliminarGastoService service = new EliminarGastoService(gastoRepository, new JornadaVigente(jornadaRepository));
 
         assertThatThrownBy(() -> service.ejecutar(3L)).isInstanceOf(OperacionNoPermitidaException.class);
         verify(gastoRepository, never()).deleteById(any());
@@ -109,7 +112,7 @@ class GastoServicesTest {
     void eliminarGastoInexistenteDa404() {
         when(gastoRepository.findById(99L)).thenReturn(Optional.empty());
 
-        EliminarGastoService service = new EliminarGastoService(gastoRepository, jornadaRepository);
+        EliminarGastoService service = new EliminarGastoService(gastoRepository, new JornadaVigente(jornadaRepository));
 
         assertThatThrownBy(() -> service.ejecutar(99L)).isInstanceOf(RecursoNoEncontradoException.class);
     }
