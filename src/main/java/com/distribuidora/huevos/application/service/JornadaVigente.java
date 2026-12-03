@@ -24,11 +24,16 @@ public class JornadaVigente {
 
     /**
      * Fecha con la que se registra algo nuevo: la de la jornada indicada (si no está cerrada) o, sin
-     * jornada, la de la jornada abierta.
+     * jornada, la de la jornada abierta. Si aún no hay jornada abierta se crea la de hoy, igual que
+     * {@link ObtenerJornadaActivaService}, para que lo registrado quede en una jornada que admite
+     * cambios.
      */
     public LocalDate fechaParaRegistrar(Long jornadaId) {
         if (jornadaId == null) {
-            return jornadaRepository.findActiva().map(Jornada::getFecha).orElse(LocalDate.now());
+            return jornadaRepository
+                    .findActiva()
+                    .orElseGet(() -> jornadaRepository.save(Jornada.nueva(LocalDate.now())))
+                    .getFecha();
         }
         Jornada jornada = jornadaRepository
                 .findById(jornadaId)
