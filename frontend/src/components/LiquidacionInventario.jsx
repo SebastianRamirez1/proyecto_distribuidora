@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { guardarLiquidacionInventario, obtenerLiquidacionInventario } from '../api/liquidacionApi'
-import { fmt, parsePrecio } from '../utils/fmt'
+import { fmt, fmtMiles, parsePrecio } from '../utils/fmt'
 import Alert from './ui/Alert'
 import Button from './ui/Button'
 import Card from './ui/Card'
@@ -20,14 +20,14 @@ const aFormulario = (d) => ({
       l.tipo,
       {
         contado: l.contado ?? '',
-        precio: l.precioBase ? String(Math.round(l.precioBase)) : '',
+        precio: l.precioBase ? fmtMiles(l.precioBase) : '',
       },
     ]),
   ),
   excepciones: d.excepciones.map((e) => ({
     tipo: e.tipo,
     cantidad: String(e.cantidad),
-    precio: String(Math.round(e.precio)),
+    precio: fmtMiles(e.precio),
   })),
 })
 

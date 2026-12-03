@@ -372,3 +372,32 @@ CREATE TABLE IF NOT EXISTS liquidacion_inventario_excepcion (
     precio          DECIMAL(12,2)     NOT NULL,
     PRIMARY KEY (liquidacion_id, orden)
 );
+
+-- ============================================================
+-- Feature: cierre de la ruta (hoja de liquidación)
+-- La ruta no usa la app: cada noche pasa el total del cuaderno de
+-- fiados de cada barrio, el efectivo neto, transferencias y reguero.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS barrios_ruta (
+    id      BIGSERIAL     PRIMARY KEY,
+    nombre  VARCHAR(100)  NOT NULL UNIQUE,
+    activo  BOOLEAN       NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS cierre_ruta (
+    id              BIGSERIAL      PRIMARY KEY,
+    fecha           DATE           NOT NULL UNIQUE,
+    efectivo        DECIMAL(14,2)  NOT NULL CHECK (efectivo >= 0),
+    transferencias  DECIMAL(14,2)  NOT NULL CHECK (transferencias >= 0),
+    reguero         DECIMAL(14,2)  NOT NULL CHECK (reguero >= 0),
+    guardado_en     TIMESTAMP      NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS cierre_ruta_fiado (
+    cierre_id  BIGINT         NOT NULL REFERENCES cierre_ruta(id),
+    orden      INTEGER        NOT NULL,
+    barrio_id  BIGINT         NOT NULL REFERENCES barrios_ruta(id),
+    barrio     VARCHAR(100)   NOT NULL,
+    total      DECIMAL(14,2)  NOT NULL CHECK (total >= 0),
+    PRIMARY KEY (cierre_id, orden)
+);

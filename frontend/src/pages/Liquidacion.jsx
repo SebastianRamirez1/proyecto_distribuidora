@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { obtenerEstadoJornadas } from '../api/jornadasApi'
+import CierreRuta from '../components/CierreRuta'
 import LiquidacionInventario from '../components/LiquidacionInventario'
 import Alert from '../components/ui/Alert'
 import Spinner from '../components/ui/Spinner'
@@ -11,7 +12,7 @@ const fmtFecha = (fecha) =>
     month: 'long',
   })
 
-/** Hoja de liquidación del día. Por ahora: bloque de inventario. */
+/** Hoja de liquidación del día. Por ahora: inventario y ruta. */
 export default function Liquidacion() {
   const [jornadas, setJornadas] = useState(null)
   const [fecha, setFecha] = useState(null)
@@ -55,7 +56,14 @@ export default function Liquidacion() {
           ))}
         </div>
       )}
-      {fecha ? <LiquidacionInventario key={fecha} fecha={fecha} /> : !error && <Spinner />}
+      {fecha ? (
+        <div key={fecha}>
+          <LiquidacionInventario fecha={fecha} />
+          <CierreRuta fecha={fecha} />
+        </div>
+      ) : (
+        !error && <Spinner />
+      )}
     </div>
   )
 }

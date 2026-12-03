@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fmt, parsePrecio } from './fmt'
+import { fmt, fmtMiles, parsePrecio } from './fmt'
 
 // Intl puede usar espacio normal o de no separación según el entorno.
 const normalizar = (s) => s.replace(/\s/g, ' ')
@@ -40,5 +40,12 @@ describe('parsePrecio', () => {
     expect(parsePrecio('')).toBe(0)
     expect(parsePrecio(null)).toBe(0)
     expect(parsePrecio('abc')).toBe(0)
+  })
+})
+
+describe('fmtMiles', () => {
+  it('pone separador de miles sin signo de pesos', () => {
+    expect(fmtMiles(16500)).toBe('16.500')
+    expect(fmtMiles(null)).toBe('')
   })
 })
