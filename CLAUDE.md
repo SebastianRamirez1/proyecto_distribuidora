@@ -78,8 +78,8 @@ Decisiones en `docs/adr/`.
 - `prod` no arranca sin `APP_USERNAME`, `APP_PASSWORD`, `JWT_SECRET`,
   `APP_ALLOWED_ORIGIN` y `DB_*` (ver `.env.example`).
 - En Railway, `railway.toml` (`startCommand`, `buildCommand`) manda sobre `nixpacks.toml`.
-- Hay dos instancias en Railway: la productiva (`distribuidora-app-production`,
-  datos reales) y una de pruebas (`-26da`). No probar sobre la productiva.
+- Producción tiene datos reales: nunca probar sobre ella. Las URLs e
+  identificadores de los servidores no se escriben en el repo (es público).
 - Las ventas y abonos se registran con la fecha de la **jornada activa**,
   no con la fecha calendario.
 - El frontend usa pnpm (no npm): el lockfile es `pnpm-lock.yaml`.

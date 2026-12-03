@@ -61,3 +61,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+
+# Copias de la base de datos: nunca al repo (es público)
+*.dump
+*.backup
+*.sql.gz
+*.sql.gpg
+backups/

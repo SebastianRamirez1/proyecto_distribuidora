@@ -89,10 +89,9 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        // Origen configurado + wildcard Railway como respaldo para cubrir
-        // variaciones de URL introducidas por el proxy interno de Railway.
-        // El comodín solo aplica a subdominios de railway.app, no abre a internet.
-        config.setAllowedOriginPatterns(List.of(allowedOrigin, "https://*.railway.app"));
+        // Solo el origen configurado: nada de comodines sobre dominios compartidos por otros
+        // clientes del mismo hosting (cualquiera puede publicar una web en ellos).
+        config.setAllowedOrigins(List.of(allowedOrigin));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         config.setAllowCredentials(false);
