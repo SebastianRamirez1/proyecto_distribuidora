@@ -11,6 +11,7 @@ const links = [
   { to: '/mayoristas', label: 'Mayoristas', icon: '🤝' },
   { to: '/proveedores', label: 'Proveedores', icon: '🚚' },
   { to: '/reportes', label: 'Reportes', icon: '📈' },
+  { to: '/liquidacion', label: 'Liquidación', icon: '📒' },
   { to: '/facturas', label: 'Facturas', icon: '🧾' },
 ]
 

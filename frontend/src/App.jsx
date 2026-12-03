@@ -12,6 +12,7 @@ import Deudores from './pages/Deudores'
 import Facturas from './pages/Facturas'
 import Mayoristas from './pages/Mayoristas'
 import Proveedores from './pages/Proveedores'
+import Liquidacion from './pages/Liquidacion'
 
 function RutaProtegida({ children }) {
   const { estaAutenticado } = useAuth()
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="mayoristas" element={<Mayoristas />} />
             <Route path="proveedores" element={<Proveedores />} />
             <Route path="reportes" element={<Reportes />} />
+            <Route path="liquidacion" element={<Liquidacion />} />
             <Route path="facturas" element={<Facturas />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
