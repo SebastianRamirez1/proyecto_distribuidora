@@ -1,0 +1,17 @@
+# Contexto de build de deploy/Dockerfile: solo lo necesario para compilar.
+.git
+.github
+.claude
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+frontend/dist
+target
+src/main/resources/static
+backups
+*.dump
+*.age
+*.log
+.idea
+.vscode
