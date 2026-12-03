@@ -1,0 +1,13 @@
+# HTTPS automático con Let's Encrypt para el dominio de deploy/.env.
+# Caddy reemplaza la cabecera X-Forwarded-For que manda el cliente por su IP real, así el
+# límite de intentos de login (por IP) no se puede saltar falsificando esa cabecera.
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	reverse_proxy app:8080
+}

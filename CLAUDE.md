@@ -18,6 +18,7 @@ Stack: Java 21 + Spring Boot 3.5, PostgreSQL (H2 en local), React 19 + Vite + Ta
 - Tests frontend (Vitest, requiere Node >= 22; ver `frontend/.nvmrc`): `cd frontend && pnpm test`
 - Build frontend: `cd frontend && pnpm build`
 - Build completo: `mvn package -DskipTests` (empaqueta el frontend ya construido)
+- Imagen y stack de producción: `docker compose -f deploy/docker-compose.yml up -d --build` (guía en `deploy/README.md`)
 
 ## Reglas que aplican siempre
 
@@ -39,7 +40,7 @@ Stack: Java 21 + Spring Boot 3.5, PostgreSQL (H2 en local), React 19 + Vite + Ta
 
 Ramas cortas desde `main` (`feat/`, `fix/`, `chore/`, `docs/`, `test/`),
 commits convencionales, PR pequeño con evidencia. Nunca commit directo a `main`.
-Merge a `main` = despliegue automático en Railway (producción).
+Merge a `main` y luego `deploy/actualizar.sh` en el servidor de producción (Oracle Cloud).
 
 ## Directrices (leer solo la que haga falta)
 
@@ -77,7 +78,8 @@ Decisiones en `docs/adr/`.
   Los cambios de esquema van en `schema.sql` con `IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS`.
 - `prod` no arranca sin `APP_USERNAME`, `APP_PASSWORD`, `JWT_SECRET`,
   `APP_ALLOWED_ORIGIN` y `DB_*` (ver `.env.example`).
-- En Railway, `railway.toml` (`startCommand`, `buildCommand`) manda sobre `nixpacks.toml`.
+- Producción = Docker Compose de `deploy/` (Caddy + app + PostgreSQL). `railway.toml` y
+  `nixpacks.toml` son del hosting anterior. `deploy/.env`, copias y claves nunca van al repo.
 - Producción tiene datos reales: nunca probar sobre ella. Las URLs e
   identificadores de los servidores no se escriben en el repo (es público).
 - Las ventas y abonos se registran con la fecha de la **jornada activa**,

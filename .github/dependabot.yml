@@ -28,6 +28,17 @@ updates:
       - "dependencies"
       - "security"
 
+  # Imágenes base del Dockerfile de producción (deploy/Dockerfile)
+  - package-ecosystem: "docker"
+    directory: "/deploy"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "security"
+
   # GitHub Actions — mantener las Actions actualizadas
   - package-ecosystem: "github-actions"
     directory: "/"

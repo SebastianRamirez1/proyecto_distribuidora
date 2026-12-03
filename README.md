@@ -11,7 +11,7 @@ Sistema de gestión integral para una distribuidora de huevos. Cubre ventas, inv
 3. [Arquitectura](#arquitectura)
 4. [Estructura del proyecto](#estructura-del-proyecto)
 5. [Cómo levantar el proyecto](#cómo-levantar-el-proyecto)
-6. [Despliegue en Railway](#despliegue-en-railway)
+6. [Despliegue](#despliegue)
 7. [Autenticación](#autenticación)
 8. [Referencia de la API](#referencia-de-la-api)
 9. [Reglas de negocio](#reglas-de-negocio)
@@ -49,7 +49,7 @@ Sistema de gestión integral para una distribuidora de huevos. Cubre ventas, inv
 | Build | Maven 3.9.6 · frontend-maven-plugin (Node 20 / npm) |
 | Tests | JUnit 5 · Mockito · AssertJ (159 tests) |
 | BD local | H2 en memoria (perfil default, sin necesidad de Docker) |
-| Deploy | Railway (Nixpacks · JDK 21 · PostgreSQL 15) |
+| Deploy | Docker Compose en Oracle Cloud (Caddy · JRE 21 · PostgreSQL 17) |
 | Empaquetado | JAR auto-contenido (SPA React embebido como recursos estáticos) |
 
 ---
@@ -230,28 +230,33 @@ mvn test
 
 ---
 
-## Despliegue en Railway
+## Despliegue
 
-El repositorio incluye configuración lista para Railway.
+Producción corre en un servidor propio (Oracle Cloud Always Free, ARM) con Docker Compose:
 
-### Archivos de configuración
+```
+Internet ──443──► Caddy (HTTPS automático) ──► app Spring Boot + React ──► PostgreSQL
+                  único puerto público          red interna de Docker      red interna, sin puertos
+```
 
-| Archivo | Propósito |
-|---------|-----------|
-| `nixpacks.toml` | Define las fases de build: instala JDK 21 + Node 20; descarga Maven 3.9.6 manualmente (evita conflicto con el paquete nix de Maven que arrastra JDK 19); compila React y luego Spring Boot |
-| `railway.toml` | Comando de inicio con flags JVM, ruta de healthcheck, política de reinicio y variable `SPRING_PROFILES_ACTIVE=prod` |
+- Todo lo necesario está en [`deploy/`](deploy/): imagen de producción, `docker-compose.yml`,
+  `Caddyfile` y scripts para preparar el servidor, generar la configuración, actualizar,
+  hacer copias y restaurarlas.
+- **Guía paso a paso:** [deploy/README.md](deploy/README.md).
+- Secretos: solo en `deploy/.env` del servidor, generados con `deploy/generar-env.sh`.
+  El perfil `prod` no arranca si falta alguno.
+- Copias: diarias, cifradas con [age](https://github.com/FiloSottile/age) antes de tocar el
+  disco y subidas fuera del servidor con rclone. La clave para abrirlas no vive en el servidor.
 
-### Variables de entorno requeridas
+### Variables de entorno de `prod`
 
 | Variable | Descripción |
 |----------|-------------|
-| `DB_URL` | URL JDBC de PostgreSQL. Ej: `jdbc:postgresql://host:5432/distribuidora_huevos` |
-| `DB_USERNAME` | Usuario de la base de datos |
-| `DB_PASSWORD` | Contraseña de la base de datos |
-| `APP_USERNAME` | Usuario de login de la aplicación (default: `admin`) |
-| `APP_PASSWORD` | Contraseña de login. Obligatoria en `prod`; en local, si falta, se genera una y se muestra en el log al arrancar |
-| `JWT_SECRET` | Cadena aleatoria de 64+ chars hex para firmar los tokens JWT (`openssl rand -hex 64`). Obligatoria en `prod`; en local, si falta, se genera una por arranque |
-| `SPRING_PROFILES_ACTIVE` | `prod` (ya configurado en `railway.toml`) |
+| `DB_URL` | URL JDBC de PostgreSQL (el compose la arma sola) |
+| `DB_USERNAME` / `DB_PASSWORD` | Credenciales de la base |
+| `APP_USERNAME` / `APP_PASSWORD` | Login de la aplicación. Obligatorias en `prod` |
+| `JWT_SECRET` | 64+ caracteres aleatorios (`openssl rand -hex 64`). Obligatoria en `prod` |
+| `APP_ALLOWED_ORIGIN` | Origen permitido por CORS (el compose usa `https://$DOMINIO`) |
 
 ### Flujo de ramas
 
@@ -261,7 +266,7 @@ Trunk-based: ramas cortas (horas o pocos días) que salen de `main` y vuelven a 
 feat/<nombre>  /  fix/<nombre>  /  chore/<nombre>  /  docs/<nombre>
         ↓  Pull Request (CI en verde)
         main
-        ↓  Railway redespliega automáticamente al detectar merge
+        ↓  deploy/actualizar.sh en el servidor
     producción
 ```
 
@@ -587,7 +592,7 @@ Responde con `Content-Type: application/pdf` y `Content-Disposition: attachment;
 
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| GET | `/api/health` | Retorna `200 OK` — usado por Railway para el probe de salud |
+| GET | `/api/health` | Retorna `200 OK` — usado por el healthcheck de Docker |
 
 ---
 
@@ -760,7 +765,7 @@ El perfil Maven `with-frontend` compila React y copia el `dist/` a `src/main/res
 No hay sesiones del lado del servidor. Cada request lleva el token en `Authorization: Bearer`. `JwtAuthFilter` valida la firma y carga el usuario en el `SecurityContext` antes de cada request.
 
 ### Generación de PDF server-side
-`FacturaPdfGenerator` convierte un template HTML a PDF con `openhtmltopdf-pdfbox`. El template usa exclusivamente CSS 2.1 (layout con `<table>`, no flexbox) para compatibilidad total con el motor de layout de la librería. Sin fuentes del sistema: PDFBox usa sus fuentes PDF estándar integradas (Helvetica), lo que funciona correctamente en entornos headless como Railway.
+`FacturaPdfGenerator` convierte un template HTML a PDF con `openhtmltopdf-pdfbox`. El template usa exclusivamente CSS 2.1 (layout con `<table>`, no flexbox) para compatibilidad total con el motor de layout de la librería. Sin fuentes del sistema: PDFBox usa sus fuentes PDF estándar integradas (Helvetica), lo que funciona correctamente en entornos headless como un contenedor Docker.
 
 ### Scroll deshabilitado en inputs numéricos
 Un listener global en `main.jsx` hace `.blur()` sobre cualquier `input[type=number]` cuando el usuario hace scroll encima de él. Los botones ▲▼ siguen funcionando con click. Se aplica a todos los módulos sin tocar cada componente individualmente.
