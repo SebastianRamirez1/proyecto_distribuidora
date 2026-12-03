@@ -401,3 +401,22 @@ CREATE TABLE IF NOT EXISTS cierre_ruta_fiado (
     total      DECIMAL(14,2)  NOT NULL CHECK (total >= 0),
     PRIMARY KEY (cierre_id, orden)
 );
+
+-- ============================================================
+-- Feature: hoja de banco del día (hoja de liquidación)
+-- Saldo anterior + efectivo sin ganancias + transferencias
+-- − pagos a proveedores desde el banco. Montos por concepto.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS banco_dia (
+    id              BIGSERIAL      PRIMARY KEY,
+    fecha           DATE           NOT NULL UNIQUE,
+    saldo_anterior  DECIMAL(14,2)  NOT NULL,
+    guardado_en     TIMESTAMP      NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS banco_dia_linea (
+    banco_id  BIGINT         NOT NULL REFERENCES banco_dia(id),
+    concepto  VARCHAR(40)    NOT NULL,
+    monto     DECIMAL(14,2)  NOT NULL,
+    PRIMARY KEY (banco_id, concepto)
+);
