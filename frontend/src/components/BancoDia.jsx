@@ -21,7 +21,7 @@ const CONCEPTOS = {
  * Hoja de banco del día: saldo anterior + efectivo sin ganancias + transferencias − pagos a
  * proveedores. Los montos los calcula el servidor con lo registrado en la jornada.
  */
-export default function BancoDia({ fecha }) {
+export default function BancoDia({ fecha, onGuardado }) {
   const [datos, setDatos] = useState(null)
   const [saldoInicial, setSaldoInicial] = useState('')
   const [error, setError] = useState('')
@@ -66,6 +66,7 @@ export default function BancoDia({ fecha }) {
       )
       setDatos(d)
       setExito('Banco del día guardado')
+      onGuardado?.()
     } catch (err) {
       setError(err.message)
     } finally {

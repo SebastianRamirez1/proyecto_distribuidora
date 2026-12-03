@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { obtenerEstadoJornadas } from '../api/jornadasApi'
 import BancoDia from '../components/BancoDia'
 import CierreRuta from '../components/CierreRuta'
+import HojaLiquidacion from '../components/HojaLiquidacion'
 import LiquidacionInventario from '../components/LiquidacionInventario'
 import Alert from '../components/ui/Alert'
 import Spinner from '../components/ui/Spinner'
@@ -13,11 +14,14 @@ const fmtFecha = (fecha) =>
     month: 'long',
   })
 
-/** Hoja de liquidación del día. Por ahora: inventario, ruta y banco. */
+/** Hoja de liquidación del día: inventario, ruta, banco y la hoja con su total. */
 export default function Liquidacion() {
   const [jornadas, setJornadas] = useState(null)
   const [fecha, setFecha] = useState(null)
   const [error, setError] = useState('')
+  // Sube cada vez que se guarda un bloque, para que la hoja recargue sus totales
+  const [version, setVersion] = useState(0)
+  const bloqueGuardado = () => setVersion((v) => v + 1)
 
   useEffect(() => {
     obtenerEstadoJornadas()
@@ -59,9 +63,10 @@ export default function Liquidacion() {
       )}
       {fecha ? (
         <div key={fecha}>
-          <LiquidacionInventario fecha={fecha} />
-          <CierreRuta fecha={fecha} />
-          <BancoDia fecha={fecha} />
+          <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} />
+          <CierreRuta fecha={fecha} onGuardado={bloqueGuardado} />
+          <BancoDia fecha={fecha} onGuardado={bloqueGuardado} />
+          <HojaLiquidacion fecha={fecha} version={version} />
         </div>
       ) : (
         !error && <Spinner />
