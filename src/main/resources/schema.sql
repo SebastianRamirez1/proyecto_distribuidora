@@ -256,3 +256,33 @@ CREATE TABLE IF NOT EXISTS gastos (
     registrado_en TIMESTAMP     NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_gastos_fecha ON gastos (fecha);
+
+-- ============================================================
+-- Feature: mayoristas (cuentas especiales)
+-- Mayoristas con precio acordado y saldo propio, separado de los
+-- fiados de la bodega. Sus ventas descuentan del inventario.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS mayoristas (
+    id         BIGSERIAL     PRIMARY KEY,
+    nombre     VARCHAR(100)  NOT NULL UNIQUE,
+    notas      VARCHAR(300),
+    activo     BOOLEAN       NOT NULL DEFAULT TRUE,
+    saldo      DECIMAL(14,2) NOT NULL DEFAULT 0,
+    creado_en  TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS movimientos_mayorista (
+    id              BIGSERIAL     PRIMARY KEY,
+    mayorista_id    BIGINT        NOT NULL REFERENCES mayoristas(id),
+    fecha           DATE          NOT NULL,
+    tipo            VARCHAR(20)   NOT NULL,
+    tipo_producto   VARCHAR(20),
+    cantidad        INTEGER,
+    precio_unitario DECIMAL(12,2),
+    monto           DECIMAL(14,2) NOT NULL CHECK (monto > 0),
+    medio_pago      VARCHAR(20),
+    descripcion     VARCHAR(300),
+    registrado_en   TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_mov_mayorista_mayorista ON movimientos_mayorista (mayorista_id);
+CREATE INDEX IF NOT EXISTS idx_mov_mayorista_fecha ON movimientos_mayorista (fecha);
