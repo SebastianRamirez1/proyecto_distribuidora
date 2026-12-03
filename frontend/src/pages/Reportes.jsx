@@ -7,6 +7,7 @@ import Alert from '../components/ui/Alert'
 import Badge from '../components/ui/Badge'
 import Spinner from '../components/ui/Spinner'
 import Button from '../components/ui/Button'
+import GastosDelDia from '../components/GastosDelDia'
 import { fmt } from '../utils/fmt'
 
 function CajaRow({ icon, label, value, highlight = false }) {
@@ -100,6 +101,10 @@ export default function Reportes() {
     }
     init()
   }, [])
+
+  // Solo las jornadas abierta y en cierre admiten gastos nuevos; las demás están cerradas
+  const jornadaIdDe = (f) =>
+    jornada?.fecha === f ? jornada.id : jornadaEnCierre?.fecha === f ? jornadaEnCierre.id : null
 
   const handleBuscar = async (e) => {
     e.preventDefault()
@@ -254,7 +259,20 @@ export default function Reportes() {
               {caja?.totalGanancia != null && Number(caja.totalGanancia) > 0 && (
                 <CajaRow icon="📈" label="Ganancia neta" value={caja.totalGanancia} />
               )}
+              {Number(caja?.totalGastos) > 0 && (
+                <>
+                  <CajaRow icon="🧾" label="Menos gastos del día" value={caja.totalGastos} />
+                  <CajaRow icon="💵" label="Efectivo neto" value={caja.efectivoNeto} />
+                </>
+              )}
             </Card>
+            <div className="mt-6">
+              <GastosDelDia
+                fecha={fecha}
+                jornadaId={jornadaIdDe(fecha)}
+                onCambio={() => reporteCajaPorFecha(fecha).then(setCaja)}
+              />
+            </div>
           </div>
 
           {/* Resumen ventas */}

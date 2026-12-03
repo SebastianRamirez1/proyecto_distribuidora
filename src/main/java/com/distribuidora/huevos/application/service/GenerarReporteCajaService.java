@@ -2,7 +2,9 @@ package com.distribuidora.huevos.application.service;
 
 import com.distribuidora.huevos.application.dto.response.ReporteCajaResponse;
 import com.distribuidora.huevos.domain.entities.Caja;
+import com.distribuidora.huevos.domain.entities.Gasto;
 import com.distribuidora.huevos.domain.repositories.CajaRepository;
+import com.distribuidora.huevos.domain.repositories.GastoRepository;
 import com.distribuidora.huevos.domain.repositories.VentaRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -15,18 +17,29 @@ public class GenerarReporteCajaService {
 
     private final CajaRepository cajaRepository;
     private final VentaRepository ventaRepository;
+    private final GastoRepository gastoRepository;
 
-    public GenerarReporteCajaService(CajaRepository cajaRepository, VentaRepository ventaRepository) {
+    public GenerarReporteCajaService(
+            CajaRepository cajaRepository, VentaRepository ventaRepository, GastoRepository gastoRepository) {
         this.cajaRepository = cajaRepository;
         this.ventaRepository = ventaRepository;
+        this.gastoRepository = gastoRepository;
     }
 
     public ReporteCajaResponse ejecutar(LocalDate fecha) {
         BigDecimal ganancia = ventaRepository.calcularGananciaPorFecha(fecha);
-        return cajaRepository
+        ReporteCajaResponse response = cajaRepository
                 .findByFecha(fecha)
                 .map(caja -> toResponse(caja, ganancia))
                 .orElse(cajaVacia(fecha));
+        // Los gastos del día se pagan con el efectivo de la bodega: el efectivo neto es lo que queda
+        BigDecimal gastos = gastoRepository.findByFecha(fecha).stream()
+                .map(Gasto::getMonto)
+                .map(m -> m.getValor())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        response.setTotalGastos(gastos);
+        response.setEfectivoNeto(response.getTotalEfectivo().subtract(gastos));
+        return response;
     }
 
     private ReporteCajaResponse toResponse(Caja caja, BigDecimal totalGanancia) {

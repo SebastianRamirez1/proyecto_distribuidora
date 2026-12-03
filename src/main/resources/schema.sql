@@ -241,3 +241,18 @@ WHERE NOT EXISTS (SELECT 1 FROM jornadas);
 
 -- Migración: ampliar columna estado de VARCHAR(10) a VARCHAR(20) en BDs existentes.
 ALTER TABLE jornadas ALTER COLUMN estado TYPE VARCHAR(20);
+
+-- ============================================================
+-- Feature: gastos del día
+-- Gastos pagados con el efectivo de la bodega (bolsas, comida…).
+-- Se registran con la fecha de la jornada y se restan del
+-- efectivo al liquidar.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS gastos (
+    id            BIGSERIAL     PRIMARY KEY,
+    fecha         DATE          NOT NULL,
+    concepto      VARCHAR(100)  NOT NULL,
+    monto         DECIMAL(12,2) NOT NULL CHECK (monto > 0),
+    registrado_en TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_gastos_fecha ON gastos (fecha);
