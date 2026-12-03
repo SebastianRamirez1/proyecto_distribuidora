@@ -2,8 +2,6 @@
 
 Sistema de gestión integral para una distribuidora de huevos. Cubre ventas, inventario, clientes, créditos (fiado), abonos, caja diaria, **facturación de venta en PDF** conforme a la normativa colombiana DIAN y **migración digital** desde cuadernos físicos.
 
-Producción: **https://distribuidora-app-production.up.railway.app**
-
 ---
 
 ## Tabla de contenidos
