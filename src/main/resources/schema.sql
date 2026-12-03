@@ -341,3 +341,34 @@ CREATE TABLE IF NOT EXISTS movimientos_ubicacion (
     registrado_en  TIMESTAMP     NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_mov_ubicacion_ubicacion ON movimientos_ubicacion (ubicacion_id);
+
+-- ============================================================
+-- Feature: liquidación del inventario (bloque de la hoja)
+-- Por jornada: arqueo de la bodega (sistema vs contado), canastas en
+-- otras ubicaciones, precio de liquidación por tipo y excepciones de
+-- precio ("N canastas a precio X").
+-- ============================================================
+CREATE TABLE IF NOT EXISTS liquidacion_inventario (
+    id           BIGSERIAL  PRIMARY KEY,
+    fecha        DATE       NOT NULL UNIQUE,
+    guardada_en  TIMESTAMP  NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS liquidacion_inventario_linea (
+    liquidacion_id  BIGINT            NOT NULL REFERENCES liquidacion_inventario(id),
+    tipo_producto   VARCHAR(20)       NOT NULL,
+    sistema         DOUBLE PRECISION  NOT NULL,
+    contado         DOUBLE PRECISION,
+    ubicaciones     INTEGER           NOT NULL,
+    precio_base     DECIMAL(12,2)     NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_liq_inv_linea ON liquidacion_inventario_linea (liquidacion_id);
+
+CREATE TABLE IF NOT EXISTS liquidacion_inventario_excepcion (
+    liquidacion_id  BIGINT            NOT NULL REFERENCES liquidacion_inventario(id),
+    orden           INTEGER           NOT NULL,
+    tipo_producto   VARCHAR(20)       NOT NULL,
+    cantidad        DOUBLE PRECISION  NOT NULL,
+    precio          DECIMAL(12,2)     NOT NULL,
+    PRIMARY KEY (liquidacion_id, orden)
+);
