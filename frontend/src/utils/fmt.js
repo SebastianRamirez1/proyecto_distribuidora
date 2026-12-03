@@ -25,3 +25,10 @@ export const parsePrecio = (v) => {
   if (v == null || v === '') return 0
   return Number(String(v).replace(/\./g, '')) || 0
 }
+
+/**
+ * Número con separador de miles, sin signo de pesos, para rellenar inputs de precio.
+ * Ejemplo: 16500 → "16.500"; null → ""
+ * @param {number|string|null} n  Valor a formatear.
+ */
+export const fmtMiles = (n) => (n == null || n === '' ? '' : _nf.format(Number(n)))
