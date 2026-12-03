@@ -313,3 +313,31 @@ CREATE TABLE IF NOT EXISTS movimientos_proveedor (
 );
 CREATE INDEX IF NOT EXISTS idx_mov_proveedor_proveedor ON movimientos_proveedor (proveedor_id);
 CREATE INDEX IF NOT EXISTS idx_mov_proveedor_fecha ON movimientos_proveedor (fecha);
+
+-- ============================================================
+-- Feature: otras ubicaciones de huevo (minibodega, casa…)
+-- Stock propio en canastas enteras y movimientos de dejar/sacar.
+-- con_bodega = el huevo viene de la bodega principal o va a ella.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS ubicaciones (
+    id           BIGSERIAL     PRIMARY KEY,
+    nombre       VARCHAR(100)  NOT NULL UNIQUE,
+    activa       BOOLEAN       NOT NULL DEFAULT TRUE,
+    stock_extra  INTEGER       NOT NULL DEFAULT 0 CHECK (stock_extra >= 0),
+    stock_aa     INTEGER       NOT NULL DEFAULT 0 CHECK (stock_aa >= 0),
+    stock_a      INTEGER       NOT NULL DEFAULT 0 CHECK (stock_a >= 0),
+    stock_b      INTEGER       NOT NULL DEFAULT 0 CHECK (stock_b >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS movimientos_ubicacion (
+    id             BIGSERIAL     PRIMARY KEY,
+    ubicacion_id   BIGINT        NOT NULL REFERENCES ubicaciones(id),
+    fecha          DATE          NOT NULL,
+    tipo           VARCHAR(20)   NOT NULL,
+    tipo_producto  VARCHAR(20)   NOT NULL,
+    cantidad       INTEGER       NOT NULL CHECK (cantidad > 0),
+    con_bodega     BOOLEAN       NOT NULL DEFAULT FALSE,
+    descripcion    VARCHAR(300),
+    registrado_en  TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_mov_ubicacion_ubicacion ON movimientos_ubicacion (ubicacion_id);

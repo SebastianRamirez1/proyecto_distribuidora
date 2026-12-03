@@ -4,6 +4,7 @@ import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import Alert from '../components/ui/Alert'
 import Spinner from '../components/ui/Spinner'
+import OtrasUbicaciones from '../components/OtrasUbicaciones'
 
 const TIPOS = [
   {
@@ -319,6 +320,8 @@ export default function Inventario() {
           </div>
         </div>
       )}
+
+      <OtrasUbicaciones onCambioBodega={load} />
     </div>
   )
 }
