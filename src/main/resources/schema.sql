@@ -286,3 +286,30 @@ CREATE TABLE IF NOT EXISTS movimientos_mayorista (
 );
 CREATE INDEX IF NOT EXISTS idx_mov_mayorista_mayorista ON movimientos_mayorista (mayorista_id);
 CREATE INDEX IF NOT EXISTS idx_mov_mayorista_fecha ON movimientos_mayorista (fecha);
+
+-- ============================================================
+-- Feature: deudas con proveedores
+-- Lo que la distribuidora debe (carros de huevo, etc.). Los pagos
+-- marcados desde_banco se restan del banco del día.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS proveedores (
+    id         BIGSERIAL     PRIMARY KEY,
+    nombre     VARCHAR(100)  NOT NULL UNIQUE,
+    notas      VARCHAR(300),
+    activo     BOOLEAN       NOT NULL DEFAULT TRUE,
+    saldo      DECIMAL(14,2) NOT NULL DEFAULT 0 CHECK (saldo >= 0),
+    creado_en  TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS movimientos_proveedor (
+    id             BIGSERIAL     PRIMARY KEY,
+    proveedor_id   BIGINT        NOT NULL REFERENCES proveedores(id),
+    fecha          DATE          NOT NULL,
+    tipo           VARCHAR(20)   NOT NULL,
+    monto          DECIMAL(14,2) NOT NULL CHECK (monto > 0),
+    desde_banco    BOOLEAN       NOT NULL DEFAULT FALSE,
+    descripcion    VARCHAR(300),
+    registrado_en  TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_mov_proveedor_proveedor ON movimientos_proveedor (proveedor_id);
+CREATE INDEX IF NOT EXISTS idx_mov_proveedor_fecha ON movimientos_proveedor (fecha);
