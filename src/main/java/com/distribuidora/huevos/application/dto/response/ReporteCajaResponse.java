@@ -12,6 +12,10 @@ public class ReporteCajaResponse {
     private BigDecimal totalAbonos;
     private BigDecimal totalCobrado;
     private BigDecimal totalGanancia;
+    /** Suma de los gastos pagados con el efectivo de la bodega en la jornada. */
+    private BigDecimal totalGastos;
+    /** Efectivo menos gastos. */
+    private BigDecimal efectivoNeto;
 
     public ReporteCajaResponse() {}
 
@@ -69,5 +73,21 @@ public class ReporteCajaResponse {
 
     public void setTotalGanancia(BigDecimal totalGanancia) {
         this.totalGanancia = totalGanancia;
+    }
+
+    public BigDecimal getTotalGastos() {
+        return totalGastos;
+    }
+
+    public void setTotalGastos(BigDecimal totalGastos) {
+        this.totalGastos = totalGastos;
+    }
+
+    public BigDecimal getEfectivoNeto() {
+        return efectivoNeto;
+    }
+
+    public void setEfectivoNeto(BigDecimal efectivoNeto) {
+        this.efectivoNeto = efectivoNeto;
     }
 }
