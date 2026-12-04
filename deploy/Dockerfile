@@ -3,7 +3,7 @@
 # en Google Cloud): docker compose -f deploy/docker-compose.yml build
 
 # ── 1. Frontend: React + Vite con pnpm (mismo lockfile que el CI) ───────────
-FROM node:24-alpine AS frontend
+FROM node:26-alpine AS frontend
 WORKDIR /build/frontend
 RUN npm install -g pnpm@8.15.9 --ignore-scripts
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/.npmrc ./
