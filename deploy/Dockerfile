@@ -25,7 +25,7 @@ RUN mvn -B -q package -DskipTests \
     && cp target/huevos-*.jar /build/app.jar
 
 # ── 3. Ejecución: solo el JRE, usuario sin privilegios ──────────────────────
-FROM eclipse-temurin:21-jre-noble
+FROM eclipse-temurin:24-jre-noble
 RUN groupadd --system app && useradd --system --gid app --no-create-home app
 WORKDIR /app
 COPY --from=backend /build/app.jar app.jar
