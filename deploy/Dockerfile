@@ -13,7 +13,7 @@ COPY frontend/ ./
 RUN pnpm run build
 
 # ── 2. Backend: Spring Boot con Maven, con el frontend dentro del jar ───────
-FROM maven:3.9-eclipse-temurin-21 AS backend
+FROM maven:3.10.0-eclipse-temurin-27 AS backend
 # Tope de memoria para que compile también en servidores de 1 GB (con swap)
 ENV MAVEN_OPTS="-Xmx512m"
 WORKDIR /build
