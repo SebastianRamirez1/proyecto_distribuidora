@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# Imagen de producción. Se construye en el propio servidor (ARM64 en Oracle Ampere,
-# también funciona en x86): docker compose -f deploy/docker-compose.yml build
+# Imagen de producción. Se construye en el propio servidor (ARM64 en Oracle Ampere o x86
+# en Google Cloud): docker compose -f deploy/docker-compose.yml build
 
 # ── 1. Frontend: React + Vite con pnpm (mismo lockfile que el CI) ───────────
 FROM node:24-alpine AS frontend
@@ -14,6 +14,8 @@ RUN pnpm run build
 
 # ── 2. Backend: Spring Boot con Maven, con el frontend dentro del jar ───────
 FROM maven:3.9-eclipse-temurin-21 AS backend
+# Tope de memoria para que compile también en servidores de 1 GB (con swap)
+ENV MAVEN_OPTS="-Xmx512m"
 WORKDIR /build
 COPY pom.xml ./
 RUN mvn -B -q dependency:go-offline

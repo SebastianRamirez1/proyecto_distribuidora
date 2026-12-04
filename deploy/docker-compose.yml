@@ -1,4 +1,4 @@
-# Producción en un servidor propio (Oracle Cloud Always Free).
+# Producción en un servidor propio (Oracle Cloud o Google Cloud, capas gratuitas).
 # Uso (desde la raíz del repo):  docker compose -f deploy/docker-compose.yml up -d --build
 # Las variables salen de deploy/.env (copia de deploy/.env.example; nunca se sube a git).
 #
@@ -54,7 +54,9 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2g
+          # La JVM usa hasta el 75 % de este límite. generar-env.sh lo ajusta a la RAM del
+          # servidor (512m en máquinas de 1 GB como la e2-micro de Google Cloud).
+          memory: ${APP_MEMORIA:-2g}
     networks: [interna]
 
   caddy:

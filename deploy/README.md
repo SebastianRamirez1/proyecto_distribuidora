@@ -1,8 +1,19 @@
-# Despliegue en Oracle Cloud (Always Free)
+# Despliegue en un servidor propio (capa gratuita de Oracle Cloud o Google Cloud)
 
 Guía paso a paso para poner la app en un servidor propio, gratis, con HTTPS y copias
-de seguridad cifradas. Los pasos marcados con 🖱️ se hacen en la consola web de Oracle;
+de seguridad cifradas. Los pasos marcados con 🖱️ se hacen en la consola web del proveedor;
 los marcados con 💻 en una terminal.
+
+Dos opciones gratuitas permanentes:
+
+| | Oracle Cloud (A1.Flex) | Google Cloud (e2-micro) |
+|---|---|---|
+| Memoria | 6 GB o más | 1 GB (+ 2 GB de swap que crea `preparar-servidor.sh`) |
+| Regiones | La de tu cuenta | Solo Estados Unidos (`us-west1`, `us-central1`, `us-east1`) |
+| Disponibilidad | A menudo *Out of capacity* | Inmediata |
+| Pasos | 1 a 3 | 2-G y 3-G |
+
+Desde el paso 4 todo es igual en los dos.
 
 ```
 Internet ──443──► Caddy (HTTPS) ──► app (Spring Boot + React) ──► PostgreSQL
@@ -36,17 +47,24 @@ Internet ──443──► Caddy (HTTPS) ──► app (Spring Boot + React) �
 
 ## 2. Crear el servidor 🖱️
 
+Primero crea en tu PC una llave SSH propia (no la subas nunca a ningún sitio salvo la `.pub`):
+
+```bash
+ssh-keygen -t ed25519 -C deploy -f ~/.ssh/distribuidora
+```
+
 Compute → Instances → **Create instance**:
 
 - **Image:** Canonical Ubuntu 24.04.
-- **Shape:** Ampere → `VM.Standard.A1.Flex` con **2 OCPU y 12 GB** (el límite gratis es
-  4 OCPU / 24 GB en total; así te queda margen).
-- **Networking:** VCN nueva con subred **pública** y *Assign a public IPv4 address*.
-- **SSH keys:** *Generate a key pair* y **descarga la clave privada**. Guárdala bien: es la
-  única forma de entrar.
-- **Boot volume:** 50 GB es suficiente (el límite gratis es 200 GB en total).
+- **Shape:** Ampere → `VM.Standard.A1.Flex`, por ejemplo 1 OCPU / 6 GB o 2 OCPU / 12 GB
+  (el límite gratis es 4 OCPU / 24 GB en total).
+- **Networking:** VCN nueva con subred **pública**. Si el asistente deja la IPv4 pública en
+  "No", asígnala después en la VNIC de la instancia (*Ephemeral public IP*).
+- **SSH keys:** *Paste public key* con el contenido de `~/.ssh/distribuidora.pub`.
+- **Boot volume:** el tamaño por defecto (~47 GB) basta (el límite gratis es 200 GB en total).
 
-Si sale *Out of capacity*, prueba otro *Availability Domain* o vuelve a intentarlo más tarde.
+Si sale *Out of capacity* (capacidad insuficiente), no se crea nada: vuelve a intentarlo más
+tarde (suele haber capacidad de madrugada).
 
 Anota la **IP pública** de la instancia.
 
@@ -62,6 +80,31 @@ Instance → Subnet → Security List → **Add Ingress Rules**:
 
 El puerto 22 (SSH) ya viene abierto. PostgreSQL y la app **no** se abren nunca.
 
+## 2-G. Alternativa: crear el servidor en Google Cloud 🖱️
+
+1. En [console.cloud.google.com](https://console.cloud.google.com) crea un proyecto y activa
+   la facturación (la tarjeta solo verifica la cuenta; la e2-micro entra en la capa gratuita).
+   Crea una **alerta de presupuesto** de 1 USD (Facturación → Presupuestos y alertas).
+2. Compute Engine → Instancias de VM → **Crear instancia**:
+   - **Región:** `us-central1`, `us-east1` o `us-west1` (solo ahí es gratis).
+   - **Tipo de máquina:** `e2-micro`.
+   - **Disco de arranque:** Ubuntu 24.04 LTS (x86/64), tipo **Disco persistente estándar**,
+     30 GB (los discos *balanceados* o *SSD* sí cobran).
+   - **Firewall:** marca *Permitir tráfico HTTP* y *Permitir tráfico HTTPS*.
+   - **Seguridad → Administrar acceso → Agregar elemento:** pega el contenido de
+     `~/.ssh/distribuidora.pub`. La última palabra de la llave (`deploy`) será el usuario.
+3. Anota la **IP externa**. Es efímera: no cambia mientras no detengas la máquina; si la
+   detienes y cambia, actualízala en DuckDNS (paso 4). No reserves una IP estática: una IP
+   reservada sin usar sí cobra.
+
+> La capa gratuita incluye 1 GB al mes de salida a internet: de sobra para esta app, pero
+> evita descargar copias grandes del servidor muchas veces.
+
+## 3-G. Entrar
+
+Con Google Cloud el usuario SSH es el de la llave (`deploy`), no `ubuntu`: en los comandos
+siguientes cambia `ubuntu@` por `deploy@`.
+
 ## 4. Dominio
 
 Let's Encrypt necesita un nombre, no una IP. Opción gratis:
@@ -74,7 +117,7 @@ esa IP.
 Desde tu PC (PowerShell o terminal):
 
 ```bash
-ssh -i ruta/a/tu-clave.key ubuntu@IP_DEL_SERVIDOR
+ssh -i ~/.ssh/distribuidora ubuntu@IP_DEL_SERVIDOR
 ```
 
 Ya dentro del servidor:
@@ -96,12 +139,13 @@ bash deploy/generar-env.sh
 ```
 
 Te pide el dominio y un usuario para la app (no `admin`). Genera contraseña, secreto JWT,
-contraseña de la base y la clave de cifrado de las copias.
+contraseña de la base y la clave de cifrado de las copias, y ajusta `APP_MEMORIA` a la RAM
+del servidor (512m con 1 GB).
 
 1. **Guarda la contraseña de la app** que muestra en tu gestor de contraseñas.
 2. **Saca la clave privada de las copias del servidor.** Desde tu PC:
    ```bash
-   scp -i ruta/a/tu-clave.key ubuntu@IP_DEL_SERVIDOR:clave-copias-age.txt .
+   scp -i ~/.ssh/distribuidora ubuntu@IP_DEL_SERVIDOR:clave-copias-age.txt .
    ```
    Guárdala en un lugar seguro (gestor de contraseñas o una USB) y, en el servidor:
    ```bash
@@ -116,7 +160,7 @@ contraseña de la base y la clave de cifrado de las copias.
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
-El primer build tarda unos minutos. Comprueba:
+El primer build tarda unos minutos (en una e2-micro, 15 o más: compila con ayuda del swap). Comprueba:
 
 ```bash
 docker compose -f deploy/docker-compose.yml ps      # los 3 servicios "running", app "healthy"
@@ -167,7 +211,7 @@ Una copia que nunca se ha restaurado no es una copia. Con la base de prueba:
 3. Sube temporalmente la clave privada y restaura:
    ```bash
    # desde tu PC
-   scp -i ruta/a/tu-clave.key clave-copias-age.txt ubuntu@IP_DEL_SERVIDOR:
+   scp -i ~/.ssh/distribuidora clave-copias-age.txt ubuntu@IP_DEL_SERVIDOR:
    # en el servidor
    deploy/restaurar.sh /var/backups/distribuidora/distribuidora_AAAAMMDD_HHMMSS.dump.age ~/clave-copias-age.txt
    shred -u ~/clave-copias-age.txt

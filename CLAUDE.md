@@ -40,7 +40,7 @@ Stack: Java 21 + Spring Boot 3.5, PostgreSQL (H2 en local), React 19 + Vite + Ta
 
 Ramas cortas desde `main` (`feat/`, `fix/`, `chore/`, `docs/`, `test/`),
 commits convencionales, PR pequeño con evidencia. Nunca commit directo a `main`.
-Merge a `main` y luego `deploy/actualizar.sh` en el servidor de producción (Oracle Cloud).
+Merge a `main` y luego `deploy/actualizar.sh` en el servidor de producción (capa gratuita de Oracle Cloud o Google Cloud).
 
 ## Directrices (leer solo la que haga falta)
 
