@@ -11,3 +11,8 @@ reason = "spring-webmvc: path traversal en XsltView. La app no usa XsltView. Sol
 id = "GHSA-j9f9-w8pj-32f8"
 ignoreUntil = 2027-03-01
 reason = "spring-webmvc: corrupción de streams Server-Sent Events. La app no usa SseEmitter ni text/event-stream. Solo se corrige en Spring 7 (Spring Boot 4)."
+
+[[IgnoredVulns]]
+id = "GHSA-549f-4rpc-3rw9"
+ignoreUntil = 2027-03-01
+reason = "spring-web (CVE-2026-59281): XSS al pintar errores con EscapedErrors en vistas HTML del servidor. La app es una API JSON sin JSP/Thymeleaf: usa BindingResult normal y React escapa el texto. La corrección libre solo está en Spring 7 (Spring Boot 4)."

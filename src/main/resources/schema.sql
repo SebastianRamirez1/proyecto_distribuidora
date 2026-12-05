@@ -420,3 +420,21 @@ CREATE TABLE IF NOT EXISTS banco_dia_linea (
     monto     DECIMAL(14,2)  NOT NULL,
     PRIMARY KEY (banco_id, concepto)
 );
+
+-- ============================================================
+-- Feature: hoja de liquidación del día
+-- Fiados + inventario + menuda (C y R) + mayoristas + banco.
+-- Se compara con la hoja anterior. Montos por concepto.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS hoja_liquidacion (
+    id           BIGSERIAL  PRIMARY KEY,
+    fecha        DATE       NOT NULL UNIQUE,
+    guardada_en  TIMESTAMP  NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS hoja_liquidacion_linea (
+    hoja_id   BIGINT         NOT NULL REFERENCES hoja_liquidacion(id),
+    concepto  VARCHAR(40)    NOT NULL,
+    monto     DECIMAL(14,2)  NOT NULL,
+    PRIMARY KEY (hoja_id, concepto)
+);

@@ -16,6 +16,11 @@ updates:
     labels:
       - "dependencies"
       - "security"
+    ignore:
+      # Spring Boot 4 es una migración (Spring 7, Jakarta EE 11): se hace a mano en
+      # su propia rama, no con un PR automático. Los parches de 3.5.x siguen llegando.
+      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
+        update-types: ["version-update:semver-major"]
 
   # Frontend — npm/pnpm (frontend/package.json)
   - package-ecosystem: "npm"
@@ -38,6 +43,17 @@ updates:
     labels:
       - "dependencies"
       - "security"
+    ignore:
+      # Java y Node se quedan en sus versiones LTS (21 y 24), las mismas que usa el CI
+      # (java-version y frontend/.nvmrc). Subirlas es un cambio a propósito en los dos
+      # sitios a la vez. Las etiquetas son flotantes: cada build ya recibe los parches.
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+      # Dependabot cambia el sufijo de JDK de la etiqueta (eclipse-temurin-21 → 27)
+      # al subir Maven; 3.9-eclipse-temurin-21 es flotante y recibe los parches.
+      - dependency-name: "maven"
 
   # GitHub Actions — mantener las Actions actualizadas
   - package-ecosystem: "github-actions"

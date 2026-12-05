@@ -49,7 +49,7 @@ Sistema de gestión integral para una distribuidora de huevos. Cubre ventas, inv
 | Build | Maven 3.9.6 · frontend-maven-plugin (Node 20 / npm) |
 | Tests | JUnit 5 · Mockito · AssertJ (159 tests) |
 | BD local | H2 en memoria (perfil default, sin necesidad de Docker) |
-| Deploy | Docker Compose en Oracle Cloud (Caddy · JRE 21 · PostgreSQL 17) |
+| Deploy | Docker Compose en un servidor propio, Oracle Cloud o Google Cloud gratis (Caddy · JRE 21 · PostgreSQL 17) |
 | Empaquetado | JAR auto-contenido (SPA React embebido como recursos estáticos) |
 
 ---
@@ -232,7 +232,7 @@ mvn test
 
 ## Despliegue
 
-Producción corre en un servidor propio (Oracle Cloud Always Free, ARM) con Docker Compose:
+Producción corre en un servidor propio (capa gratuita de Oracle Cloud o Google Cloud) con Docker Compose:
 
 ```
 Internet ──443──► Caddy (HTTPS automático) ──► app Spring Boot + React ──► PostgreSQL

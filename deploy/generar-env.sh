@@ -21,6 +21,9 @@ read -r -p "Usuario para entrar a la app (no uses 'admin'): " APP_USERNAME
 APP_PASSWORD="$(openssl rand -base64 24 | tr -d '/+=\n' | cut -c1-24)"
 DB_PASSWORD="$(openssl rand -hex 24)"
 JWT_SECRET="$(openssl rand -hex 64)"
+# Límite de memoria de la app según la RAM del servidor (1 GB → 512m; más → 2g)
+ram_kb="$(awk '/MemTotal/ {print $2}' /proc/meminfo)"
+if [ "$ram_kb" -lt 2000000 ]; then APP_MEMORIA=512m; else APP_MEMORIA=2g; fi
 
 if [ ! -e "$CLAVE_PRIVADA" ]; then
   (umask 077 && age-keygen -o "$CLAVE_PRIVADA" 2>/dev/null)
@@ -36,6 +39,7 @@ DB_PASSWORD=$DB_PASSWORD
 APP_USERNAME=$APP_USERNAME
 APP_PASSWORD=$APP_PASSWORD
 JWT_SECRET=$JWT_SECRET
+APP_MEMORIA=$APP_MEMORIA
 BACKUP_AGE_RECIPIENT=$BACKUP_AGE_RECIPIENT
 BACKUP_DIR=/var/backups/distribuidora
 BACKUP_DIAS=30

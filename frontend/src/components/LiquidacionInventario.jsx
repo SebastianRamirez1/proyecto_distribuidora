@@ -36,7 +36,7 @@ const aFormulario = (d) => ({
  * otras ubicaciones (según la cuenta de la app) y valor a precio de liquidación, con precios
  * especiales para canastas de otra carga.
  */
-export default function LiquidacionInventario({ fecha }) {
+export default function LiquidacionInventario({ fecha, onGuardado }) {
   const [datos, setDatos] = useState(null)
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
@@ -130,6 +130,7 @@ export default function LiquidacionInventario({ fecha }) {
       setDatos(d)
       setForm(aFormulario(d))
       setExito('Inventario liquidado y guardado')
+      onGuardado?.()
     } catch (err) {
       setError(err.message)
     } finally {
