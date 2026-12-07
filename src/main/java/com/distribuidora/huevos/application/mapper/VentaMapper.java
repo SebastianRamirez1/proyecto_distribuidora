@@ -25,6 +25,7 @@ public class VentaMapper {
         response.setTipoPago(venta.getTipoPago());
         response.setFecha(venta.getFecha());
         response.setAnulada(venta.isAnulada());
+        response.setUbicacionId(venta.getUbicacionId());
         return response;
     }
 }

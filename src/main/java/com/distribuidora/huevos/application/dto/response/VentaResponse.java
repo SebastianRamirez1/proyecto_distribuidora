@@ -19,8 +19,18 @@ public class VentaResponse {
     private TipoPago tipoPago;
     private LocalDateTime fecha;
     private boolean anulada;
+    /** Ubicación de la que salió el huevo; null = bodega principal. */
+    private Long ubicacionId;
 
     public VentaResponse() {}
+
+    public Long getUbicacionId() {
+        return ubicacionId;
+    }
+
+    public void setUbicacionId(Long ubicacionId) {
+        this.ubicacionId = ubicacionId;
+    }
 
     public Long getId() {
         return id;

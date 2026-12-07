@@ -5,9 +5,11 @@ import com.distribuidora.huevos.application.dto.response.VentaResponse;
 import com.distribuidora.huevos.application.mapper.VentaMapper;
 import com.distribuidora.huevos.domain.entities.*;
 import com.distribuidora.huevos.domain.enums.TipoPago;
+import com.distribuidora.huevos.domain.enums.TipoProducto;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.PrecioInvalidoException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
+import com.distribuidora.huevos.domain.exceptions.VentaOperacionException;
 import com.distribuidora.huevos.domain.repositories.*;
 import com.distribuidora.huevos.domain.valueobjects.*;
 import java.math.BigDecimal;
@@ -29,6 +31,7 @@ public class RegistrarVentaService {
     private final PrecioPublicoRepository precioPublicoRepository;
     private final PrecioCostoRepository precioCostoRepository;
     private final JornadaRepository jornadaRepository;
+    private final UbicacionRepository ubicacionRepository;
     private final VentaMapper ventaMapper;
 
     public RegistrarVentaService(
@@ -40,6 +43,7 @@ public class RegistrarVentaService {
             PrecioPublicoRepository precioPublicoRepository,
             PrecioCostoRepository precioCostoRepository,
             JornadaRepository jornadaRepository,
+            UbicacionRepository ubicacionRepository,
             VentaMapper ventaMapper) {
         this.clienteRepository = clienteRepository;
         this.ventaRepository = ventaRepository;
@@ -49,6 +53,7 @@ public class RegistrarVentaService {
         this.precioPublicoRepository = precioPublicoRepository;
         this.precioCostoRepository = precioCostoRepository;
         this.jornadaRepository = jornadaRepository;
+        this.ubicacionRepository = ubicacionRepository;
         this.ventaMapper = ventaMapper;
     }
 
@@ -89,9 +94,7 @@ public class RegistrarVentaService {
         // Costo de liquidación vigente al momento de la venta (puede ser 0 si no configurado)
         Precio costoUnitario = precioCosto.obtenerCosto(command.getTipoProducto());
 
-        Inventario inventario = inventarioRepository.findUnico();
-        inventario.descontar(command.getTipoProducto(), cantidad);
-        inventarioRepository.save(inventario);
+        descontarStock(command.getUbicacionId(), command.getTipoProducto(), cantidad);
 
         // Determinar la fecha de jornada:
         // - Si viene jornadaId explícito → usar esa jornada (venta rezagada de hoja anterior)
@@ -119,7 +122,8 @@ public class RegistrarVentaService {
                 precioUnitario,
                 costoUnitario,
                 command.getTipoPago(),
-                fechaVenta);
+                fechaVenta,
+                command.getUbicacionId());
         venta = ventaRepository.save(venta);
 
         registrarEnCaja(venta);
@@ -129,6 +133,25 @@ public class RegistrarVentaService {
         }
 
         return ventaMapper.toResponse(venta);
+    }
+
+    /** Saca el huevo de la bodega principal o, si se indica, de otra ubicación. */
+    private void descontarStock(Long ubicacionId, TipoProducto tipo, Cantidad cantidad) {
+        if (ubicacionId == null) {
+            Inventario inventario = inventarioRepository.findUnico();
+            inventario.descontar(tipo, cantidad);
+            inventarioRepository.save(inventario);
+            return;
+        }
+        if (!Ubicacion.TIPOS.contains(tipo)) {
+            throw new VentaOperacionException(
+                    "Desde otras ubicaciones solo se venden canastas enteras: las medias salen de la bodega principal");
+        }
+        Ubicacion ubicacion = ubicacionRepository
+                .findById(ubicacionId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Ubicación no encontrada con ID: " + ubicacionId));
+        ubicacion.sacar(tipo, cantidad);
+        ubicacionRepository.save(ubicacion);
     }
 
     private void registrarEnCaja(Venta venta) {

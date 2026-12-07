@@ -30,6 +30,7 @@ public class VentaJpaMapper {
                 costo,
                 entity.getTipoPago(),
                 entity.getFecha(),
+                entity.getUbicacionId(),
                 entity.isAnulada(),
                 entity.getFechaAnulacion());
     }
@@ -46,6 +47,7 @@ public class VentaJpaMapper {
         entity.setFecha(venta.getFecha());
         entity.setAnulada(venta.isAnulada());
         entity.setFechaAnulacion(venta.getFechaAnulacion());
+        entity.setUbicacionId(venta.getUbicacionId());
         return entity;
     }
 }

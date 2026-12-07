@@ -17,16 +17,19 @@ public class AnularVentaService {
     private final InventarioRepository inventarioRepository;
     private final CajaRepository cajaRepository;
     private final CreditoRepository creditoRepository;
+    private final UbicacionRepository ubicacionRepository;
 
     public AnularVentaService(
             VentaRepository ventaRepository,
             InventarioRepository inventarioRepository,
             CajaRepository cajaRepository,
-            CreditoRepository creditoRepository) {
+            CreditoRepository creditoRepository,
+            UbicacionRepository ubicacionRepository) {
         this.ventaRepository = ventaRepository;
         this.inventarioRepository = inventarioRepository;
         this.cajaRepository = cajaRepository;
         this.creditoRepository = creditoRepository;
+        this.ubicacionRepository = ubicacionRepository;
     }
 
     public void ejecutar(Long ventaId) {
@@ -44,10 +47,19 @@ public class AnularVentaService {
         venta.anular();
         ventaRepository.save(venta);
 
-        // 4. Restaurar inventario
-        Inventario inventario = inventarioRepository.findUnico();
-        inventario.agregar(venta.getTipoProducto(), venta.getCantidad());
-        inventarioRepository.save(inventario);
+        // 4. Devolver el huevo al lugar del que salió (bodega principal u otra ubicación)
+        if (venta.getUbicacionId() == null) {
+            Inventario inventario = inventarioRepository.findUnico();
+            inventario.agregar(venta.getTipoProducto(), venta.getCantidad());
+            inventarioRepository.save(inventario);
+        } else {
+            Ubicacion ubicacion = ubicacionRepository
+                    .findById(venta.getUbicacionId())
+                    .orElseThrow(() -> new RecursoNoEncontradoException(
+                            "Ubicación no encontrada con ID: " + venta.getUbicacionId()));
+            ubicacion.entrar(venta.getTipoProducto(), venta.getCantidad());
+            ubicacionRepository.save(ubicacion);
+        }
 
         // 5. Revertir movimiento de caja del día de la venta
         LocalDate fechaVenta = venta.getFecha().toLocalDate();

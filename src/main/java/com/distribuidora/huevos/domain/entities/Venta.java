@@ -23,6 +23,8 @@ public final class Venta {
     private final Precio costoUnitario;
     private final TipoPago tipoPago;
     private final LocalDateTime fecha;
+    /** Ubicación de la que sale el huevo; null = bodega principal. */
+    private final Long ubicacionId;
 
     // Soft delete — mutable post-construcción
     private boolean anulada;
@@ -38,7 +40,58 @@ public final class Venta {
             Precio costoUnitario,
             TipoPago tipoPago,
             LocalDateTime fecha) {
-        this(id, cliente, tipoProducto, cantidad, precioUnitario, costoUnitario, tipoPago, fecha, false, null);
+        this(id, cliente, tipoProducto, cantidad, precioUnitario, costoUnitario, tipoPago, fecha, null, false, null);
+    }
+
+    /** Venta nueva que sale de una ubicación (null = bodega principal). */
+    public Venta(
+            Long id,
+            Cliente cliente,
+            TipoProducto tipoProducto,
+            Cantidad cantidad,
+            Precio precioUnitario,
+            Precio costoUnitario,
+            TipoPago tipoPago,
+            LocalDateTime fecha,
+            Long ubicacionId) {
+        this(
+                id,
+                cliente,
+                tipoProducto,
+                cantidad,
+                precioUnitario,
+                costoUnitario,
+                tipoPago,
+                fecha,
+                ubicacionId,
+                false,
+                null);
+    }
+
+    /** Constructor de reconstitución de ventas de la bodega principal. */
+    public Venta(
+            Long id,
+            Cliente cliente,
+            TipoProducto tipoProducto,
+            Cantidad cantidad,
+            Precio precioUnitario,
+            Precio costoUnitario,
+            TipoPago tipoPago,
+            LocalDateTime fecha,
+            boolean anulada,
+            LocalDateTime fechaAnulacion) {
+        this(
+                id,
+                cliente,
+                tipoProducto,
+                cantidad,
+                precioUnitario,
+                costoUnitario,
+                tipoPago,
+                fecha,
+                null,
+                anulada,
+                fechaAnulacion);
     }
 
     /** Constructor de reconstitución (usado al cargar desde BD). */
@@ -51,6 +104,7 @@ public final class Venta {
             Precio costoUnitario,
             TipoPago tipoPago,
             LocalDateTime fecha,
+            Long ubicacionId,
             boolean anulada,
             LocalDateTime fechaAnulacion) {
         Objects.requireNonNull(tipoProducto, "El tipo de producto no puede ser null");
@@ -67,6 +121,7 @@ public final class Venta {
         this.costoUnitario = costoUnitario;
         this.tipoPago = tipoPago;
         this.fecha = fecha;
+        this.ubicacionId = ubicacionId;
         this.anulada = anulada;
         this.fechaAnulacion = fechaAnulacion;
     }
@@ -94,6 +149,10 @@ public final class Venta {
 
     public Cliente getCliente() {
         return cliente;
+    }
+
+    public Long getUbicacionId() {
+        return ubicacionId;
     }
 
     public TipoProducto getTipoProducto() {
