@@ -131,7 +131,7 @@ export default function CarroRuta({ fecha, onCambio }) {
         )}
 
         {carro.editable && (
-          <form onSubmit={registrar} className="grid gap-x-3 sm:grid-cols-2 lg:grid-cols-5">
+          <form onSubmit={registrar} className="grid gap-x-3 sm:grid-cols-2 xl:grid-cols-5">
             <Select
               label="Movimiento"
               value={form.tipo}

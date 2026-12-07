@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
+import { obtenerHojaLiquidacion } from '../api/hojaLiquidacionApi'
 import { obtenerEstadoJornadas } from '../api/jornadasApi'
 import BancoDia from '../components/BancoDia'
 import CarroRuta from '../components/CarroRuta'
 import CierreRuta from '../components/CierreRuta'
 import HojaLiquidacion from '../components/HojaLiquidacion'
-import RetirosDelDia from '../components/RetirosDelDia'
 import LiquidacionInventario from '../components/LiquidacionInventario'
+import { Paso, ResumenPasos } from '../components/PasosLiquidacion'
+import RetirosDelDia from '../components/RetirosDelDia'
 import Alert from '../components/ui/Alert'
 import Spinner from '../components/ui/Spinner'
+import { armarPasos, pasoActual } from '../utils/pasosLiquidacion'
 
 const fmtFecha = (fecha) =>
   new Date(fecha + 'T12:00:00').toLocaleDateString('es-CO', {
@@ -16,7 +19,7 @@ const fmtFecha = (fecha) =>
     month: 'long',
   })
 
-/** Hoja de liquidación del día: inventario, ruta, banco y la hoja con su total. */
+/** Liquidación del día, paso a paso: del carro de la ruta a la hoja con su total. */
 export default function Liquidacion() {
   const [jornadas, setJornadas] = useState(null)
   const [fecha, setFecha] = useState(null)
@@ -24,6 +27,8 @@ export default function Liquidacion() {
   // Sube cada vez que se guarda un bloque, para que la hoja recargue sus totales
   const [version, setVersion] = useState(0)
   const bloqueGuardado = () => setVersion((v) => v + 1)
+  // Estado de la hoja: de aquí sale qué pasos están listos
+  const [hoja, setHoja] = useState(null)
 
   useEffect(() => {
     obtenerEstadoJornadas()
@@ -34,7 +39,28 @@ export default function Liquidacion() {
       .catch((e) => setError(e.message))
   }, [])
 
+  useEffect(() => {
+    if (!fecha) return undefined
+    let vigente = true
+    obtenerHojaLiquidacion(fecha)
+      .then((h) => vigente && setHoja(h))
+      .catch(() => vigente && setHoja(null))
+    return () => {
+      vigente = false
+    }
+  }, [fecha, version])
+
   const hojas = [jornadas?.abierta, jornadas?.enCierre].filter(Boolean)
+  const pasos = armarPasos(hoja?.fecha === fecha ? hoja : null)
+  const actual = pasoActual(pasos)
+  const bloques = {
+    1: <CarroRuta fecha={fecha} onCambio={bloqueGuardado} />,
+    2: <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} />,
+    3: <CierreRuta fecha={fecha} onGuardado={bloqueGuardado} />,
+    4: <RetirosDelDia fecha={fecha} onCambio={bloqueGuardado} />,
+    5: <BancoDia fecha={fecha} onGuardado={bloqueGuardado} version={version} />,
+    6: <HojaLiquidacion fecha={fecha} version={version} onGuardado={bloqueGuardado} />,
+  }
 
   return (
     <div>
@@ -65,12 +91,12 @@ export default function Liquidacion() {
       )}
       {fecha ? (
         <div key={fecha}>
-          <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} />
-          <CierreRuta fecha={fecha} onGuardado={bloqueGuardado} />
-          <CarroRuta fecha={fecha} onCambio={bloqueGuardado} />
-          <RetirosDelDia fecha={fecha} onCambio={bloqueGuardado} />
-          <BancoDia fecha={fecha} onGuardado={bloqueGuardado} version={version} />
-          <HojaLiquidacion fecha={fecha} version={version} />
+          <ResumenPasos pasos={pasos} />
+          {pasos.map((p) => (
+            <Paso key={p.numero} paso={p} actual={p.numero === actual}>
+              {bloques[p.numero]}
+            </Paso>
+          ))}
         </div>
       ) : (
         !error && <Spinner />

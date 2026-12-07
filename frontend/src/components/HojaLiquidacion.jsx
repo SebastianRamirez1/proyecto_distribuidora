@@ -41,7 +41,7 @@ const aFormulario = (d) => {
  *
  * `version` cambia cuando otro bloque de la página se guarda, para recargar los totales.
  */
-export default function HojaLiquidacion({ fecha, version = 0 }) {
+export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
   const [datos, setDatos] = useState(null)
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
@@ -91,6 +91,7 @@ export default function HojaLiquidacion({ fecha, version = 0 }) {
       setDatos(d)
       setForm(aFormulario(d))
       setExito('Hoja de liquidación guardada')
+      onGuardado?.()
     } catch (err) {
       setError(err.message)
     } finally {
