@@ -8,6 +8,7 @@ import com.distribuidora.huevos.domain.entities.Credito;
 import com.distribuidora.huevos.domain.entities.HojaLiquidacion;
 import com.distribuidora.huevos.domain.entities.LiquidacionInventario;
 import com.distribuidora.huevos.domain.entities.Mayorista;
+import com.distribuidora.huevos.domain.enums.ConceptoBanco;
 import com.distribuidora.huevos.domain.enums.ConceptoHoja;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.repositories.BancoDiaRepository;
@@ -83,11 +84,19 @@ public class HojaLiquidacionService {
                     desactualizada,
                     calculo.pendientes(),
                     anterior,
-                    calculo.regueroRuta());
+                    calculo.regueroRuta(),
+                    calculo.retiros());
         }
         HojaLiquidacion propuesta = new HojaLiquidacion(null, fecha, calculo.montos(), null);
         return HojaLiquidacionResponse.de(
-                propuesta, false, editable, false, calculo.pendientes(), anterior, calculo.regueroRuta());
+                propuesta,
+                false,
+                editable,
+                false,
+                calculo.pendientes(),
+                anterior,
+                calculo.regueroRuta(),
+                calculo.retiros());
     }
 
     public HojaLiquidacionResponse guardar(LocalDate fecha, GuardarHojaLiquidacionCommand command) {
@@ -107,7 +116,8 @@ public class HojaLiquidacionService {
         Long id = hojaRepository.findByFecha(fecha).map(HojaLiquidacion::getId).orElse(null);
         HojaLiquidacion hoja = hojaRepository.save(HojaLiquidacion.crear(id, fecha, montos));
         HojaLiquidacion anterior = hojaRepository.findUltimaAntesDe(fecha).orElse(null);
-        return HojaLiquidacionResponse.de(hoja, true, true, false, List.of(), anterior, calculo.regueroRuta());
+        return HojaLiquidacionResponse.de(
+                hoja, true, true, false, List.of(), anterior, calculo.regueroRuta(), calculo.retiros());
     }
 
     /** Renglones automáticos con lo registrado ahora y los bloques del día que faltan. */
@@ -146,7 +156,10 @@ public class HojaLiquidacionService {
         }
 
         BigDecimal regueroRuta = ruta.map(r -> r.getReguero().getValor()).orElse(null);
-        return new Calculo(montos, List.copyOf(pendientes), regueroRuta);
+        Dinero retiros = banco.map(
+                        b -> b.monto(ConceptoBanco.RETIROS_EFECTIVO).sumar(b.monto(ConceptoBanco.RETIROS_BANCO)))
+                .orElse(Dinero.cero());
+        return new Calculo(montos, List.copyOf(pendientes), regueroRuta, retiros);
     }
 
     private static String nombre(ConceptoHoja concepto) {
@@ -158,5 +171,6 @@ public class HojaLiquidacionService {
         };
     }
 
-    private record Calculo(Map<ConceptoHoja, Dinero> montos, List<ConceptoHoja> pendientes, BigDecimal regueroRuta) {}
+    private record Calculo(
+            Map<ConceptoHoja, Dinero> montos, List<ConceptoHoja> pendientes, BigDecimal regueroRuta, Dinero retiros) {}
 }

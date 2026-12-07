@@ -4,7 +4,8 @@ package com.distribuidora.huevos.domain.enums;
  * Renglones de la hoja de banco del día. {@code suma}: entra al banco; si no, sale.
  *
  * <p>El efectivo entra sin las ganancias: el de la bodega se registra completo y la ganancia se
- * resta en su propio renglón; el de la ruta ya llega sin ganancia.
+ * resta en su propio renglón; el de la ruta ya llega sin ganancia. Los retiros del dueño (del
+ * efectivo o del banco) salen en sus propios renglones.
  */
 public enum ConceptoBanco {
     EFECTIVO_BODEGA(true),
@@ -14,7 +15,9 @@ public enum ConceptoBanco {
     TRANSFERENCIAS_BODEGA(true),
     TRANSFERENCIAS_RUTA(true),
     TRANSFERENCIAS_MAYORISTAS(true),
-    PAGOS_PROVEEDORES(false);
+    PAGOS_PROVEEDORES(false),
+    RETIROS_EFECTIVO(false),
+    RETIROS_BANCO(false);
 
     private final boolean suma;
 

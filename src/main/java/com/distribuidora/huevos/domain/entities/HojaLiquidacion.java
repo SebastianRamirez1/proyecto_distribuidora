@@ -67,6 +67,14 @@ public class HojaLiquidacion {
         return total().restar(anterior.total());
     }
 
+    /**
+     * Diferencia con la hoja anterior sin contar los retiros del día: el dinero que el dueño sacó
+     * baja el total pero no es un descuadre.
+     */
+    public Dinero diferenciaCon(HojaLiquidacion anterior, Dinero retiros) {
+        return diferenciaCon(anterior).sumar(retiros);
+    }
+
     /** {@code true} si la diferencia, hacia arriba o hacia abajo, pasa del umbral. */
     public static boolean descuadreGrande(Dinero diferencia) {
         return diferencia.getValor().abs().compareTo(UMBRAL_DESCUADRE.getValor()) > 0;

@@ -68,7 +68,9 @@ export default function HojaLiquidacion({ fecha, version = 0 }) {
   const { editable, guardada, pendientes, anterior } = datos
   const valor = (l) => (l.manual ? parsePrecio(form[CAMPO[l.concepto]]) : Number(l.monto))
   const total = datos.lineas.reduce((a, l) => a + valor(l), 0)
-  const diferencia = anterior ? total - Number(anterior.total) : null
+  // Lo que el dueño retiró baja el total pero no es descuadre: se suma de vuelta al comparar
+  const retiros = Number(datos.retiros ?? 0)
+  const diferencia = anterior ? total + retiros - Number(anterior.total) : null
   const descuadre = diferencia != null && Math.abs(diferencia) > Number(datos.umbral)
   const menudaCompleta = form.menudaContada !== '' && form.reguero !== ''
 
@@ -187,6 +189,14 @@ export default function HojaLiquidacion({ fecha, version = 0 }) {
                     </th>
                     <td className="pt-2 text-right text-slate-600">{fmt(anterior.total)}</td>
                   </tr>
+                  {retiros > 0 && (
+                    <tr>
+                      <th scope="row" className="pt-1 text-left font-normal text-slate-600">
+                        Retiros del día (no son descuadre)
+                      </th>
+                      <td className="pt-1 text-right text-slate-600">{fmt(retiros)}</td>
+                    </tr>
+                  )}
                   <tr>
                     <th scope="row" className="pt-1 text-left font-normal text-slate-600">
                       Diferencia

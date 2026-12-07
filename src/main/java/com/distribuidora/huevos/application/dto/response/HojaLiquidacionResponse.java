@@ -2,6 +2,7 @@ package com.distribuidora.huevos.application.dto.response;
 
 import com.distribuidora.huevos.domain.entities.HojaLiquidacion;
 import com.distribuidora.huevos.domain.enums.ConceptoHoja;
+import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -21,6 +22,8 @@ import java.util.List;
  *       ellos la hoja no se puede guardar.
  *   <li>{@code anterior}: la última hoja guardada antes, para comparar; {@code descuadre}: la
  *       diferencia pasa de {@code umbral}.
+ *   <li>{@code retiros}: lo que el dueño sacó ese día (del banco del día). Baja el total, así que se
+ *       suma de vuelta al comparar con la hoja anterior.
  * </ul>
  */
 public record HojaLiquidacionResponse(
@@ -36,7 +39,8 @@ public record HojaLiquidacionResponse(
         BigDecimal diferencia,
         boolean descuadre,
         BigDecimal umbral,
-        BigDecimal regueroRuta) {
+        BigDecimal regueroRuta,
+        BigDecimal retiros) {
 
     public record Linea(ConceptoHoja concepto, boolean manual, BigDecimal monto) {}
 
@@ -49,9 +53,9 @@ public record HojaLiquidacionResponse(
             boolean desactualizada,
             List<ConceptoHoja> pendientes,
             HojaLiquidacion anterior,
-            BigDecimal regueroRuta) {
-        BigDecimal diferencia =
-                anterior == null ? null : hoja.diferenciaCon(anterior).getValor();
+            BigDecimal regueroRuta,
+            Dinero retiros) {
+        Dinero diferencia = anterior == null ? null : hoja.diferenciaCon(anterior, retiros);
         return new HojaLiquidacionResponse(
                 hoja.getFecha(),
                 guardada,
@@ -66,9 +70,10 @@ public record HojaLiquidacionResponse(
                 anterior == null
                         ? null
                         : new Anterior(anterior.getFecha(), anterior.total().getValor()),
-                diferencia,
-                anterior != null && HojaLiquidacion.descuadreGrande(hoja.diferenciaCon(anterior)),
+                diferencia == null ? null : diferencia.getValor(),
+                diferencia != null && HojaLiquidacion.descuadreGrande(diferencia),
                 HojaLiquidacion.UMBRAL_DESCUADRE.getValor(),
-                regueroRuta);
+                regueroRuta,
+                retiros.getValor());
     }
 }

@@ -15,13 +15,16 @@ const CONCEPTOS = {
   TRANSFERENCIAS_RUTA: 'Transferencias ruta',
   TRANSFERENCIAS_MAYORISTAS: 'Transferencias mayoristas',
   PAGOS_PROVEEDORES: 'Pagos a proveedores desde el banco',
+  RETIROS_EFECTIVO: 'Retiros y pagos del efectivo',
+  RETIROS_BANCO: 'Retiros y pagos desde el banco',
 }
 
 /**
  * Hoja de banco del día: saldo anterior + efectivo sin ganancias + transferencias − pagos a
- * proveedores. Los montos los calcula el servidor con lo registrado en la jornada.
+ * proveedores − retiros. Los montos los calcula el servidor con lo registrado en la jornada.
+ * `version` cambia cuando otro bloque guarda algo: se vuelve a consultar.
  */
-export default function BancoDia({ fecha, onGuardado }) {
+export default function BancoDia({ fecha, onGuardado, version }) {
   const [datos, setDatos] = useState(null)
   const [saldoInicial, setSaldoInicial] = useState('')
   const [error, setError] = useState('')
@@ -36,7 +39,7 @@ export default function BancoDia({ fecha, onGuardado }) {
     return () => {
       vigente = false
     }
-  }, [fecha])
+  }, [fecha, version])
 
   if (!datos) return error ? <Alert type="error" message={error} /> : <Spinner />
 

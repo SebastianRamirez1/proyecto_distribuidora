@@ -462,3 +462,18 @@ CREATE TABLE IF NOT EXISTS movimientos_carro (
     registrado_en  TIMESTAMP     NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_mov_carro_fecha ON movimientos_carro (fecha);
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- Feature: retiros y otros pagos del dueño. Salen del efectivo del día o
+-- del banco y restan en la hoja de banco (RETIROS_EFECTIVO / RETIROS_BANCO).
+-- No son gastos de la operación: no cambian la ganancia.
+-- ─────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS retiros (
+    id             BIGSERIAL      PRIMARY KEY,
+    fecha          DATE           NOT NULL,
+    origen         VARCHAR(20)    NOT NULL,
+    concepto       VARCHAR(100)   NOT NULL,
+    monto          DECIMAL(14,2)  NOT NULL CHECK (monto > 0),
+    registrado_en  TIMESTAMP      NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_retiros_fecha ON retiros (fecha);

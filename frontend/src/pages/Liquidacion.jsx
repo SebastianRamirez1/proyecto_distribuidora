@@ -4,6 +4,7 @@ import BancoDia from '../components/BancoDia'
 import CarroRuta from '../components/CarroRuta'
 import CierreRuta from '../components/CierreRuta'
 import HojaLiquidacion from '../components/HojaLiquidacion'
+import RetirosDelDia from '../components/RetirosDelDia'
 import LiquidacionInventario from '../components/LiquidacionInventario'
 import Alert from '../components/ui/Alert'
 import Spinner from '../components/ui/Spinner'
@@ -67,7 +68,8 @@ export default function Liquidacion() {
           <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} />
           <CierreRuta fecha={fecha} onGuardado={bloqueGuardado} />
           <CarroRuta fecha={fecha} onCambio={bloqueGuardado} />
-          <BancoDia fecha={fecha} onGuardado={bloqueGuardado} />
+          <RetirosDelDia fecha={fecha} onCambio={bloqueGuardado} />
+          <BancoDia fecha={fecha} onGuardado={bloqueGuardado} version={version} />
           <HojaLiquidacion fecha={fecha} version={version} />
         </div>
       ) : (
