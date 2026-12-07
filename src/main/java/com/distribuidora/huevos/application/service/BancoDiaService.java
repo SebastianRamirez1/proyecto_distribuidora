@@ -7,7 +7,9 @@ import com.distribuidora.huevos.domain.entities.BancoDia;
 import com.distribuidora.huevos.domain.entities.CierreRuta;
 import com.distribuidora.huevos.domain.entities.MovimientoMayorista;
 import com.distribuidora.huevos.domain.entities.MovimientoProveedor;
+import com.distribuidora.huevos.domain.entities.Retiro;
 import com.distribuidora.huevos.domain.enums.ConceptoBanco;
+import com.distribuidora.huevos.domain.enums.OrigenRetiro;
 import com.distribuidora.huevos.domain.enums.TipoMovimientoMayorista;
 import com.distribuidora.huevos.domain.enums.TipoMovimientoProveedor;
 import com.distribuidora.huevos.domain.enums.TipoPago;
@@ -16,6 +18,7 @@ import com.distribuidora.huevos.domain.repositories.BancoDiaRepository;
 import com.distribuidora.huevos.domain.repositories.CierreRutaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoProveedorRepository;
+import com.distribuidora.huevos.domain.repositories.RetiroRepository;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.time.LocalDate;
 import java.util.EnumMap;
@@ -34,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>Ruta: efectivo y transferencias del cierre de ruta.
  *   <li>Mayoristas: abonos en efectivo y por transferencia (no pasan por la caja).
  *   <li>Proveedores: pagos marcados como hechos desde el banco.
+ *   <li>Retiros y otros pagos del dueño, del efectivo o del banco.
  * </ul>
  */
 @Service
@@ -45,6 +49,7 @@ public class BancoDiaService {
     private final CierreRutaRepository cierreRutaRepository;
     private final MovimientoMayoristaRepository movimientoMayoristaRepository;
     private final MovimientoProveedorRepository movimientoProveedorRepository;
+    private final RetiroRepository retiroRepository;
     private final JornadaVigente jornadaVigente;
 
     public BancoDiaService(
@@ -53,12 +58,14 @@ public class BancoDiaService {
             CierreRutaRepository cierreRutaRepository,
             MovimientoMayoristaRepository movimientoMayoristaRepository,
             MovimientoProveedorRepository movimientoProveedorRepository,
+            RetiroRepository retiroRepository,
             JornadaVigente jornadaVigente) {
         this.bancoRepository = bancoRepository;
         this.reporteCaja = reporteCaja;
         this.cierreRutaRepository = cierreRutaRepository;
         this.movimientoMayoristaRepository = movimientoMayoristaRepository;
         this.movimientoProveedorRepository = movimientoProveedorRepository;
+        this.retiroRepository = retiroRepository;
         this.jornadaVigente = jornadaVigente;
     }
 
@@ -128,7 +135,18 @@ public class BancoDiaService {
                         .filter(pagoDesdeBanco)
                         .map(MovimientoProveedor::getMonto)
                         .reduce(Dinero.cero(), Dinero::sumar));
+
+        List<Retiro> retiros = retiroRepository.findByFecha(fecha);
+        montos.put(ConceptoBanco.RETIROS_EFECTIVO, retiros(retiros, OrigenRetiro.EFECTIVO));
+        montos.put(ConceptoBanco.RETIROS_BANCO, retiros(retiros, OrigenRetiro.BANCO));
         return new BancoDia(null, fecha, saldoAnterior, montos, null);
+    }
+
+    private static Dinero retiros(List<Retiro> retiros, OrigenRetiro origen) {
+        return retiros.stream()
+                .filter(r -> r.getOrigen() == origen)
+                .map(Retiro::getMonto)
+                .reduce(Dinero.cero(), Dinero::sumar);
     }
 
     private static Dinero abonos(List<MovimientoMayorista> movimientos, TipoPago medio) {

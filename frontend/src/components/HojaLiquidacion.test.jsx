@@ -72,6 +72,18 @@ describe('HojaLiquidacion', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No cuadra con la hoja anterior')
   })
 
+  it('un retiro del dueño se suma de vuelta al comparar: no es descuadre', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue({ ...BASE, retiros: 1700000 })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    await userEvent.type(await screen.findByLabelText(/Menuda contada/), '0')
+    await userEvent.type(screen.getByLabelText(/Regueros/), '0')
+
+    // 150.000.000 + 1.700.000 retirados − 151.700.000 anterior = 0
+    expect(screen.getByRole('row', { name: /Retiros del día/ })).toHaveTextContent('$ 1.700.000')
+    expect(screen.getByRole('status')).toHaveTextContent('Cuadra con la hoja anterior')
+  })
+
   it('pide guardar los bloques pendientes y no deja guardar sin ellos', async () => {
     obtenerHojaLiquidacion.mockResolvedValue({ ...BASE, pendientes: ['INVENTARIO', 'BANCO'] })
     render(<HojaLiquidacion fecha="2026-11-02" />)

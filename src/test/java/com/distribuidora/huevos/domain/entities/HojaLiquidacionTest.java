@@ -77,6 +77,20 @@ class HojaLiquidacionTest {
     }
 
     @Test
+    void unRetiroDelDuenoNoEsDescuadre() {
+        HojaLiquidacion ayer = HojaLiquidacion.crear(null, HOY.minusDays(1), montos());
+        Map<ConceptoHoja, Dinero> m = montos();
+        // El dueño sacó 3.000.000 del banco: el total baja eso mismo
+        m.put(ConceptoHoja.BANCO, pesos(47_000_000));
+        HojaLiquidacion hoy = HojaLiquidacion.crear(null, HOY, m);
+
+        assertThat(HojaLiquidacion.descuadreGrande(hoy.diferenciaCon(ayer))).isTrue();
+        Dinero sinRetiros = hoy.diferenciaCon(ayer, pesos(3_000_000));
+        assertThat(sinRetiros).isEqualTo(pesos(0));
+        assertThat(HojaLiquidacion.descuadreGrande(sinRetiros)).isFalse();
+    }
+
+    @Test
     void laMenudaNoCuentaParaSaberSiQuedoDesactualizada() {
         HojaLiquidacion guardada = HojaLiquidacion.crear(null, HOY, montos());
 
