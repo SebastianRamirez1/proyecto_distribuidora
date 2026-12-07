@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { obtenerEstadoJornadas } from '../api/jornadasApi'
 import BancoDia from '../components/BancoDia'
+import CarroRuta from '../components/CarroRuta'
 import CierreRuta from '../components/CierreRuta'
 import HojaLiquidacion from '../components/HojaLiquidacion'
 import LiquidacionInventario from '../components/LiquidacionInventario'
@@ -65,6 +66,7 @@ export default function Liquidacion() {
         <div key={fecha}>
           <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} />
           <CierreRuta fecha={fecha} onGuardado={bloqueGuardado} />
+          <CarroRuta fecha={fecha} onCambio={bloqueGuardado} />
           <BancoDia fecha={fecha} onGuardado={bloqueGuardado} />
           <HojaLiquidacion fecha={fecha} version={version} />
         </div>
