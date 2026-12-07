@@ -1,0 +1,92 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import Liquidacion from './Liquidacion'
+import { armarPasos } from '../utils/pasosLiquidacion'
+import { obtenerHojaLiquidacion } from '../api/hojaLiquidacionApi'
+
+vi.mock('../api/jornadasApi', () => ({
+  obtenerEstadoJornadas: vi.fn().mockResolvedValue({
+    abierta: { id: 1, fecha: '2026-12-07' },
+    enCierre: null,
+  }),
+}))
+vi.mock('../api/hojaLiquidacionApi', () => ({ obtenerHojaLiquidacion: vi.fn() }))
+// Los bloques tienen sus propios tests: aquí solo importa el orden y el estado de los pasos
+const { bloque } = vi.hoisted(() => ({
+  bloque: (nombre) =>
+    function Bloque() {
+      return <section aria-label={nombre}>{nombre}</section>
+    },
+}))
+vi.mock('../components/CarroRuta', () => ({ default: bloque('carro') }))
+vi.mock('../components/LiquidacionInventario', () => ({ default: bloque('inventario') }))
+vi.mock('../components/CierreRuta', () => ({ default: bloque('cierre') }))
+vi.mock('../components/RetirosDelDia', () => ({ default: bloque('retiros') }))
+vi.mock('../components/BancoDia', () => ({ default: bloque('banco') }))
+vi.mock('../components/HojaLiquidacion', () => ({ default: bloque('hoja') }))
+
+const hoja = (cambios) => ({
+  fecha: '2026-12-07',
+  guardada: false,
+  desactualizada: false,
+  pendientes: [],
+  ...cambios,
+})
+
+describe('armarPasos', () => {
+  it('marca listos los bloques guardados y bloquea la hoja mientras falten', () => {
+    const pasos = armarPasos(hoja({ pendientes: ['FIADOS_RUTA', 'BANCO'] }))
+    expect(pasos.map((p) => p.estado)).toEqual([
+      'opcional',
+      'hecho',
+      'pendiente',
+      'opcional',
+      'pendiente',
+      'bloqueado',
+    ])
+  })
+
+  it('pide volver a guardar la hoja si cambió algo después', () => {
+    expect(armarPasos(hoja({ guardada: true, desactualizada: true }))[5].estado).toBe('revisar')
+    expect(armarPasos(hoja({ guardada: true }))[5].estado).toBe('hecho')
+  })
+})
+
+describe('Liquidacion por pasos', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('muestra los pasos en orden y señala el siguiente que falta', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue(hoja({ pendientes: ['FIADOS_RUTA', 'BANCO'] }))
+    render(<Liquidacion />)
+
+    const titulos = await screen.findAllByRole('heading', { level: 2 })
+    expect(titulos.map((t) => t.textContent)).toEqual([
+      'Paso 1 · 🚚 Carro de la ruta',
+      'Paso 2 · 🥚 Inventario',
+      'Paso 3 · 🛵 Cierre de la ruta',
+      'Paso 4 · 💸 Retiros y otros pagos',
+      'Paso 5 · 🏦 Banco',
+      'Paso 6 · 📒 Hoja de liquidación',
+    ])
+    const resumen = screen.getByRole('navigation', { name: 'Pasos de la liquidación' })
+    // Mientras llega la hoja todo figura pendiente: se espera al estado real
+    await waitFor(() =>
+      expect(within(resumen).getByText(/sigue con el/)).toHaveTextContent('sigue con el paso 3'),
+    )
+    expect(within(resumen).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+    expect(within(resumen).getByRole('link', { current: 'step' })).toHaveAttribute(
+      'href',
+      '#paso-3',
+    )
+    expect(
+      within(screen.getByRole('region', { name: /Paso 3/ })).getByText('Sigue este'),
+    ).toBeInTheDocument()
+  })
+
+  it('con todo guardado avisa que la liquidación está completa', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue(hoja({ guardada: true }))
+    render(<Liquidacion />)
+    expect(await screen.findByText(/liquidación completa/)).toBeInTheDocument()
+    expect(screen.queryByText('Sigue este')).not.toBeInTheDocument()
+  })
+})
