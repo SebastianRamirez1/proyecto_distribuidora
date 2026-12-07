@@ -49,4 +49,8 @@ public class VentaJpaEntity {
 
     @Column(name = "fecha_anulacion")
     private LocalDateTime fechaAnulacion;
+
+    /** Ubicación de la que salió el huevo; null = bodega principal. */
+    @Column(name = "ubicacion_id")
+    private Long ubicacionId;
 }

@@ -438,3 +438,9 @@ CREATE TABLE IF NOT EXISTS hoja_liquidacion_linea (
     monto     DECIMAL(14,2)  NOT NULL,
     PRIMARY KEY (hoja_id, concepto)
 );
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- Feature: ventas que salen de otra ubicación (minibodega…) en vez de la
+-- bodega principal. NULL = bodega principal (todas las ventas anteriores).
+-- ─────────────────────────────────────────────────────────────────────────
+ALTER TABLE ventas ADD COLUMN IF NOT EXISTS ubicacion_id BIGINT REFERENCES ubicaciones(id);

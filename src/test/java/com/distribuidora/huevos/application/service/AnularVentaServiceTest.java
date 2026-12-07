@@ -40,6 +40,9 @@ class AnularVentaServiceTest {
     @Mock
     private CreditoRepository creditoRepository;
 
+    @Mock
+    private UbicacionRepository ubicacionRepository;
+
     @InjectMocks
     private AnularVentaService service;
 
@@ -50,6 +53,33 @@ class AnularVentaServiceTest {
     void setUp() {
         cliente = new Cliente(1L, "Juan", TipoCliente.NORMAL, null, null);
         inventario = new Inventario(1L, 10, 10, 10, 10);
+    }
+
+    // ── venta que salió de otra ubicación ─────────────────────────────────────
+
+    @Test
+    void anularVentaDeUbicacionDevuelveElHuevoAEsaUbicacionYNoALaBodega() {
+        Venta venta = new Venta(
+                1L,
+                null,
+                TipoProducto.B,
+                new Cantidad(4),
+                Precio.de("2.50"),
+                Precio.cero(),
+                TipoPago.EFECTIVO,
+                LocalDateTime.now(),
+                7L);
+        Ubicacion minibodega = new Ubicacion(7L, "Minibodega", true, 0, 0, 0, 1);
+
+        when(ventaRepository.findById(1L)).thenReturn(Optional.of(venta));
+        when(ubicacionRepository.findById(7L)).thenReturn(Optional.of(minibodega));
+        when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
+
+        service.ejecutar(1L);
+
+        assertThat(minibodega.stock(TipoProducto.B)).isEqualTo(5);
+        verify(ubicacionRepository).save(minibodega);
+        verify(inventarioRepository, never()).findUnico();
     }
 
     // ── flujo efectivo ────────────────────────────────────────────────────────

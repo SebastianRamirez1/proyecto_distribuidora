@@ -55,6 +55,9 @@ class RegistrarVentaServiceTest {
     private JornadaRepository jornadaRepository;
 
     @Mock
+    private UbicacionRepository ubicacionRepository;
+
+    @Mock
     private VentaMapper ventaMapper;
 
     @InjectMocks
@@ -512,6 +515,70 @@ class RegistrarVentaServiceTest {
         assertThatThrownBy(() -> service.ejecutar(command))
                 .isInstanceOf(com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException.class)
                 .hasMessageContaining("999");
+    }
+
+    @Test
+    void ventaDesdeUbicacionDescuentaDeEsaUbicacionYNoDeLaBodega() {
+        RegistrarVentaCommand command = crearCommand(null, TipoProducto.AA, 3, TipoPago.EFECTIVO);
+        command.setUbicacionId(7L);
+        Ubicacion minibodega = new Ubicacion(7L, "Minibodega", true, 0, 10, 0, 0);
+
+        when(precioPublicoRepository.findCurrent()).thenReturn(precioPublico);
+        when(precioCostoRepository.findCurrent()).thenReturn(precioCosto);
+        when(ubicacionRepository.findById(7L)).thenReturn(Optional.of(minibodega));
+        when(cajaRepository.findByFecha(any())).thenReturn(Optional.empty());
+        when(ventaRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(ventaMapper.toResponse(any())).thenReturn(new VentaResponse());
+
+        service.ejecutar(command);
+
+        assertThat(minibodega.stock(TipoProducto.AA)).isEqualTo(7);
+        verify(ubicacionRepository).save(minibodega);
+        verify(inventarioRepository, never()).findUnico();
+        org.mockito.ArgumentCaptor<Venta> ventaCaptor = org.mockito.ArgumentCaptor.forClass(Venta.class);
+        verify(ventaRepository).save(ventaCaptor.capture());
+        assertThat(ventaCaptor.getValue().getUbicacionId()).isEqualTo(7L);
+    }
+
+    @Test
+    void ventaDesdeUbicacionSinStockSuficienteLanzaExcepcion() {
+        RegistrarVentaCommand command = crearCommand(null, TipoProducto.A, 5, TipoPago.EFECTIVO);
+        command.setUbicacionId(7L);
+
+        when(precioPublicoRepository.findCurrent()).thenReturn(precioPublico);
+        when(precioCostoRepository.findCurrent()).thenReturn(precioCosto);
+        when(ubicacionRepository.findById(7L))
+                .thenReturn(Optional.of(new Ubicacion(7L, "Minibodega", true, 0, 0, 2, 0)));
+
+        assertThatThrownBy(() -> service.ejecutar(command)).isInstanceOf(StockInsuficienteException.class);
+        verify(ventaRepository, never()).save(any());
+    }
+
+    @Test
+    void ventaDeMediaCanastaDesdeUbicacionSeRechaza() {
+        RegistrarVentaCommand command = crearCommand(null, TipoProducto.EXTRA_MEDIA, 1, TipoPago.EFECTIVO);
+        command.setUbicacionId(7L);
+
+        when(precioPublicoRepository.findCurrent()).thenReturn(precioPublico);
+        when(precioCostoRepository.findCurrent()).thenReturn(precioCosto);
+
+        assertThatThrownBy(() -> service.ejecutar(command))
+                .isInstanceOf(com.distribuidora.huevos.domain.exceptions.VentaOperacionException.class)
+                .hasMessageContaining("canastas enteras");
+        verify(ubicacionRepository, never()).save(any());
+        verify(ventaRepository, never()).save(any());
+    }
+
+    @Test
+    void ventaDesdeUbicacionInexistenteLanzaExcepcion() {
+        RegistrarVentaCommand command = crearCommand(null, TipoProducto.A, 1, TipoPago.EFECTIVO);
+        command.setUbicacionId(99L);
+
+        when(precioPublicoRepository.findCurrent()).thenReturn(precioPublico);
+        when(precioCostoRepository.findCurrent()).thenReturn(precioCosto);
+        when(ubicacionRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.ejecutar(command)).isInstanceOf(RecursoNoEncontradoException.class);
     }
 
     private RegistrarVentaCommand crearCommand(Long clienteId, TipoProducto tipo, int cantidad, TipoPago tipoPago) {

@@ -35,7 +35,18 @@ public class RegistrarVentaCommand {
      */
     private Long jornadaId;
 
+    /** Opcional. Ubicación de la que sale el huevo (minibodega…); null = bodega principal. */
+    private Long ubicacionId;
+
     public RegistrarVentaCommand() {}
+
+    public Long getUbicacionId() {
+        return ubicacionId;
+    }
+
+    public void setUbicacionId(Long ubicacionId) {
+        this.ubicacionId = ubicacionId;
+    }
 
     public Long getClienteId() {
         return clienteId;

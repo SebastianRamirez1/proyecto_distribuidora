@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ventasPorFecha, registrarVenta, registrarAbono, anularVenta } from '../api/ventasApi'
 import { listarClientes } from '../api/clientesApi'
+import { listarUbicaciones } from '../api/ubicacionesApi'
 import { generarFactura, descargarPdfFactura } from '../api/facturasApi'
 import { obtenerEstadoJornadas, liquidarJornada, cerrarJornada } from '../api/jornadasApi'
 import Card from '../components/ui/Card'
@@ -36,12 +37,19 @@ const initVenta = {
   cantidad: '',
   tipoPago: 'EFECTIVO',
   precioManual: '',
+  ubicacionId: '', // '' = bodega principal
 }
 const initAbono = { clienteId: '', monto: '', medioPago: 'EFECTIVO' }
+
+/** Canastas de un tipo que hay en una ubicación (las medias cuentan sobre su tipo entero). */
+const stockDe = (u, tipo) =>
+  ({ EXTRA: u.stockExtra, AA: u.stockAA, A: u.stockA, B: u.stockB })[tipo.replace('_MEDIA', '')] ??
+  0
 
 export default function Ventas() {
   const [ventas, setVentas] = useState([])
   const [clientes, setClientes] = useState([])
+  const [ubicaciones, setUbicaciones] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -89,7 +97,12 @@ export default function Ventas() {
     const load = async () => {
       try {
         const hoy = new Date().toISOString().split('T')[0]
-        const [c, estado] = await Promise.all([listarClientes(), obtenerEstadoJornadas()])
+        const [c, estado, u] = await Promise.all([
+          listarClientes(),
+          obtenerEstadoJornadas(),
+          listarUbicaciones(),
+        ])
+        setUbicaciones(u)
         // Usar la fecha de la jornada activa (puede ser de un día anterior si no se liquidó)
         const fechaJornada = estado.abierta?.fecha ?? hoy
         const v = await ventasPorFecha(fechaJornada)
@@ -107,6 +120,9 @@ export default function Ventas() {
     }
     load()
   }, [])
+
+  const ubicacionesActivas = ubicaciones.filter((u) => u.activa)
+  const nombreUbicacion = Object.fromEntries(ubicaciones.map((u) => [u.id, u.nombre]))
 
   const handleFechaChange = async (e) => {
     const fecha = e.target.value
@@ -138,7 +154,11 @@ export default function Ventas() {
       if (jornadaIdVenta !== null) {
         payload.jornadaId = jornadaIdVenta
       }
+      if (formVenta.ubicacionId !== '') {
+        payload.ubicacionId = Number(formVenta.ubicacionId)
+      }
       await registrarVenta(payload)
+      if (payload.ubicacionId) setUbicaciones(await listarUbicaciones())
       setFormVenta(initVenta)
       setMostrarPrecioManual(false)
       // Recargar la fecha correspondiente a la jornada usada
@@ -407,7 +427,15 @@ export default function Ventas() {
                   <Select
                     label="Tipo de producto"
                     value={formVenta.tipoProducto}
-                    onChange={(e) => setFormVenta((p) => ({ ...p, tipoProducto: e.target.value }))}
+                    onChange={(e) => {
+                      const tipo = e.target.value
+                      // Las medias canastas solo salen de la bodega principal
+                      setFormVenta((p) => ({
+                        ...p,
+                        tipoProducto: tipo,
+                        ubicacionId: tipo.endsWith('_MEDIA') ? '' : p.ubicacionId,
+                      }))
+                    }}
                   >
                     <option value="EXTRA">🥚 EXTRA</option>
                     <option value="AA">🥚 AA</option>
@@ -417,6 +445,24 @@ export default function Ventas() {
                     <option value="EXTRA_MEDIA">🥚 ½ EXTRA (media canasta)</option>
                     <option value="AA_MEDIA">🥚 ½ AA (media canasta)</option>
                   </Select>
+                  {ubicacionesActivas.length > 0 && (
+                    <Select
+                      label="Sale de"
+                      value={formVenta.ubicacionId}
+                      onChange={(e) => setFormVenta((p) => ({ ...p, ubicacionId: e.target.value }))}
+                    >
+                      <option value="">🏠 Bodega principal</option>
+                      {ubicacionesActivas.map((u) => (
+                        <option
+                          key={u.id}
+                          value={u.id}
+                          disabled={formVenta.tipoProducto.endsWith('_MEDIA')}
+                        >
+                          {`📦 ${u.nombre} (${stockDe(u, formVenta.tipoProducto)} ${formVenta.tipoProducto.endsWith('_MEDIA') ? '— solo canastas enteras' : 'canastas'})`}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
                   <Input
                     label={`Cantidad (${formVenta.tipoProducto.endsWith('_MEDIA') ? 'medias canastas' : 'canastas'})`}
                     type="number"
@@ -671,6 +717,11 @@ export default function Ventas() {
                             <Badge color={tipoColor[v.tipoProducto]}>
                               {tipoLabel[v.tipoProducto] ?? v.tipoProducto}
                             </Badge>
+                            {v.ubicacionId != null && (
+                              <span className="block text-xs text-slate-500">
+                                {`desde ${nombreUbicacion[v.ubicacionId] ?? 'otra ubicación'}`}
+                              </span>
+                            )}
                           </td>
                           <td className="table-cell text-right">{v.cantidad}</td>
                           <td className="table-cell text-right text-slate-500">
