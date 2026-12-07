@@ -1,6 +1,7 @@
 package com.distribuidora.huevos.infrastructure.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -128,5 +129,65 @@ class RutaApiTest {
                 .andExpect(status().isConflict());
         mvc.perform(get("/api/ruta/cierre?fecha=2000-01-01").header("Authorization", token))
                 .andExpect(jsonPath("$.editable").value(false));
+    }
+
+    @Test
+    void cargaYDevolucionDelCarroDesdeUnaUbicacion() throws Exception {
+        String fecha = leer("/api/jornadas/activa").get("fecha").asText();
+        long ubicacion = json.readTree(enviar(post("/api/ubicaciones"), "{\"nombre\":\"Bodega Carro Prueba\"}")
+                        .andExpect(status().isCreated())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString())
+                .get("id")
+                .asLong();
+        enviar(
+                        post("/api/ubicaciones/" + ubicacion + "/movimientos"),
+                        "{\"tipo\":\"ENTRADA\",\"tipoProducto\":\"B\",\"cantidad\":20,\"conBodega\":false}")
+                .andExpect(status().isCreated());
+        String carro = "/api/ruta/carro?fecha=" + fecha;
+        int antes = leer(carro).get("movimientos").size();
+
+        String cargado = enviar(
+                        post(carro),
+                        "{\"tipo\":\"CARGA\",\"tipoProducto\":\"B\",\"cantidad\":12,\"ubicacionId\":" + ubicacion + "}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.editable").value(true))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(json.readTree(cargado).get("movimientos").size()).isEqualTo(antes + 1);
+
+        enviar(
+                        post(carro),
+                        "{\"tipo\":\"DEVOLUCION\",\"tipoProducto\":\"B\",\"cantidad\":3,\"ubicacionId\":" + ubicacion
+                                + "}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.resumen[3].tipoProducto").value("B"))
+                .andExpect(jsonPath("$.resumen[3].vendido").value(9));
+        mvc.perform(get("/api/ubicaciones").header("Authorization", token))
+                .andExpect(jsonPath("$[?(@.id == " + ubicacion + ")].stockB").value(11));
+
+        // No se devuelve más de lo que queda en el carro; media canasta no va al carro
+        enviar(post(carro), "{\"tipo\":\"DEVOLUCION\",\"tipoProducto\":\"B\",\"cantidad\":10}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").isNotEmpty());
+        enviar(post(carro), "{\"tipo\":\"CARGA\",\"tipoProducto\":\"AA_MEDIA\",\"cantidad\":1}")
+                .andExpect(status().isBadRequest());
+        enviar(post("/api/ruta/carro?fecha=2000-01-01"), "{\"tipo\":\"CARGA\",\"tipoProducto\":\"B\",\"cantidad\":1}")
+                .andExpect(status().isConflict());
+
+        // Anular la carga con devoluciones pendientes no se deja; anulando ambas todo vuelve a su sitio
+        JsonNode movs = leer(carro).get("movimientos");
+        long idCarga = movs.get(antes).get("id").asLong();
+        long idDevolucion = movs.get(antes + 1).get("id").asLong();
+        mvc.perform(delete("/api/ruta/carro/" + idCarga).header("Authorization", token))
+                .andExpect(status().isConflict());
+        mvc.perform(delete("/api/ruta/carro/" + idDevolucion).header("Authorization", token))
+                .andExpect(status().isOk());
+        mvc.perform(delete("/api/ruta/carro/" + idCarga).header("Authorization", token))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/ubicaciones").header("Authorization", token))
+                .andExpect(jsonPath("$[?(@.id == " + ubicacion + ")].stockB").value(20));
     }
 }

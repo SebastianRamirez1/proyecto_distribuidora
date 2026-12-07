@@ -444,3 +444,21 @@ CREATE TABLE IF NOT EXISTS hoja_liquidacion_linea (
 -- bodega principal. NULL = bodega principal (todas las ventas anteriores).
 -- ─────────────────────────────────────────────────────────────────────────
 ALTER TABLE ventas ADD COLUMN IF NOT EXISTS ubicacion_id BIGINT REFERENCES ubicaciones(id);
+
+-- ============================================================
+-- Feature: carro de la ruta
+-- Canastas que se cargan al carro (salen de la bodega principal o de
+-- una ubicación) y las que sobran y vuelven (a la bodega o a una
+-- ubicación). ubicacion_id NULL = bodega principal. Lo vendido en la
+-- ruta = cargado − devuelto, por tipo y jornada.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS movimientos_carro (
+    id             BIGSERIAL     PRIMARY KEY,
+    fecha          DATE          NOT NULL,
+    tipo           VARCHAR(20)   NOT NULL,
+    ubicacion_id   BIGINT        REFERENCES ubicaciones(id),
+    tipo_producto  VARCHAR(20)   NOT NULL,
+    cantidad       INTEGER       NOT NULL CHECK (cantidad > 0),
+    registrado_en  TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_mov_carro_fecha ON movimientos_carro (fecha);

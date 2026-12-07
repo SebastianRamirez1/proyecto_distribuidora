@@ -2,9 +2,12 @@ package com.distribuidora.huevos.infrastructure.controller;
 
 import com.distribuidora.huevos.application.dto.command.GuardarBarrioRutaCommand;
 import com.distribuidora.huevos.application.dto.command.GuardarCierreRutaCommand;
+import com.distribuidora.huevos.application.dto.command.MovimientoCarroCommand;
 import com.distribuidora.huevos.application.dto.response.BarrioRutaResponse;
+import com.distribuidora.huevos.application.dto.response.CarroRutaResponse;
 import com.distribuidora.huevos.application.dto.response.CierreRutaResponse;
 import com.distribuidora.huevos.application.service.BarrioRutaService;
+import com.distribuidora.huevos.application.service.CarroRutaService;
 import com.distribuidora.huevos.application.service.CierreRutaService;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -14,17 +17,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/** Barrios de la ruta y cierre diario de la ruta. */
+/** Barrios de la ruta, cierre diario y carro de la ruta. */
 @RestController
 @RequestMapping("/api/ruta")
 public class RutaController {
 
     private final BarrioRutaService barrios;
     private final CierreRutaService cierres;
+    private final CarroRutaService carro;
 
-    public RutaController(BarrioRutaService barrios, CierreRutaService cierres) {
+    public RutaController(BarrioRutaService barrios, CierreRutaService cierres, CarroRutaService carro) {
         this.barrios = barrios;
         this.cierres = cierres;
+        this.carro = carro;
     }
 
     @GetMapping("/barrios")
@@ -65,5 +70,24 @@ public class RutaController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @Valid @RequestBody GuardarCierreRutaCommand command) {
         return cierres.guardar(fecha, command);
+    }
+
+    /** Cargas y devoluciones del carro en esa jornada, con lo vendido por tipo. */
+    @GetMapping("/carro")
+    public CarroRutaResponse consultarCarro(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+        return carro.consultar(fecha);
+    }
+
+    @PostMapping("/carro")
+    public ResponseEntity<CarroRutaResponse> registrarEnCarro(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            @Valid @RequestBody MovimientoCarroCommand command) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(carro.registrar(fecha, command));
+    }
+
+    @DeleteMapping("/carro/{movimientoId}")
+    public CarroRutaResponse anularDelCarro(@PathVariable Long movimientoId) {
+        return carro.anular(movimientoId);
     }
 }
