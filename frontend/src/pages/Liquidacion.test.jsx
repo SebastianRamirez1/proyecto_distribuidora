@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Liquidacion from './Liquidacion'
 import { armarPasos } from '../utils/pasosLiquidacion'
@@ -69,8 +69,9 @@ describe('Liquidacion por pasos', () => {
       'Paso 6 · 📒 Hoja de liquidación',
     ])
     const resumen = screen.getByRole('navigation', { name: 'Pasos de la liquidación' })
-    expect(await within(resumen).findByText(/sigue con el/)).toHaveTextContent(
-      'sigue con el paso 3',
+    // Mientras llega la hoja todo figura pendiente: se espera al estado real
+    await waitFor(() =>
+      expect(within(resumen).getByText(/sigue con el/)).toHaveTextContent('sigue con el paso 3'),
     )
     expect(within(resumen).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
     expect(within(resumen).getByRole('link', { current: 'step' })).toHaveAttribute(
