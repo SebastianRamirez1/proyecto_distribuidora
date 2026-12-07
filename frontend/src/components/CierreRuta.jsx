@@ -39,6 +39,7 @@ export default function CierreRuta({ fecha, onGuardado }) {
   const [form, setForm] = useState(null)
   const [barrios, setBarrios] = useState([])
   const [nuevoBarrio, setNuevoBarrio] = useState('')
+  const [verBarrios, setVerBarrios] = useState(false)
   const [error, setError] = useState('')
   const [exito, setExito] = useState('')
   const [guardando, setGuardando] = useState(false)
@@ -51,6 +52,8 @@ export default function CierreRuta({ fecha, onGuardado }) {
         setDatos(d)
         setForm(aFormulario(d))
         setBarrios(b)
+        // Sin barrios activos no hay cierre posible: se abre la lista para agregarlos
+        setVerBarrios(!b.some((x) => x.activo))
       })
       .catch((e) => vigente && setError(e.message))
     return () => {
@@ -81,6 +84,16 @@ export default function CierreRuta({ fecha, onGuardado }) {
         ...f,
         fiados: b.activo ? [...sin, { barrioId: b.id, barrio: b.nombre, total: '' }] : sin,
       }
+    })
+  }
+
+  /** Abre la lista de barrios y lleva el foco al campo para escribir el nombre. */
+  const abrirBarrios = () => {
+    setVerBarrios(true)
+    requestAnimationFrame(() => {
+      const campo = document.getElementById('nuevo-barrio')
+      campo?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+      campo?.focus()
     })
   }
 
@@ -153,9 +166,12 @@ export default function CierreRuta({ fecha, onGuardado }) {
                 Fiados por barrio (total del cuaderno)
               </legend>
               {form.fiados.length === 0 && (
-                <p className="text-sm text-slate-500 mb-2">
-                  Aún no hay barrios. Agrégalos abajo en «Barrios de la ruta».
-                </p>
+                <div className="mb-2">
+                  <p className="text-sm text-slate-500 mb-2">Aún no hay barrios en la ruta.</p>
+                  <Button type="button" variant="secondary" onClick={abrirBarrios}>
+                    Agregar barrios
+                  </Button>
+                </div>
               )}
               {form.fiados.map((f) => (
                 <div key={f.barrioId} className="flex items-center justify-between gap-2 mb-2">
@@ -212,7 +228,12 @@ export default function CierreRuta({ fecha, onGuardado }) {
           )}
         </form>
 
-        <details className="mt-4 border-t border-slate-200 pt-3">
+        <details
+          id="barrios-ruta"
+          open={verBarrios}
+          onToggle={(e) => setVerBarrios(e.currentTarget.open)}
+          className="mt-4 border-t border-slate-200 pt-3"
+        >
           <summary className="cursor-pointer text-sm font-medium text-slate-700 min-h-11 flex items-center">
             Barrios de la ruta
           </summary>

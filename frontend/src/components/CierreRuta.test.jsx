@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import CierreRuta from './CierreRuta'
@@ -84,6 +84,25 @@ describe('CierreRuta', () => {
     expect(cambiarEstadoBarrioRuta).toHaveBeenCalledWith(2, false)
     expect(screen.queryByLabelText('Sur')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Activar barrio Sur' })).toBeInTheDocument()
+  })
+
+  it('sin barrios abre la lista y el botón lleva al campo para agregarlos', async () => {
+    obtenerCierreRuta.mockResolvedValue({ ...PROPUESTA, fiados: [], totalFiados: 0 })
+    obtenerBarriosRuta.mockResolvedValue([])
+    const { container } = render(<CierreRuta fecha="2026-11-01" />)
+
+    expect(await screen.findByText('Aún no hay barrios en la ruta.')).toBeInTheDocument()
+    const lista = container.querySelector('#barrios-ruta')
+    expect(lista).toHaveAttribute('open')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar barrios' }))
+    await waitFor(() => expect(screen.getByLabelText('Nombre del nuevo barrio')).toHaveFocus())
+  })
+
+  it('con barrios activos la lista de barrios empieza cerrada', async () => {
+    const { container } = render(<CierreRuta fecha="2026-11-01" />)
+    await screen.findByLabelText('Norte')
+    expect(container.querySelector('#barrios-ruta')).not.toHaveAttribute('open')
   })
 
   it('una jornada cerrada sin cierre solo se consulta', async () => {
