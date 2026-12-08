@@ -6,6 +6,7 @@ import com.distribuidora.huevos.application.mapper.ClienteMapper;
 import com.distribuidora.huevos.domain.entities.Cliente;
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import com.distribuidora.huevos.domain.exceptions.ClienteIncompletoException;
+import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.ClienteRepository;
 import com.distribuidora.huevos.domain.valueobjects.Precio;
@@ -29,6 +30,10 @@ public class ActualizarClienteService {
         Cliente existente = clienteRepository
                 .findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado con ID: " + id));
+        if (clienteRepository.existeOtroConNombre(command.getNombre().trim(), id)) {
+            throw new OperacionNoPermitidaException(
+                    "Ya existe otro cliente llamado " + command.getNombre().trim());
+        }
 
         PrecioEspecial precioEspecial = null;
         if (command.getTipo() == TipoCliente.ESPECIAL) {
