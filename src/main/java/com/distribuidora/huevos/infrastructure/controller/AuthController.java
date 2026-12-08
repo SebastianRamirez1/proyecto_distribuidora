@@ -43,7 +43,8 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
-        String ip = resolverIp(httpRequest);
+        // IP ya resuelta por Tomcat (server.forward-headers-strategy=native): no se lee X-Forwarded-For a mano
+        String ip = httpRequest.getRemoteAddr();
 
         // ── Rate limiting ─────────────────────────────────────────────────────
         if (!rateLimiter.permitir(ip)) {
@@ -85,14 +86,5 @@ public class AuthController {
         }
         return MessageDigest.isEqual(
                 esperado.getBytes(StandardCharsets.UTF_8), recibido.getBytes(StandardCharsets.UTF_8));
-    }
-
-    /** Resuelve la IP real considerando proxies (Railway usa proxy). */
-    private static String resolverIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

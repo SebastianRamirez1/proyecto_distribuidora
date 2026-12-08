@@ -38,7 +38,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(auth);
             } else {
                 // Token presente pero inválido (expirado, manipulado, firma incorrecta)
-                String ip = resolverIp(request);
+                String ip = request.getRemoteAddr();
                 log.warn(
                         "[SECURITY] Token JWT inválido rechazado — IP: {}, path: {}",
                         LogSeguro.limpiar(ip),
@@ -47,13 +47,5 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         chain.doFilter(request, response);
-    }
-
-    private static String resolverIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }
