@@ -36,6 +36,13 @@ public class ClienteRepositoryImpl implements ClienteRepository {
     }
 
     @Override
+    public boolean existeOtroConNombre(String nombre, Long excluirId) {
+        return excluirId == null
+                ? jpaRepository.existsByNombreIgnoreCase(nombre)
+                : jpaRepository.existsByNombreIgnoreCaseAndIdNot(nombre, excluirId);
+    }
+
+    @Override
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
     }

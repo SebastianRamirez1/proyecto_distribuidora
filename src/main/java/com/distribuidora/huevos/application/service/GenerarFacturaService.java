@@ -6,6 +6,7 @@ import com.distribuidora.huevos.domain.entities.ConfiguracionFactura;
 import com.distribuidora.huevos.domain.entities.Factura;
 import com.distribuidora.huevos.domain.entities.Venta;
 import com.distribuidora.huevos.domain.enums.EstadoFactura;
+import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.ConfiguracionFacturaRepository;
 import com.distribuidora.huevos.domain.repositories.FacturaRepository;
@@ -34,7 +35,8 @@ public class GenerarFacturaService {
     public FacturaResponse ejecutar(GenerarFacturaCommand cmd) {
         // 1. Verificar si ya existe factura para esta venta
         facturaRepository.findByVentaId(cmd.getVentaId()).ifPresent(f -> {
-            throw new IllegalStateException("La venta #" + cmd.getVentaId() + " ya tiene la factura " + f.getNumero());
+            throw new OperacionNoPermitidaException(
+                    "La venta #" + cmd.getVentaId() + " ya tiene la factura " + f.getNumero());
         });
 
         // 2. Cargar la venta
@@ -43,7 +45,7 @@ public class GenerarFacturaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Venta no encontrada con ID: " + cmd.getVentaId()));
 
         if (venta.isAnulada()) {
-            throw new IllegalStateException("No se puede facturar una venta anulada.");
+            throw new OperacionNoPermitidaException("No se puede facturar una venta anulada.");
         }
 
         // 3. Obtener y actualizar el consecutivo con lock pesimista (evita duplicados en concurrencia)

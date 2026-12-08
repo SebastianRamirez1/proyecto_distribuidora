@@ -385,7 +385,7 @@ class GenerarFacturaServiceTest {
         when(facturaRepository.findByVentaId(10L)).thenReturn(Optional.of(facturaExistente));
 
         assertThatThrownBy(() -> service.ejecutar(cmd(10L, null, null)))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException.class)
                 .hasMessageContaining("FAC00001");
     }
 
@@ -407,7 +407,7 @@ class GenerarFacturaServiceTest {
         when(ventaRepository.findById(10L)).thenReturn(Optional.of(ventaConCliente));
 
         assertThatThrownBy(() -> service.ejecutar(cmd(10L, null, null)))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException.class)
                 .hasMessageContaining("anulada");
     }
 

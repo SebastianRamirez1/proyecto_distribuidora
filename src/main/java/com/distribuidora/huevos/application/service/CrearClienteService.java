@@ -6,6 +6,7 @@ import com.distribuidora.huevos.application.mapper.ClienteMapper;
 import com.distribuidora.huevos.domain.entities.Cliente;
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import com.distribuidora.huevos.domain.exceptions.ClienteIncompletoException;
+import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.repositories.ClienteRepository;
 import com.distribuidora.huevos.domain.valueobjects.*;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,10 @@ public class CrearClienteService {
     }
 
     public ClienteResponse ejecutar(CrearClienteCommand command) {
+        if (clienteRepository.existeOtroConNombre(command.getNombre().trim(), null)) {
+            throw new OperacionNoPermitidaException(
+                    "Ya existe un cliente llamado " + command.getNombre().trim());
+        }
         PrecioEspecial precioEspecial = construirPrecioEspecial(command);
         DescuentoPorVolumen descuentoVolumen = construirDescuentoVolumen(command);
 
