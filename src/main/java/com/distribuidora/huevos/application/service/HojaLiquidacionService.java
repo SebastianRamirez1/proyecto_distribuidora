@@ -49,6 +49,8 @@ public class HojaLiquidacionService {
     private final LiquidacionInventarioRepository liquidacionRepository;
     private final MayoristaRepository mayoristaRepository;
     private final BancoDiaRepository bancoRepository;
+    private final LiquidacionInventarioService liquidacionInventario;
+    private final BancoDiaService bancoDia;
     private final JornadaVigente jornadaVigente;
 
     public HojaLiquidacionService(
@@ -58,6 +60,8 @@ public class HojaLiquidacionService {
             LiquidacionInventarioRepository liquidacionRepository,
             MayoristaRepository mayoristaRepository,
             BancoDiaRepository bancoRepository,
+            LiquidacionInventarioService liquidacionInventario,
+            BancoDiaService bancoDia,
             JornadaVigente jornadaVigente) {
         this.hojaRepository = hojaRepository;
         this.creditoRepository = creditoRepository;
@@ -65,6 +69,8 @@ public class HojaLiquidacionService {
         this.liquidacionRepository = liquidacionRepository;
         this.mayoristaRepository = mayoristaRepository;
         this.bancoRepository = bancoRepository;
+        this.liquidacionInventario = liquidacionInventario;
+        this.bancoDia = bancoDia;
         this.jornadaVigente = jornadaVigente;
     }
 
@@ -74,6 +80,7 @@ public class HojaLiquidacionService {
         HojaLiquidacion anterior = hojaRepository.findUltimaAntesDe(fecha).orElse(null);
         Optional<HojaLiquidacion> guardada = hojaRepository.findByFecha(fecha);
         Calculo calculo = calcular(fecha);
+        List<ConceptoHoja> revisar = editable ? revisar(fecha) : List.of();
         if (guardada.isPresent()) {
             boolean desactualizada = editable
                     && !guardada.get().mismosAutomaticos(new HojaLiquidacion(null, fecha, calculo.montos(), null));
@@ -85,7 +92,8 @@ public class HojaLiquidacionService {
                     calculo.pendientes(),
                     anterior,
                     calculo.regueroRuta(),
-                    calculo.retiros());
+                    calculo.retiros(),
+                    revisar);
         }
         HojaLiquidacion propuesta = new HojaLiquidacion(null, fecha, calculo.montos(), null);
         return HojaLiquidacionResponse.de(
@@ -96,7 +104,8 @@ public class HojaLiquidacionService {
                 calculo.pendientes(),
                 anterior,
                 calculo.regueroRuta(),
-                calculo.retiros());
+                calculo.retiros(),
+                revisar);
     }
 
     public HojaLiquidacionResponse guardar(LocalDate fecha, GuardarHojaLiquidacionCommand command) {
@@ -117,7 +126,7 @@ public class HojaLiquidacionService {
         HojaLiquidacion hoja = hojaRepository.save(HojaLiquidacion.crear(id, fecha, montos));
         HojaLiquidacion anterior = hojaRepository.findUltimaAntesDe(fecha).orElse(null);
         return HojaLiquidacionResponse.de(
-                hoja, true, true, false, List.of(), anterior, calculo.regueroRuta(), calculo.retiros());
+                hoja, true, true, false, List.of(), anterior, calculo.regueroRuta(), calculo.retiros(), revisar(fecha));
     }
 
     /** Renglones automáticos con lo registrado ahora y los bloques del día que faltan. */
@@ -160,6 +169,18 @@ public class HojaLiquidacionService {
                         b -> b.monto(ConceptoBanco.RETIROS_EFECTIVO).sumar(b.monto(ConceptoBanco.RETIROS_BANCO)))
                 .orElse(Dinero.cero());
         return new Calculo(montos, List.copyOf(pendientes), regueroRuta, retiros);
+    }
+
+    /** Bloques guardados que quedaron viejos: se movió huevo o dinero después de guardarlos. */
+    private List<ConceptoHoja> revisar(LocalDate fecha) {
+        List<ConceptoHoja> revisar = new ArrayList<>();
+        if (liquidacionInventario.consultar(fecha).desactualizada()) {
+            revisar.add(ConceptoHoja.INVENTARIO);
+        }
+        if (bancoDia.consultar(fecha).desactualizado()) {
+            revisar.add(ConceptoHoja.BANCO);
+        }
+        return List.copyOf(revisar);
     }
 
     private static String nombre(ConceptoHoja concepto) {

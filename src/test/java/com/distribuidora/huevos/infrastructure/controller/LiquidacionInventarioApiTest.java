@@ -109,6 +109,59 @@ class LiquidacionInventarioApiTest {
     }
 
     @Test
+    void siSeMueveHuevoDespuesDeGuardarQuedaDesactualizadaConElStockActual() throws Exception {
+        String fecha = leer("/api/jornadas/activa").get("fecha").asText();
+        long ubicacion = json.readTree(mvc.perform(post("/api/ubicaciones")
+                                .header("Authorization", token)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"nombre\":\"Ubicacion Traslado Liquidacion\"}"))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString())
+                .get("id")
+                .asLong();
+        mvc.perform(put(URL).param("fecha", fecha)
+                        .header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo("null", "[]")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.desactualizada").value(false));
+        int antes = leer(URL + "?fecha=" + fecha)
+                .get("lineas")
+                .get(1)
+                .get("ubicaciones")
+                .asInt();
+
+        // Llegan 7 AA a otra ubicación después de guardar
+        mvc.perform(post("/api/ubicaciones/" + ubicacion + "/movimientos")
+                        .header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tipo\":\"ENTRADA\",\"tipoProducto\":\"AA\",\"cantidad\":7}"))
+                .andExpect(status().isCreated());
+
+        JsonNode liq = leer(URL + "?fecha=" + fecha);
+        org.assertj.core.api.Assertions.assertThat(liq.get("desactualizada").asBoolean())
+                .isTrue();
+        org.assertj.core.api.Assertions.assertThat(
+                        liq.get("lineas").get(1).get("ubicaciones").asInt())
+                .isEqualTo(antes + 7);
+        org.assertj.core.api.Assertions.assertThat(leer("/api/hoja-liquidacion?fecha=" + fecha)
+                        .get("revisar")
+                        .toString())
+                .contains("INVENTARIO");
+
+        // Al volver a guardar queda al día
+        mvc.perform(put(URL).param("fecha", fecha)
+                        .header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo("null", "[]")))
+                .andExpect(jsonPath("$.desactualizada").value(false));
+        org.assertj.core.api.Assertions.assertThat(
+                        leer(URL + "?fecha=" + fecha).get("desactualizada").asBoolean())
+                .isFalse();
+    }
+
+    @Test
     void rechazaDatosInvalidos() throws Exception {
         String fecha = leer("/api/jornadas/activa").get("fecha").asText();
         // Más canastas especiales que canastas

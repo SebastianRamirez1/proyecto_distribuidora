@@ -50,6 +50,19 @@ class LiquidacionInventarioTest {
     }
 
     @Test
+    void mismoStockComparaAppYOtrasUbicacionesPeroNoElConteo() {
+        LiquidacionInventario guardada = new LiquidacionInventario(
+                1L, HOY, lineas(new LineaLiquidacion(TipoProducto.EXTRA, 10, 9.0, 0, pesos(16500))), List.of(), null);
+        LiquidacionInventario otroConteo = new LiquidacionInventario(
+                1L, HOY, lineas(new LineaLiquidacion(TipoProducto.EXTRA, 10, 8.0, 0, pesos(16500))), List.of(), null);
+        LiquidacionInventario trasladado = new LiquidacionInventario(
+                1L, HOY, lineas(new LineaLiquidacion(TipoProducto.EXTRA, 10, 9.0, 5, pesos(16500))), List.of(), null);
+
+        assertThat(guardada.mismoStock(otroConteo)).isTrue();
+        assertThat(guardada.mismoStock(trasladado)).isFalse();
+    }
+
+    @Test
     void mediasCanastasSeValoranPorMitad() {
         LineaLiquidacion extra = new LineaLiquidacion(TipoProducto.EXTRA, 10.5, null, 0, pesos(16000));
         LiquidacionInventario liq = LiquidacionInventario.crear(null, HOY, lineas(extra), List.of());

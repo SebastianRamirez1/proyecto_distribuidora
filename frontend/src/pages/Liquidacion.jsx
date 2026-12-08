@@ -55,7 +55,7 @@ export default function Liquidacion() {
   const actual = pasoActual(pasos)
   const bloques = {
     1: <CarroRuta fecha={fecha} onCambio={bloqueGuardado} />,
-    2: <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} />,
+    2: <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} version={version} />,
     3: <CierreRuta fecha={fecha} onGuardado={bloqueGuardado} />,
     4: <RetirosDelDia fecha={fecha} onCambio={bloqueGuardado} />,
     5: <BancoDia fecha={fecha} onGuardado={bloqueGuardado} version={version} />,

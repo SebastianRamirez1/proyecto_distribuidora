@@ -99,4 +99,25 @@ describe('LiquidacionInventario', () => {
     expect(screen.getByLabelText('Canastas EXTRA contadas en la bodega')).toBeDisabled()
     expect(screen.queryByRole('button', { name: /Guardar/ })).not.toBeInTheDocument()
   })
+
+  it('avisa si el inventario cambió después de guardar y al recargar conserva lo escrito', async () => {
+    obtenerLiquidacionInventario.mockResolvedValue({ ...PROPUESTA, guardada: true })
+    const { rerender } = render(<LiquidacionInventario fecha="2026-11-01" version={0} />)
+    const contado = await screen.findByLabelText('Canastas EXTRA contadas en la bodega')
+    expect(screen.queryByText(/Cambió el inventario/)).not.toBeInTheDocument()
+    await userEvent.type(contado, '640')
+
+    // Llegaron 550 AA a otra ubicación: el servidor responde con el stock actual
+    obtenerLiquidacionInventario.mockResolvedValue({
+      ...PROPUESTA,
+      guardada: true,
+      desactualizada: true,
+      lineas: [PROPUESTA.lineas[0], linea('AA', 100, 550, 15000), ...PROPUESTA.lineas.slice(2)],
+    })
+    rerender(<LiquidacionInventario fecha="2026-11-01" version={1} />)
+
+    expect(await screen.findByText(/Cambió el inventario después de guardar/)).toBeInTheDocument()
+    expect(screen.getByRole('row', { name: /^AA/ })).toHaveTextContent('550')
+    expect(screen.getByLabelText('Canastas EXTRA contadas en la bodega')).toHaveValue(640)
+  })
 })
