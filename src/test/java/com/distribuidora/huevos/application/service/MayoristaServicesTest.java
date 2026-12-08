@@ -12,12 +12,15 @@ import com.distribuidora.huevos.application.dto.command.VentaMayoristaCommand;
 import com.distribuidora.huevos.domain.entities.Inventario;
 import com.distribuidora.huevos.domain.entities.Mayorista;
 import com.distribuidora.huevos.domain.entities.MovimientoMayorista;
+import com.distribuidora.huevos.domain.entities.Ubicacion;
 import com.distribuidora.huevos.domain.enums.TipoProducto;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.StockInsuficienteException;
+import com.distribuidora.huevos.domain.exceptions.VentaOperacionException;
 import com.distribuidora.huevos.domain.repositories.InventarioRepository;
 import com.distribuidora.huevos.domain.repositories.MayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
+import com.distribuidora.huevos.domain.repositories.UbicacionRepository;
 import com.distribuidora.huevos.domain.valueobjects.Cantidad;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.math.BigDecimal;
@@ -45,10 +48,17 @@ class MayoristaServicesTest {
     private InventarioRepository inventarioRepository;
 
     @Mock
+    private UbicacionRepository ubicacionRepository;
+
+    @Mock
     private JornadaVigente jornadaVigente;
 
     private Mayorista mayorista;
     private Inventario inventario;
+
+    private StockPorOrigen stock() {
+        return new StockPorOrigen(inventarioRepository, ubicacionRepository);
+    }
 
     @BeforeEach
     void setUp() {
@@ -64,8 +74,8 @@ class MayoristaServicesTest {
         when(movimientoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var r = new RegistrarMovimientoMayoristaService(
-                        mayoristaRepository, movimientoRepository, inventarioRepository, jornadaVigente)
-                .venta(1L, new VentaMayoristaCommand(TipoProducto.AA, 100, new BigDecimal("15800"), null));
+                        mayoristaRepository, movimientoRepository, stock(), jornadaVigente)
+                .venta(1L, new VentaMayoristaCommand(TipoProducto.AA, 100, new BigDecimal("15800"), null, null));
 
         assertThat(r.monto()).isEqualByComparingTo("1580000");
         assertThat(r.fecha()).isEqualTo(HOY);
@@ -81,11 +91,64 @@ class MayoristaServicesTest {
         when(inventarioRepository.findUnico()).thenReturn(inventario);
 
         var service = new RegistrarMovimientoMayoristaService(
-                mayoristaRepository, movimientoRepository, inventarioRepository, jornadaVigente);
+                mayoristaRepository, movimientoRepository, stock(), jornadaVigente);
 
-        assertThatThrownBy(() -> service.venta(1L, new VentaMayoristaCommand(TipoProducto.A, 11, BigDecimal.TEN, null)))
+        assertThatThrownBy(() ->
+                        service.venta(1L, new VentaMayoristaCommand(TipoProducto.A, 11, BigDecimal.TEN, null, null)))
                 .isInstanceOf(StockInsuficienteException.class);
         verify(movimientoRepository, never()).save(any());
+    }
+
+    @Test
+    void ventaDesdeOtraUbicacionDescuentaDeAhiYNoDeLaBodega() {
+        Ubicacion hugo = new Ubicacion(5L, "Bodega Hugo", true, 0, 600, 0, 0);
+        when(mayoristaRepository.findById(1L)).thenReturn(Optional.of(mayorista));
+        when(jornadaVigente.fechaParaRegistrar(null)).thenReturn(HOY);
+        when(ubicacionRepository.findById(5L)).thenReturn(Optional.of(hugo));
+        when(movimientoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        var r = new RegistrarMovimientoMayoristaService(
+                        mayoristaRepository, movimientoRepository, stock(), jornadaVigente)
+                .venta(1L, new VentaMayoristaCommand(TipoProducto.AA, 550, new BigDecimal("15800"), null, 5L));
+
+        assertThat(r.ubicacionId()).isEqualTo(5L);
+        assertThat(hugo.getStockAA()).isEqualTo(50);
+        assertThat(inventario.getStockAA()).isEqualTo(200);
+        verify(ubicacionRepository).save(hugo);
+        verify(inventarioRepository, never()).save(any());
+    }
+
+    @Test
+    void ventaDesdeUbicacionSoloDeCanastasEnteras() {
+        when(mayoristaRepository.findById(1L)).thenReturn(Optional.of(mayorista));
+        when(jornadaVigente.fechaParaRegistrar(null)).thenReturn(HOY);
+
+        var service = new RegistrarMovimientoMayoristaService(
+                mayoristaRepository, movimientoRepository, stock(), jornadaVigente);
+
+        assertThatThrownBy(() -> service.venta(
+                        1L, new VentaMayoristaCommand(TipoProducto.AA_MEDIA, 2, BigDecimal.TEN, null, 5L)))
+                .isInstanceOf(VentaOperacionException.class);
+        verify(movimientoRepository, never()).save(any());
+    }
+
+    @Test
+    void anularVentaDesdeUbicacionDevuelveLasCanastasAEsaUbicacion() {
+        Ubicacion hugo = new Ubicacion(5L, "Bodega Hugo", true, 0, 30, 0, 0);
+        MovimientoMayorista venta =
+                MovimientoMayorista.venta(1L, HOY, TipoProducto.AA, new Cantidad(20), Dinero.de(BigDecimal.TEN), 5L);
+        mayorista.aplicar(venta);
+        when(movimientoRepository.findById(9L)).thenReturn(Optional.of(venta));
+        when(jornadaVigente.admiteCambios(HOY)).thenReturn(true);
+        when(mayoristaRepository.findById(1L)).thenReturn(Optional.of(mayorista));
+        when(ubicacionRepository.findById(5L)).thenReturn(Optional.of(hugo));
+
+        new AnularMovimientoMayoristaService(mayoristaRepository, movimientoRepository, stock(), jornadaVigente)
+                .ejecutar(9L);
+
+        assertThat(hugo.getStockAA()).isEqualTo(50);
+        assertThat(inventario.getStockAA()).isEqualTo(200);
+        verify(inventarioRepository, never()).save(any());
     }
 
     @Test
@@ -110,8 +173,7 @@ class MayoristaServicesTest {
         when(mayoristaRepository.findById(1L)).thenReturn(Optional.of(mayorista));
         when(inventarioRepository.findUnico()).thenReturn(inventario);
 
-        new AnularMovimientoMayoristaService(
-                        mayoristaRepository, movimientoRepository, inventarioRepository, jornadaVigente)
+        new AnularMovimientoMayoristaService(mayoristaRepository, movimientoRepository, stock(), jornadaVigente)
                 .ejecutar(9L);
 
         assertThat(inventario.getStockAA()).isEqualTo(220);
@@ -138,7 +200,7 @@ class MayoristaServicesTest {
         when(jornadaVigente.admiteCambios(HOY.minusDays(3))).thenReturn(false);
 
         var service = new AnularMovimientoMayoristaService(
-                mayoristaRepository, movimientoRepository, inventarioRepository, jornadaVigente);
+                mayoristaRepository, movimientoRepository, stock(), jornadaVigente);
 
         assertThatThrownBy(() -> service.ejecutar(9L)).isInstanceOf(OperacionNoPermitidaException.class);
         verify(movimientoRepository, never()).deleteById(any());

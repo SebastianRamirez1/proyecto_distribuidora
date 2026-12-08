@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   anularMovimientoUbicacion,
   cambiarEstadoUbicacion,
@@ -9,6 +10,7 @@ import {
   renombrarUbicacion,
 } from '../api/ubicacionesApi'
 import { obtenerEstadoJornadas } from '../api/jornadasApi'
+import { registrarEnCarroRuta } from '../api/rutaApi'
 import Alert from './ui/Alert'
 import Badge from './ui/Badge'
 import Button from './ui/Button'
@@ -145,6 +147,124 @@ function FormMovimiento({ tipo, ubicacion, onGuardar, guardando }) {
   )
 }
 
+/**
+ * Huevo que sale de esta ubicación vendido: venta de la bodega (domicilio), la ruta que sacó de
+ * aquí (carga del carro) o venta a un mayorista. Las ventas se terminan en su pantalla con la
+ * ubicación ya elegida; lo de la ruta se registra aquí mismo como carga del carro.
+ */
+function FormVender({ ubicacion, fechaAbierta, onIr, onRuta, guardando }) {
+  const [opcion, setOpcion] = useState(null)
+  const [tipoProducto, setTipoProducto] = useState('AA')
+  const [cantidad, setCantidad] = useState('')
+  const disponible = ubicacion[TIPOS.find((t) => t.key === tipoProducto).campo]
+
+  if (opcion === 'ruta') {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          onRuta({
+            tipo: 'CARGA',
+            tipoProducto,
+            cantidad: Number(cantidad),
+            ubicacionId: ubicacion.id,
+          })
+        }}
+      >
+        <p className="text-sm text-slate-600 mb-3">
+          Se anota como carga del carro de la ruta de hoy: lo que la ruta venda se cuenta en su
+          cierre.
+        </p>
+        <Select
+          label="Tipo de huevo"
+          value={tipoProducto}
+          onChange={(e) => setTipoProducto(e.target.value)}
+        >
+          {TIPOS.map(({ key }) => (
+            <option key={key} value={key}>
+              {key}
+            </option>
+          ))}
+        </Select>
+        <Input
+          label="Canastas"
+          type="number"
+          min="1"
+          max={disponible}
+          required
+          value={cantidad}
+          onChange={(e) => setCantidad(e.target.value)}
+        />
+        <p className="text-xs text-slate-500 -mt-2 mb-3">
+          Hay {disponible} de {tipoProducto} en {ubicacion.nombre}
+        </p>
+        <div className="flex gap-2">
+          <Button type="button" variant="secondary" onClick={() => setOpcion(null)}>
+            Atrás
+          </Button>
+          <Button type="submit" loading={guardando} className="flex-1">
+            Anotar en el carro de la ruta
+          </Button>
+        </div>
+      </form>
+    )
+  }
+
+  const opciones = [
+    {
+      key: 'bodega',
+      icono: '🏪',
+      titulo: 'Venta de la bodega',
+      detalle: 'Un domicilio o un cliente: se registra en Ventas.',
+      accion: () => onIr(`/ventas?desde=${ubicacion.id}`),
+    },
+    {
+      key: 'ruta',
+      icono: '🚚',
+      titulo: 'La ruta sacó de aquí',
+      detalle: fechaAbierta
+        ? 'Cuenta como carga del carro de la ruta de hoy.'
+        : 'Abre la jornada para anotarlo en el carro de la ruta.',
+      accion: () => setOpcion('ruta'),
+      deshabilitada: !fechaAbierta,
+    },
+    {
+      key: 'mayorista',
+      icono: '🤝',
+      titulo: 'Venta a un mayorista',
+      detalle: 'Queda en la cuenta del mayorista: se registra en Mayoristas.',
+      accion: () => onIr(`/mayoristas?desde=${ubicacion.id}`),
+    },
+  ]
+  return (
+    <div>
+      <p className="text-sm text-slate-600 mb-3">¿Quién se lleva el huevo de {ubicacion.nombre}?</p>
+      <ul className="space-y-2">
+        {opciones.map((o) => (
+          <li key={o.key}>
+            <button
+              type="button"
+              onClick={o.accion}
+              disabled={o.deshabilitada}
+              className="w-full min-h-11 text-left rounded-xl border border-slate-200 p-3 hover:border-amber-400 hover:bg-amber-50 disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:border-slate-200"
+            >
+              <span className="flex items-center gap-3">
+                <span aria-hidden="true" className="text-2xl">
+                  {o.icono}
+                </span>
+                <span>
+                  <span className="block font-semibold text-slate-800">{o.titulo}</span>
+                  <span className="block text-xs text-slate-500">{o.detalle}</span>
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function ListaMovimientos({ movimientos, fechasEditables, onAnular }) {
   if (movimientos.length === 0) {
     return <p className="text-slate-500 text-sm text-center py-6">Sin movimientos</p>
@@ -196,6 +316,8 @@ export default function OtrasUbicaciones({ onCambioBodega }) {
   const [exito, setExito] = useState('')
   const [movimientos, setMovimientos] = useState([])
   const [fechasEditables, setFechasEditables] = useState([])
+  const [fechaAbierta, setFechaAbierta] = useState(null)
+  const navigate = useNavigate()
 
   const cargar = async () => setUbicaciones(await listarUbicaciones())
 
@@ -204,7 +326,10 @@ export default function OtrasUbicaciones({ onCambioBodega }) {
       .then(setUbicaciones)
       .catch((e) => setError(e.message))
     obtenerEstadoJornadas()
-      .then((j) => setFechasEditables([j?.abierta?.fecha, j?.enCierre?.fecha].filter(Boolean)))
+      .then((j) => {
+        setFechasEditables([j?.abierta?.fecha, j?.enCierre?.fecha].filter(Boolean))
+        setFechaAbierta(j?.abierta?.fecha ?? null)
+      })
       .catch(() => setFechasEditables([]))
   }, [])
 
@@ -264,6 +389,7 @@ export default function OtrasUbicaciones({ onCambioBodega }) {
         renombrar: `Renombrar ${modal.u?.nombre}`,
         ENTRADA: `Dejar huevo · ${modal.u?.nombre}`,
         SALIDA: `Sacar huevo · ${modal.u?.nombre}`,
+        vender: `Vender desde ${modal.u?.nombre}`,
         movimientos: `Movimientos · ${modal.u?.nombre}`,
       }[modal.tipo]
     : ''
@@ -335,6 +461,13 @@ export default function OtrasUbicaciones({ onCambioBodega }) {
                       >
                         Sacar huevo
                       </Button>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setModal({ tipo: 'vender', u })}
+                        disabled={u.total === 0}
+                      >
+                        Vender desde aquí
+                      </Button>
                     </>
                   )}
                   <Button variant="secondary" onClick={() => abrirMovimientos(u)}>
@@ -386,6 +519,20 @@ export default function OtrasUbicaciones({ onCambioBodega }) {
                 () => registrarMovimientoUbicacion(modal.u.id, d),
                 'Movimiento registrado',
                 d.conBodega,
+              )
+            }
+          />
+        )}
+        {modal?.tipo === 'vender' && (
+          <FormVender
+            ubicacion={modal.u}
+            fechaAbierta={fechaAbierta}
+            guardando={guardando}
+            onIr={navigate}
+            onRuta={(d) =>
+              ejecutar(
+                () => registrarEnCarroRuta(fechaAbierta, d),
+                `Anotado en el carro de la ruta: ${d.cantidad} ${d.tipoProducto} de ${modal.u.nombre}`,
               )
             }
           />

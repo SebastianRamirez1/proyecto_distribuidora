@@ -30,6 +30,9 @@ public class MovimientoMayorista {
     private final Dinero monto;
     private final TipoPago medioPago;
     private final String descripcion;
+    /** Ventas: ubicación de la que sale el huevo; null = bodega principal. */
+    private final Long ubicacionId;
+
     private final LocalDateTime registradoEn;
 
     public MovimientoMayorista(
@@ -44,6 +47,34 @@ public class MovimientoMayorista {
             TipoPago medioPago,
             String descripcion,
             LocalDateTime registradoEn) {
+        this(
+                id,
+                mayoristaId,
+                fecha,
+                tipo,
+                tipoProducto,
+                cantidad,
+                precioUnitario,
+                monto,
+                medioPago,
+                descripcion,
+                null,
+                registradoEn);
+    }
+
+    public MovimientoMayorista(
+            Long id,
+            Long mayoristaId,
+            LocalDate fecha,
+            TipoMovimientoMayorista tipo,
+            TipoProducto tipoProducto,
+            Integer cantidad,
+            Dinero precioUnitario,
+            Dinero monto,
+            TipoPago medioPago,
+            String descripcion,
+            Long ubicacionId,
+            LocalDateTime registradoEn) {
         this.id = id;
         this.mayoristaId = mayoristaId;
         this.fecha = fecha;
@@ -54,12 +85,24 @@ public class MovimientoMayorista {
         this.monto = monto;
         this.medioPago = medioPago;
         this.descripcion = descripcion;
+        this.ubicacionId = ubicacionId;
         this.registradoEn = registradoEn;
     }
 
     /** Venta a precio especial: monto = canastas × precio acordado. */
     public static MovimientoMayorista venta(
             Long mayoristaId, LocalDate fecha, TipoProducto tipoProducto, Cantidad cantidad, Dinero precioUnitario) {
+        return venta(mayoristaId, fecha, tipoProducto, cantidad, precioUnitario, null);
+    }
+
+    /** Venta que sale de una ubicación (null = bodega principal). */
+    public static MovimientoMayorista venta(
+            Long mayoristaId,
+            LocalDate fecha,
+            TipoProducto tipoProducto,
+            Cantidad cantidad,
+            Dinero precioUnitario,
+            Long ubicacionId) {
         if (tipoProducto == null || !TIPOS_PERMITIDOS.contains(tipoProducto)) {
             throw new VentaOperacionException("A los mayoristas solo se venden canastas enteras de EXTRA, AA, A o B");
         }
@@ -78,6 +121,7 @@ public class MovimientoMayorista {
                 monto,
                 null,
                 null,
+                ubicacionId,
                 LocalDateTime.now());
     }
 
@@ -167,6 +211,10 @@ public class MovimientoMayorista {
 
     public String getDescripcion() {
         return descripcion;
+    }
+
+    public Long getUbicacionId() {
+        return ubicacionId;
     }
 
     public LocalDateTime getRegistradoEn() {

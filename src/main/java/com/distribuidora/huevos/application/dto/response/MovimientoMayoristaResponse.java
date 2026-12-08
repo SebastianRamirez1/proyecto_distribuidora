@@ -19,6 +19,7 @@ public record MovimientoMayoristaResponse(
         BigDecimal monto,
         TipoPago medioPago,
         String descripcion,
+        Long ubicacionId,
         LocalDateTime registradoEn) {
 
     public static MovimientoMayoristaResponse de(MovimientoMayorista m) {
@@ -33,6 +34,7 @@ public record MovimientoMayoristaResponse(
                 m.getMonto().getValor(),
                 m.getMedioPago(),
                 m.getDescripcion(),
+                m.getUbicacionId(),
                 m.getRegistradoEn());
     }
 }

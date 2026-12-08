@@ -55,7 +55,11 @@ export default function Ventas() {
   const [success, setSuccess] = useState('')
 
   const [tab, setTab] = useState('venta') // 'venta' | 'abono'
-  const [formVenta, setFormVenta] = useState(initVenta)
+  // Desde Inventario → «Vender desde aquí» llega ?desde=ID: la venta sale de esa ubicación
+  const [formVenta, setFormVenta] = useState(() => ({
+    ...initVenta,
+    ubicacionId: new URLSearchParams(window.location.search).get('desde') ?? '',
+  }))
   const [formAbono, setFormAbono] = useState(initAbono)
   const [savingV, setSavingV] = useState(false)
   const [savingA, setSavingA] = useState(false)
@@ -103,6 +107,12 @@ export default function Ventas() {
           listarUbicaciones(),
         ])
         setUbicaciones(u)
+        // Una ubicación que ya no existe o está desactivada no se preselecciona
+        setFormVenta((p) =>
+          p.ubicacionId && !u.some((x) => x.activa && String(x.id) === p.ubicacionId)
+            ? { ...p, ubicacionId: '' }
+            : p,
+        )
         // Usar la fecha de la jornada activa (puede ser de un día anterior si no se liquidó)
         const fechaJornada = estado.abierta?.fecha ?? hoy
         const v = await ventasPorFecha(fechaJornada)

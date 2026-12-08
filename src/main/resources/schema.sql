@@ -1,6 +1,6 @@
--- ============================================================
+-- =====================================================
 -- Tablas principales (idempotentes con IF NOT EXISTS)
--- ============================================================
+-- =====================================================
 
 CREATE TABLE IF NOT EXISTS clientes (
     id                       BIGSERIAL PRIMARY KEY,
@@ -77,9 +77,9 @@ CREATE TABLE IF NOT EXISTS precio_costo (
     costo_b      DECIMAL(12, 2) NOT NULL DEFAULT 0
 );
 
--- ============================================================
+-- =====================================================
 -- Migración idempotente: agregar columnas nuevas en BD existente
--- ============================================================
+-- =====================================================
 
 -- inventario: nuevos tipos de huevo
 ALTER TABLE inventario ADD COLUMN IF NOT EXISTS stock_aa INTEGER NOT NULL DEFAULT 0;
@@ -142,14 +142,14 @@ CREATE TABLE IF NOT EXISTS facturas (
     tipo_pago       VARCHAR(20)   NOT NULL
 );
 
--- ============================================================
+-- =====================================================
 -- Feature: notas internas por cliente
--- ============================================================
+-- =====================================================
 ALTER TABLE clientes ADD COLUMN IF NOT EXISTS notas TEXT;
 
--- ============================================================
+-- =====================================================
 -- Feature: carga de saldo anterior (migración digital)
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS carga_saldo (
     id          BIGSERIAL     PRIMARY KEY,
     cliente_id  BIGINT        NOT NULL REFERENCES clientes(id),
@@ -158,9 +158,9 @@ CREATE TABLE IF NOT EXISTS carga_saldo (
     fecha       TIMESTAMP     NOT NULL DEFAULT NOW()
 );
 
--- ============================================================
+-- =====================================================
 -- Datos iniciales (idempotentes)
--- ============================================================
+-- =====================================================
 
 -- Fila única de inventario
 INSERT INTO inventario (stock_extra, stock_aa, stock_a, stock_b)
@@ -177,11 +177,11 @@ INSERT INTO precio_costo (costo_extra, costo_aa, costo_a, costo_b)
 SELECT 0.00, 0.00, 0.00, 0.00
 WHERE NOT EXISTS (SELECT 1 FROM precio_costo);
 
--- ============================================================
+-- =====================================================
 -- Limpieza de filas duplicadas en tablas singleton
 -- Conserva solo la fila de menor id para garantizar
 -- resultados deterministas en findFirstByOrderByIdAsc()
--- ============================================================
+-- =====================================================
 DELETE FROM inventario    WHERE id NOT IN (SELECT MIN(id) FROM inventario);
 DELETE FROM precio_publico WHERE id NOT IN (SELECT MIN(id) FROM precio_publico);
 DELETE FROM precio_costo   WHERE id NOT IN (SELECT MIN(id) FROM precio_costo);
@@ -209,22 +209,22 @@ WHERE NOT EXISTS (SELECT 1 FROM configuracion_factura);
 
 DELETE FROM configuracion_factura WHERE id NOT IN (SELECT MIN(id) FROM configuracion_factura);
 
--- ============================================================
+-- =====================================================
 -- Precisión de media canasta: stock_extra y stock_aa pasan a
 -- NUMERIC(10,1) para representar 0.5 (media canasta abierta).
 -- USING permite convertir desde INTEGER o desde NUMERIC sin error.
--- ============================================================
+-- =====================================================
 ALTER TABLE inventario
   ALTER COLUMN stock_extra TYPE DOUBLE PRECISION USING stock_extra::DOUBLE PRECISION,
   ALTER COLUMN stock_aa    TYPE DOUBLE PRECISION USING stock_aa::DOUBLE PRECISION;
 
--- ============================================================
+-- =====================================================
 -- Feature: jornadas de trabajo
 -- Cada jornada representa una "hoja del cuaderno". Las ventas y
 -- abonos se registran con la fecha de la jornada activa, no con
 -- la fecha calendario. Al liquidar se cierra la jornada actual
 -- y se abre automáticamente la del día siguiente.
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS jornadas (
     id          BIGSERIAL    PRIMARY KEY,
     fecha       DATE         NOT NULL UNIQUE,
@@ -242,12 +242,12 @@ WHERE NOT EXISTS (SELECT 1 FROM jornadas);
 -- Migración: ampliar columna estado de VARCHAR(10) a VARCHAR(20) en BDs existentes.
 ALTER TABLE jornadas ALTER COLUMN estado TYPE VARCHAR(20);
 
--- ============================================================
+-- =====================================================
 -- Feature: gastos del día
 -- Gastos pagados con el efectivo de la bodega (bolsas, comida…).
 -- Se registran con la fecha de la jornada y se restan del
 -- efectivo al liquidar.
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS gastos (
     id            BIGSERIAL     PRIMARY KEY,
     fecha         DATE          NOT NULL,
@@ -257,11 +257,11 @@ CREATE TABLE IF NOT EXISTS gastos (
 );
 CREATE INDEX IF NOT EXISTS idx_gastos_fecha ON gastos (fecha);
 
--- ============================================================
+-- =====================================================
 -- Feature: mayoristas (cuentas especiales)
 -- Mayoristas con precio acordado y saldo propio, separado de los
 -- fiados de la bodega. Sus ventas descuentan del inventario.
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS mayoristas (
     id         BIGSERIAL     PRIMARY KEY,
     nombre     VARCHAR(100)  NOT NULL UNIQUE,
@@ -287,11 +287,11 @@ CREATE TABLE IF NOT EXISTS movimientos_mayorista (
 CREATE INDEX IF NOT EXISTS idx_mov_mayorista_mayorista ON movimientos_mayorista (mayorista_id);
 CREATE INDEX IF NOT EXISTS idx_mov_mayorista_fecha ON movimientos_mayorista (fecha);
 
--- ============================================================
+-- =====================================================
 -- Feature: deudas con proveedores
 -- Lo que la distribuidora debe (carros de huevo, etc.). Los pagos
 -- marcados desde_banco se restan del banco del día.
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS proveedores (
     id         BIGSERIAL     PRIMARY KEY,
     nombre     VARCHAR(100)  NOT NULL UNIQUE,
@@ -314,11 +314,11 @@ CREATE TABLE IF NOT EXISTS movimientos_proveedor (
 CREATE INDEX IF NOT EXISTS idx_mov_proveedor_proveedor ON movimientos_proveedor (proveedor_id);
 CREATE INDEX IF NOT EXISTS idx_mov_proveedor_fecha ON movimientos_proveedor (fecha);
 
--- ============================================================
+-- =====================================================
 -- Feature: otras ubicaciones de huevo (minibodega, casa…)
 -- Stock propio en canastas enteras y movimientos de dejar/sacar.
 -- con_bodega = el huevo viene de la bodega principal o va a ella.
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS ubicaciones (
     id           BIGSERIAL     PRIMARY KEY,
     nombre       VARCHAR(100)  NOT NULL UNIQUE,
@@ -342,12 +342,12 @@ CREATE TABLE IF NOT EXISTS movimientos_ubicacion (
 );
 CREATE INDEX IF NOT EXISTS idx_mov_ubicacion_ubicacion ON movimientos_ubicacion (ubicacion_id);
 
--- ============================================================
+-- =====================================================
 -- Feature: liquidación del inventario (bloque de la hoja)
 -- Por jornada: arqueo de la bodega (sistema vs contado), canastas en
 -- otras ubicaciones, precio de liquidación por tipo y excepciones de
 -- precio ("N canastas a precio X").
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS liquidacion_inventario (
     id           BIGSERIAL  PRIMARY KEY,
     fecha        DATE       NOT NULL UNIQUE,
@@ -373,11 +373,11 @@ CREATE TABLE IF NOT EXISTS liquidacion_inventario_excepcion (
     PRIMARY KEY (liquidacion_id, orden)
 );
 
--- ============================================================
+-- =====================================================
 -- Feature: cierre de la ruta (hoja de liquidación)
 -- La ruta no usa la app: cada noche pasa el total del cuaderno de
 -- fiados de cada barrio, el efectivo neto, transferencias y reguero.
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS barrios_ruta (
     id      BIGSERIAL     PRIMARY KEY,
     nombre  VARCHAR(100)  NOT NULL UNIQUE,
@@ -402,11 +402,11 @@ CREATE TABLE IF NOT EXISTS cierre_ruta_fiado (
     PRIMARY KEY (cierre_id, orden)
 );
 
--- ============================================================
+-- =====================================================
 -- Feature: hoja de banco del día (hoja de liquidación)
 -- Saldo anterior + efectivo sin ganancias + transferencias
 -- − pagos a proveedores desde el banco. Montos por concepto.
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS banco_dia (
     id              BIGSERIAL      PRIMARY KEY,
     fecha           DATE           NOT NULL UNIQUE,
@@ -421,11 +421,11 @@ CREATE TABLE IF NOT EXISTS banco_dia_linea (
     PRIMARY KEY (banco_id, concepto)
 );
 
--- ============================================================
+-- =====================================================
 -- Feature: hoja de liquidación del día
 -- Fiados + inventario + menuda (C y R) + mayoristas + banco.
 -- Se compara con la hoja anterior. Montos por concepto.
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS hoja_liquidacion (
     id           BIGSERIAL  PRIMARY KEY,
     fecha        DATE       NOT NULL UNIQUE,
@@ -445,13 +445,13 @@ CREATE TABLE IF NOT EXISTS hoja_liquidacion_linea (
 -- ─────────────────────────────────────────────────────────────────────────
 ALTER TABLE ventas ADD COLUMN IF NOT EXISTS ubicacion_id BIGINT REFERENCES ubicaciones(id);
 
--- ============================================================
+-- =====================================================
 -- Feature: carro de la ruta
 -- Canastas que se cargan al carro (salen de la bodega principal o de
 -- una ubicación) y las que sobran y vuelven (a la bodega o a una
 -- ubicación). ubicacion_id NULL = bodega principal. Lo vendido en la
 -- ruta = cargado − devuelto, por tipo y jornada.
--- ============================================================
+-- =====================================================
 CREATE TABLE IF NOT EXISTS movimientos_carro (
     id             BIGSERIAL     PRIMARY KEY,
     fecha          DATE          NOT NULL,
@@ -482,3 +482,7 @@ CREATE INDEX IF NOT EXISTS idx_retiros_fecha ON retiros (fecha);
 -- sobrante que se queda en el carro. Ese huevo pasa la noche en el carro y
 -- cuenta en el inventario del día en que se registra.
 ALTER TABLE movimientos_carro ADD COLUMN IF NOT EXISTS para_siguiente BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Ventas a mayoristas que salen de otra ubicación (bodega de otro lugar)
+-- en vez de la bodega principal. NULL = bodega principal.
+ALTER TABLE movimientos_mayorista ADD COLUMN IF NOT EXISTS ubicacion_id BIGINT REFERENCES ubicaciones(id);
