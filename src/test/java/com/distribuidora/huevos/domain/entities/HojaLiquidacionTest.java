@@ -27,6 +27,7 @@ class HojaLiquidacionTest {
         m.put(ConceptoHoja.FIADOS_RUTA, pesos(30_000_000));
         m.put(ConceptoHoja.INVENTARIO, pesos(40_000_000));
         m.put(ConceptoHoja.MENUDA_CONTADA, pesos(1_500_000));
+        m.put(ConceptoHoja.MENUDA_ESTIMADA, pesos(0));
         m.put(ConceptoHoja.REGUERO, pesos(300_000));
         m.put(ConceptoHoja.MAYORISTAS, pesos(10_000_000));
         m.put(ConceptoHoja.BANCO, pesos(50_000_000));
@@ -45,6 +46,13 @@ class HojaLiquidacionTest {
         Map<ConceptoHoja, Dinero> m = montos();
         m.put(ConceptoHoja.BANCO, pesos(-1_800_000));
         assertThat(HojaLiquidacion.crear(null, HOY, m).total()).isEqualTo(pesos(100_000_000));
+    }
+
+    @Test
+    void lasMonedasEstimadasSumanAlTotal() {
+        Map<ConceptoHoja, Dinero> m = montos();
+        m.put(ConceptoHoja.MENUDA_ESTIMADA, pesos(200_000));
+        assertThat(HojaLiquidacion.crear(null, HOY, m).total()).isEqualTo(pesos(152_000_000));
     }
 
     @Test

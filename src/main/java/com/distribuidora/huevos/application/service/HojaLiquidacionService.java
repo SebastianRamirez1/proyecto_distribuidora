@@ -104,6 +104,7 @@ public class HojaLiquidacionService {
                     calculo.pendientes(),
                     anterior,
                     calculo.regueroRuta(),
+                    menudaEstimadaSugerida(anterior),
                     calculo.retiros(),
                     cuadre(fecha, calculo),
                     revisar);
@@ -117,6 +118,7 @@ public class HojaLiquidacionService {
                 calculo.pendientes(),
                 anterior,
                 calculo.regueroRuta(),
+                menudaEstimadaSugerida(anterior),
                 calculo.retiros(),
                 cuadre(fecha, calculo),
                 revisar);
@@ -141,6 +143,14 @@ public class HojaLiquidacionService {
         }
         Map<ConceptoHoja, Dinero> montos = new EnumMap<>(calculo.montos());
         montos.put(ConceptoHoja.MENUDA_CONTADA, Dinero.de(command.menudaContada()));
+        // Las monedas pequeñas no se cuentan: si no se escriben, se arrastran de la hoja anterior
+        montos.put(
+                ConceptoHoja.MENUDA_ESTIMADA,
+                command.menudaEstimada() != null
+                        ? Dinero.de(command.menudaEstimada())
+                        : Dinero.de(Optional.ofNullable(menudaEstimadaSugerida(
+                                        hojaRepository.findUltimaAntesDe(fecha).orElse(null)))
+                                .orElse(BigDecimal.ZERO)));
         montos.put(ConceptoHoja.REGUERO, Dinero.de(command.reguero()));
         Long id = hojaRepository.findByFecha(fecha).map(HojaLiquidacion::getId).orElse(null);
         HojaLiquidacion hoja = hojaRepository.save(HojaLiquidacion.crear(id, fecha, montos));
@@ -153,6 +163,7 @@ public class HojaLiquidacionService {
                 List.of(),
                 anterior,
                 calculo.regueroRuta(),
+                menudaEstimadaSugerida(anterior),
                 calculo.retiros(),
                 cuadre(fecha, calculo),
                 revisar(fecha));
@@ -198,6 +209,18 @@ public class HojaLiquidacionService {
                         b -> b.monto(ConceptoBanco.RETIROS_EFECTIVO).sumar(b.monto(ConceptoBanco.RETIROS_BANCO)))
                 .orElse(Dinero.cero());
         return new Calculo(montos, List.copyOf(pendientes), regueroRuta, retiros);
+    }
+
+    /**
+     * Monedas de 200, 100 y 50 que se proponen: las de la hoja anterior. Nulo si esa hoja no las
+     * tenía separadas (antes iban dentro de la menuda contada): la primera vez se escriben.
+     */
+    private static BigDecimal menudaEstimadaSugerida(HojaLiquidacion anterior) {
+        if (anterior == null) {
+            return null;
+        }
+        BigDecimal valor = anterior.monto(ConceptoHoja.MENUDA_ESTIMADA).getValor();
+        return valor.signum() > 0 ? valor : null;
     }
 
     /**

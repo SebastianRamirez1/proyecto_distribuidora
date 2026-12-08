@@ -126,6 +126,46 @@ describe('HojaLiquidacion', () => {
     expect(screen.getByRole('status')).toHaveTextContent('hay $ 80.000 de menos')
   })
 
+  it('propone las monedas pequeñas de la hoja anterior y las envía', async () => {
+    const conEstimada = {
+      ...BASE,
+      lineas: [...BASE.lineas, linea('MENUDA_ESTIMADA', 0, true)],
+      menudaEstimadaSugerida: 120000,
+    }
+    obtenerHojaLiquidacion.mockResolvedValue(conEstimada)
+    guardarHojaLiquidacion.mockResolvedValue({ ...conEstimada, guardada: true })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    const estimada = await screen.findByLabelText(/Monedas de \$200, \$100 y \$50/)
+    expect(estimada).toHaveValue('120.000')
+    await userEvent.type(screen.getByLabelText(/Menuda contada/), '1.500.000')
+    await userEvent.type(screen.getByLabelText(/Regueros/), '300.000')
+    // 150.000.000 + 1.500.000 + 120.000 + 300.000
+    expect(screen.getByText('$ 151.920.000')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar hoja de liquidación' }))
+    expect(guardarHojaLiquidacion).toHaveBeenCalledWith('2026-11-02', {
+      menudaContada: 1500000,
+      menudaEstimada: 120000,
+      reguero: 300000,
+    })
+  })
+
+  it('la primera vez pide escribir las monedas pequeñas', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...BASE,
+      lineas: [...BASE.lineas, linea('MENUDA_ESTIMADA', 0, true)],
+      menudaEstimadaSugerida: null,
+    })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    await userEvent.type(await screen.findByLabelText(/Menuda contada/), '1.500.000')
+    await userEvent.type(screen.getByLabelText(/Regueros/), '300.000')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar hoja de liquidación' }))
+    expect(screen.getByText(/las monedas pequeñas estimadas/)).toBeInTheDocument()
+    expect(guardarHojaLiquidacion).not.toHaveBeenCalled()
+  })
+
   it('pide guardar los bloques pendientes y no deja guardar sin ellos', async () => {
     obtenerHojaLiquidacion.mockResolvedValue({ ...BASE, pendientes: ['INVENTARIO', 'BANCO'] })
     render(<HojaLiquidacion fecha="2026-11-02" />)

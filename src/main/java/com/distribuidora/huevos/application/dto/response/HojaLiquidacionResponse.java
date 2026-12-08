@@ -30,6 +30,8 @@ import java.util.List;
  *       inventario distinto de la app).
  *   <li>{@code revisar}: bloques guardados que quedaron desactualizados (inventario, banco): hay
  *       que volver a guardarlos.
+ *   <li>{@code menudaEstimadaSugerida}: monedas de 200, 100 y 50 de la hoja anterior, para no
+ *       contarlas cada día; nulo si no hay.
  *   <li>{@code retiros}: lo que el dueño sacó ese día (del banco del día).
  * </ul>
  */
@@ -50,6 +52,7 @@ public record HojaLiquidacionResponse(
         boolean descuadre,
         BigDecimal umbral,
         BigDecimal regueroRuta,
+        BigDecimal menudaEstimadaSugerida,
         BigDecimal retiros,
         List<ConceptoHoja> revisar) {
 
@@ -71,6 +74,7 @@ public record HojaLiquidacionResponse(
             List<ConceptoHoja> pendientes,
             HojaLiquidacion anterior,
             BigDecimal regueroRuta,
+            BigDecimal menudaEstimadaSugerida,
             Dinero retiros,
             CuadreHoja cuadre,
             List<ConceptoHoja> revisar) {
@@ -102,6 +106,7 @@ public record HojaLiquidacionResponse(
                 sinExplicar != null && CuadreHoja.descuadre(sinExplicar),
                 CuadreHoja.TOLERANCIA.getValor(),
                 regueroRuta,
+                menudaEstimadaSugerida,
                 retiros.getValor(),
                 revisar);
     }
