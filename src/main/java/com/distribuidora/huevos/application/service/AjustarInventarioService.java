@@ -18,6 +18,7 @@ public class AjustarInventarioService {
     }
 
     public InventarioResponse ejecutar(AjustarInventarioCommand command) {
+        inventarioRepository.bloquear();
         Inventario inventario = inventarioRepository.findUnico();
         inventario.ajustar(
                 command.getStockExtra(), // double

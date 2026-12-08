@@ -24,6 +24,7 @@ public class CargarInventarioBulkService {
     }
 
     public InventarioResponse ejecutar(CargarInventarioBulkCommand command) {
+        inventarioRepository.bloquear();
         Inventario inventario = inventarioRepository.findUnico();
 
         if (command.getExtra() > 0) inventario.agregar(TipoProducto.EXTRA, new Cantidad(command.getExtra()));

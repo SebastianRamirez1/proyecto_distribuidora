@@ -47,6 +47,7 @@ public class MovimientoUbicacionService {
     }
 
     public MovimientoUbicacionResponse registrar(Long ubicacionId, MovimientoUbicacionCommand command) {
+        inventarioRepository.bloquear();
         Ubicacion ubicacion = buscar(ubicacionId);
         LocalDate fecha = jornadaVigente.fechaParaRegistrar(command.jornadaId());
         Cantidad cantidad = new Cantidad(command.cantidad());
@@ -65,6 +66,7 @@ public class MovimientoUbicacionService {
 
     /** Anula un movimiento de la jornada abierta o en cierre aplicando el movimiento contrario. */
     public void anular(Long movimientoId) {
+        inventarioRepository.bloquear();
         MovimientoUbicacion mov = movimientoRepository
                 .findById(movimientoId)
                 .orElseThrow(

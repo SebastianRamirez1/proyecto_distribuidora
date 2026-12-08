@@ -21,6 +21,7 @@ public class CargarInventarioService {
     }
 
     public InventarioResponse ejecutar(CargarInventarioCommand command) {
+        inventarioRepository.bloquear();
         if (command.getTipoProducto() == TipoProducto.EXTRA_MEDIA
                 || command.getTipoProducto() == TipoProducto.AA_MEDIA) {
             throw new OperacionNoPermitidaException(

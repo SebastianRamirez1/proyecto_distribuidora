@@ -33,6 +33,7 @@ public class AnularVentaService {
     }
 
     public void ejecutar(Long ventaId) {
+        inventarioRepository.bloquear();
         // 1. Buscar la venta
         Venta venta = ventaRepository
                 .findById(ventaId)
