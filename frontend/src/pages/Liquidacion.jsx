@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { obtenerHojaLiquidacion } from '../api/hojaLiquidacionApi'
+import { fechasHojaLiquidacion, obtenerHojaLiquidacion } from '../api/hojaLiquidacionApi'
 import { obtenerEstadoJornadas } from '../api/jornadasApi'
 import BancoDia from '../components/BancoDia'
 import CarroRuta from '../components/CarroRuta'
@@ -9,6 +9,7 @@ import LiquidacionInventario from '../components/LiquidacionInventario'
 import { Paso, ResumenPasos } from '../components/PasosLiquidacion'
 import RetirosDelDia from '../components/RetirosDelDia'
 import Alert from '../components/ui/Alert'
+import Button from '../components/ui/Button'
 import Spinner from '../components/ui/Spinner'
 import { armarPasos, pasoActual } from '../utils/pasosLiquidacion'
 
@@ -19,7 +20,10 @@ const fmtFecha = (fecha) =>
     month: 'long',
   })
 
-/** Liquidación del día, paso a paso: del carro de la ruta a la hoja con su total. */
+/**
+ * Liquidación del día, paso a paso: del carro de la ruta a la hoja con su total. También deja ver
+ * la liquidación de días anteriores (solo consulta).
+ */
 export default function Liquidacion() {
   const [jornadas, setJornadas] = useState(null)
   const [fecha, setFecha] = useState(null)
@@ -29,15 +33,27 @@ export default function Liquidacion() {
   const bloqueGuardado = () => setVersion((v) => v + 1)
   // Estado de la hoja: de aquí sale qué pasos están listos
   const [hoja, setHoja] = useState(null)
+  // Días con hoja guardada, para ver liquidaciones anteriores
+  const [guardadas, setGuardadas] = useState([])
 
   useEffect(() => {
-    obtenerEstadoJornadas()
-      .then((j) => {
+    Promise.all([obtenerEstadoJornadas(), fechasHojaLiquidacion().catch(() => [])])
+      .then(([j, f]) => {
         setJornadas(j)
-        setFecha(j?.abierta?.fecha)
+        setGuardadas(f)
+        // Sin jornada abierta, se muestra la última liquidación
+        setFecha(j?.abierta?.fecha ?? j?.enCierre?.fecha ?? f[0] ?? null)
       })
       .catch((e) => setError(e.message))
   }, [])
+
+  // Al guardar una hoja, la lista de días guardados se actualiza
+  useEffect(() => {
+    if (version === 0) return
+    fechasHojaLiquidacion()
+      .then(setGuardadas)
+      .catch(() => {})
+  }, [version])
 
   useEffect(() => {
     if (!fecha) return undefined
@@ -51,13 +67,16 @@ export default function Liquidacion() {
   }, [fecha, version])
 
   const hojas = [jornadas?.abierta, jornadas?.enCierre].filter(Boolean)
+  const editables = hojas.map((h) => h.fecha)
+  const anteriores = guardadas.filter((f) => !editables.includes(f))
+  const soloConsulta = fecha != null && !editables.includes(fecha)
   const pasos = armarPasos(hoja?.fecha === fecha ? hoja : null)
   const actual = pasoActual(pasos)
   const bloques = {
     1: <CarroRuta fecha={fecha} onCambio={bloqueGuardado} />,
     2: <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} version={version} />,
     3: <CierreRuta fecha={fecha} onGuardado={bloqueGuardado} />,
-    4: <RetirosDelDia fecha={fecha} onCambio={bloqueGuardado} />,
+    4: <RetirosDelDia fecha={fecha} onCambio={bloqueGuardado} editable={!soloConsulta} />,
     5: <BancoDia fecha={fecha} onGuardado={bloqueGuardado} version={version} />,
     6: <HojaLiquidacion fecha={fecha} version={version} onGuardado={bloqueGuardado} />,
   }
@@ -69,6 +88,39 @@ export default function Liquidacion() {
         {fecha && <p className="text-slate-500 text-sm mt-1 capitalize">{fmtFecha(fecha)}</p>}
       </div>
       <Alert type="error" message={error} onClose={() => setError('')} />
+      {anteriores.length > 0 && (
+        <div className="mb-4 max-w-xs">
+          <label htmlFor="liquidacion-dia" className="label">
+            Ver un día anterior
+          </label>
+          <select
+            id="liquidacion-dia"
+            className="input"
+            value={soloConsulta ? fecha : ''}
+            onChange={(e) => e.target.value && setFecha(e.target.value)}
+          >
+            <option value="">Elige un día…</option>
+            {anteriores.map((f) => (
+              <option key={f} value={f}>
+                {fmtFecha(f)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {soloConsulta && (
+        <div className="flex flex-wrap items-center gap-3 mb-4">
+          <Alert
+            type="info"
+            message="Estás viendo un día ya cerrado: es solo para consultar, no se puede cambiar."
+          />
+          {editables.length > 0 && (
+            <Button variant="secondary" onClick={() => setFecha(editables[0])}>
+              Volver a la hoja actual
+            </Button>
+          )}
+        </div>
+      )}
       {hojas.length > 1 && (
         <div role="group" aria-label="Hoja a liquidar" className="flex flex-wrap gap-2 mb-4">
           {hojas.map((h) => (

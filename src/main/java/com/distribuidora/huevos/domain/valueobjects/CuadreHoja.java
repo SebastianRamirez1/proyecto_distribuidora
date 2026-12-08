@@ -2,8 +2,10 @@ package com.distribuidora.huevos.domain.valueobjects;
 
 import com.distribuidora.huevos.domain.entities.LiquidacionInventario;
 import com.distribuidora.huevos.domain.entities.MovimientoMayorista;
+import com.distribuidora.huevos.domain.entities.MovimientoProveedor;
 import com.distribuidora.huevos.domain.enums.MotivoCambio;
 import com.distribuidora.huevos.domain.enums.TipoMovimientoMayorista;
+import com.distribuidora.huevos.domain.enums.TipoMovimientoProveedor;
 import com.distribuidora.huevos.domain.enums.TipoProducto;
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -13,7 +15,8 @@ import java.util.Map;
 
 /**
  * Explica la diferencia entre la hoja de hoy y la anterior. Lo esperado es lo que ya está registrado
- * en la app (retiros, gastos, ganancia en ventas a mayoristas); lo que queda sin explicar es el
+ * en la app (retiros, gastos, ganancia en ventas a mayoristas, huevo fiado que llegó y abonos a
+ * proveedores desde el banco; la deuda con proveedores va aparte, no en la hoja); lo que queda sin explicar es el
  * descuadre de verdad. Las pistas dicen dónde buscarlo.
  *
  * @param explicado efecto de cada motivo en el total (negativo: lo baja)
@@ -39,6 +42,7 @@ public record CuadreHoja(Map<MotivoCambio, Dinero> explicado, List<Pista> pistas
      * @param retiros lo que el dueño sacó en el día
      * @param gastos gastos de la caja de la bodega en el día
      * @param movimientosMayoristas movimientos de mayoristas del día (solo cuentan las ventas)
+     * @param movimientosProveedores movimientos de proveedores del día (cargos y pagos desde el banco)
      * @param inventario liquidación del inventario del día; sin ella no hay precio para la ganancia de
      *     mayoristas ni pistas
      */
@@ -46,11 +50,25 @@ public record CuadreHoja(Map<MotivoCambio, Dinero> explicado, List<Pista> pistas
             Dinero retiros,
             Dinero gastos,
             List<MovimientoMayorista> movimientosMayoristas,
+            List<MovimientoProveedor> movimientosProveedores,
             LiquidacionInventario inventario) {
         Map<MotivoCambio, Dinero> explicado = new EnumMap<>(MotivoCambio.class);
         explicado.put(MotivoCambio.RETIROS, Dinero.cero().restar(retiros));
         explicado.put(MotivoCambio.GASTOS, Dinero.cero().restar(gastos));
         explicado.put(MotivoCambio.GANANCIA_MAYORISTAS, gananciaMayoristas(movimientosMayoristas, inventario));
+        explicado.put(
+                MotivoCambio.CARGOS_PROVEEDORES,
+                movimientosProveedores.stream()
+                        .filter(m -> m.getTipo() == TipoMovimientoProveedor.CARGO)
+                        .map(MovimientoProveedor::getMonto)
+                        .reduce(Dinero.cero(), Dinero::sumar));
+        explicado.put(
+                MotivoCambio.ABONOS_PROVEEDORES,
+                Dinero.cero()
+                        .restar(movimientosProveedores.stream()
+                                .filter(m -> m.getTipo() == TipoMovimientoProveedor.PAGO && m.isDesdeBanco())
+                                .map(MovimientoProveedor::getMonto)
+                                .reduce(Dinero.cero(), Dinero::sumar)));
         return new CuadreHoja(explicado, inventario == null ? List.of() : pistas(inventario));
     }
 

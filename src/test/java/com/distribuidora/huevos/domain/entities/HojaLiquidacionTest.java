@@ -71,31 +71,6 @@ class HojaLiquidacionTest {
     }
 
     @Test
-    void loQueSeLeDebeALosProveedoresRestaDelTotal() {
-        Map<ConceptoHoja, Dinero> m = montos();
-        m.put(ConceptoHoja.PROVEEDORES, pesos(-25_000_000));
-        assertThat(HojaLiquidacion.crear(null, HOY, m).total()).isEqualTo(pesos(126_800_000));
-    }
-
-    @Test
-    void unRenglonQueLaHojaAnteriorNoTeniaNoEsDescuadre() {
-        // La hoja de ayer se guardó antes de existir el renglón de proveedores
-        HojaLiquidacion ayer = new HojaLiquidacion(1L, HOY.minusDays(1), montos(), null);
-        Map<ConceptoHoja, Dinero> m = montos();
-        m.put(ConceptoHoja.PROVEEDORES, pesos(-25_000_000));
-        HojaLiquidacion hoy = HojaLiquidacion.crear(null, HOY, m);
-
-        assertThat(ayer.getRenglones()).doesNotContain(ConceptoHoja.PROVEEDORES);
-        assertThat(hoy.diferenciaCon(ayer)).isEqualTo(pesos(0));
-
-        // Desde que las dos hojas lo tienen, sí cuenta
-        Map<ConceptoHoja, Dinero> m2 = montos();
-        m2.put(ConceptoHoja.PROVEEDORES, pesos(-26_000_000));
-        HojaLiquidacion manana = HojaLiquidacion.crear(null, HOY.plusDays(1), m2);
-        assertThat(manana.diferenciaCon(hoy)).isEqualTo(pesos(-1_000_000));
-    }
-
-    @Test
     void laMenudaNoCuentaParaSaberSiQuedoDesactualizada() {
         HojaLiquidacion guardada = HojaLiquidacion.crear(null, HOY, montos());
 

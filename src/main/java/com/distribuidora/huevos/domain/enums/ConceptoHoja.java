@@ -1,7 +1,7 @@
 package com.distribuidora.huevos.domain.enums;
 
 /**
- * Renglones de la hoja de liquidación del día. Todos suman al total (lo que se debe va en negativo). {@code manual}: se cuenta a
+ * Renglones de la hoja de liquidación del día. Todos suman al total. {@code manual}: se cuenta a
  * mano y se escribe (la menuda); los demás salen de lo que ya está registrado en la app.
  */
 public enum ConceptoHoja {
@@ -17,8 +17,6 @@ public enum ConceptoHoja {
     REGUERO(true),
     /** Lo que deben entre todos los mayoristas. */
     MAYORISTAS(false),
-    /** Lo que se les debe a los proveedores (carros de huevo…). Resta: se guarda en negativo. */
-    PROVEEDORES(false),
     /** Saldo final de la hoja de banco del día. */
     BANCO(false);
 

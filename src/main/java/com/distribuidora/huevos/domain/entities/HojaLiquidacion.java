@@ -7,9 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Hoja de liquidación de una jornada: suma fiados, inventario, menuda, mayoristas y banco. El total
@@ -21,9 +19,6 @@ public class HojaLiquidacion {
     private final Long id;
     private final LocalDate fecha;
     private final Map<ConceptoHoja, Dinero> montos;
-    /** Renglones que trae la hoja. Una hoja guardada antes de existir un renglón no lo tiene. */
-    private final Set<ConceptoHoja> renglones;
-
     private final LocalDateTime guardadaEn;
 
     public HojaLiquidacion(Long id, LocalDate fecha, Map<ConceptoHoja, Dinero> montos, LocalDateTime guardadaEn) {
@@ -34,9 +29,6 @@ public class HojaLiquidacion {
             copia.put(c, montos.getOrDefault(c, Dinero.cero()));
         }
         this.montos = Collections.unmodifiableMap(copia);
-        this.renglones = montos.isEmpty()
-                ? Collections.emptySet()
-                : Collections.unmodifiableSet(EnumSet.copyOf(montos.keySet()));
         this.guardadaEn = guardadaEn;
     }
 
@@ -66,21 +58,9 @@ public class HojaLiquidacion {
         return montos.values().stream().reduce(Dinero.cero(), Dinero::sumar);
     }
 
-    /**
-     * Diferencia con el total de la hoja anterior (positiva: hoy hay más). Solo cuenta los renglones
-     * que también tenía la anterior: un renglón nuevo en la app no es un descuadre el día en que
-     * aparece.
-     */
+    /** Diferencia con el total de la hoja anterior (positiva: hoy hay más). */
     public Dinero diferenciaCon(HojaLiquidacion anterior) {
-        return totalComparableCon(anterior).restar(anterior.total());
-    }
-
-    /** Total de hoy solo con los renglones que también tenía {@code anterior}. */
-    public Dinero totalComparableCon(HojaLiquidacion anterior) {
-        return montos.entrySet().stream()
-                .filter(e -> anterior.renglones.contains(e.getKey()))
-                .map(Map.Entry::getValue)
-                .reduce(Dinero.cero(), Dinero::sumar);
+        return total().restar(anterior.total());
     }
 
     /**
@@ -106,10 +86,6 @@ public class HojaLiquidacion {
 
     public Map<ConceptoHoja, Dinero> getMontos() {
         return montos;
-    }
-
-    public Set<ConceptoHoja> getRenglones() {
-        return renglones;
     }
 
     public LocalDateTime getGuardadaEn() {

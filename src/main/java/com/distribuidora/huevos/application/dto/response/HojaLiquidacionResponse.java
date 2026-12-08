@@ -61,8 +61,7 @@ public record HojaLiquidacionResponse(
     /** Canastas contadas de más (positivo) o de menos (negativo) y su valor. */
     public record Pista(TipoProducto tipo, double canastas, BigDecimal valor) {}
 
-    /** {@code renglones}: los que tenía esa hoja; solo esos cuentan al comparar con ella. */
-    public record Anterior(LocalDate fecha, BigDecimal total, List<ConceptoHoja> renglones) {}
+    public record Anterior(LocalDate fecha, BigDecimal total) {}
 
     public static HojaLiquidacionResponse de(
             HojaLiquidacion hoja,
@@ -90,12 +89,7 @@ public record HojaLiquidacionResponse(
                 pendientes,
                 anterior == null
                         ? null
-                        : new Anterior(
-                                anterior.getFecha(),
-                                anterior.total().getValor(),
-                                Arrays.stream(ConceptoHoja.values())
-                                        .filter(anterior.getRenglones()::contains)
-                                        .toList()),
+                        : new Anterior(anterior.getFecha(), anterior.total().getValor()),
                 diferencia == null ? null : diferencia.getValor(),
                 cuadre.explicado().entrySet().stream()
                         .filter(e -> e.getValue().getValor().signum() != 0)

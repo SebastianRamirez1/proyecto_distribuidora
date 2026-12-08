@@ -8,6 +8,7 @@ import com.distribuidora.huevos.infrastructure.persistence.entity.HojaLiquidacio
 import com.distribuidora.huevos.infrastructure.persistence.repository.HojaLiquidacionJpaRepository;
 import java.time.LocalDate;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -39,6 +40,11 @@ public class HojaLiquidacionRepositoryImpl implements HojaLiquidacionRepository 
     @Override
     public Optional<HojaLiquidacion> findUltimaAntesDe(LocalDate fecha) {
         return jpaRepository.findFirstByFechaBeforeOrderByFechaDesc(fecha).map(this::toDomain);
+    }
+
+    @Override
+    public List<LocalDate> findFechas() {
+        return jpaRepository.findFechas();
     }
 
     private HojaLiquidacion toDomain(HojaLiquidacionJpaEntity e) {

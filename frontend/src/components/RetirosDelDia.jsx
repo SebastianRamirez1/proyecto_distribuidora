@@ -13,8 +13,9 @@ const ORIGENES = { EFECTIVO: '💵 Efectivo del día', BANCO: '🏦 Banco' }
  * Dinero que el dueño saca en la jornada, para él o para pagar otras cosas. Resta en la hoja de
  * banco, no cambia la ganancia y la hoja de liquidación no lo cuenta como descuadre.
  * `onCambio` se llama tras registrar o eliminar, para recargar el banco y la hoja.
+ * `editable` en falso (un día ya cerrado): solo se consultan.
  */
-export default function RetirosDelDia({ fecha, onCambio }) {
+export default function RetirosDelDia({ fecha, onCambio, editable = true }) {
   const [retiros, setRetiros] = useState([])
   const [origen, setOrigen] = useState('EFECTIVO')
   const [concepto, setConcepto] = useState('')
@@ -85,38 +86,40 @@ export default function RetirosDelDia({ fecha, onCambio }) {
           Plata que el dueño saca, para él o para pagar otras cosas. Resta en el banco y no cuenta
           como descuadre en la hoja.
         </p>
-        <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-2 mb-2">
-          <div className="w-48">
-            <Select label="Sale de" value={origen} onChange={(e) => setOrigen(e.target.value)}>
-              {Object.entries(ORIGENES).map(([valor, texto]) => (
-                <option key={valor} value={valor}>
-                  {texto}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex-1 min-w-40">
-            <Input
-              label="Concepto"
-              placeholder="Retiro del dueño, pago arriendo…"
-              maxLength={100}
-              value={concepto}
-              onChange={(e) => setConcepto(e.target.value)}
-            />
-          </div>
-          <div className="w-36">
-            <Input
-              label="Monto"
-              inputMode="numeric"
-              placeholder="200.000"
-              value={monto}
-              onChange={(e) => setMonto(e.target.value)}
-            />
-          </div>
-          <Button type="submit" loading={guardando} className="mb-3">
-            Agregar
-          </Button>
-        </form>
+        {editable && (
+          <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-2 mb-2">
+            <div className="w-48">
+              <Select label="Sale de" value={origen} onChange={(e) => setOrigen(e.target.value)}>
+                {Object.entries(ORIGENES).map(([valor, texto]) => (
+                  <option key={valor} value={valor}>
+                    {texto}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="flex-1 min-w-40">
+              <Input
+                label="Concepto"
+                placeholder="Retiro del dueño, pago arriendo…"
+                maxLength={100}
+                value={concepto}
+                onChange={(e) => setConcepto(e.target.value)}
+              />
+            </div>
+            <div className="w-36">
+              <Input
+                label="Monto"
+                inputMode="numeric"
+                placeholder="200.000"
+                value={monto}
+                onChange={(e) => setMonto(e.target.value)}
+              />
+            </div>
+            <Button type="submit" loading={guardando} className="mb-3">
+              Agregar
+            </Button>
+          </form>
+        )}
         {retiros.length === 0 ? (
           <p className="text-slate-500 text-sm text-center py-3">Sin retiros este día</p>
         ) : (
@@ -129,14 +132,16 @@ export default function RetirosDelDia({ fecha, onCambio }) {
                 </span>
                 <span className="flex items-center gap-2 shrink-0">
                   <span className="font-semibold text-slate-800">{fmt(r.monto)}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleEliminar(r)}
-                    aria-label={`Eliminar retiro ${r.concepto}`}
-                    className="min-w-11 min-h-11 rounded-lg text-red-600 hover:bg-red-50"
-                  >
-                    <span aria-hidden="true">✕</span>
-                  </button>
+                  {editable && (
+                    <button
+                      type="button"
+                      onClick={() => handleEliminar(r)}
+                      aria-label={`Eliminar retiro ${r.concepto}`}
+                      className="min-w-11 min-h-11 rounded-lg text-red-600 hover:bg-red-50"
+                    >
+                      <span aria-hidden="true">✕</span>
+                    </button>
+                  )}
                 </span>
               </li>
             ))}

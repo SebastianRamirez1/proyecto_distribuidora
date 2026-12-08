@@ -2,7 +2,8 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Liquidacion from './Liquidacion'
 import { armarPasos } from '../utils/pasosLiquidacion'
-import { obtenerHojaLiquidacion } from '../api/hojaLiquidacionApi'
+import userEvent from '@testing-library/user-event'
+import { fechasHojaLiquidacion, obtenerHojaLiquidacion } from '../api/hojaLiquidacionApi'
 
 vi.mock('../api/jornadasApi', () => ({
   obtenerEstadoJornadas: vi.fn().mockResolvedValue({
@@ -10,7 +11,10 @@ vi.mock('../api/jornadasApi', () => ({
     enCierre: null,
   }),
 }))
-vi.mock('../api/hojaLiquidacionApi', () => ({ obtenerHojaLiquidacion: vi.fn() }))
+vi.mock('../api/hojaLiquidacionApi', () => ({
+  obtenerHojaLiquidacion: vi.fn(),
+  fechasHojaLiquidacion: vi.fn(),
+}))
 // Los bloques tienen sus propios tests: aquí solo importa el orden y el estado de los pasos
 const { bloque } = vi.hoisted(() => ({
   bloque: (nombre) =>
@@ -59,7 +63,29 @@ describe('armarPasos', () => {
 })
 
 describe('Liquidacion por pasos', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    fechasHojaLiquidacion.mockResolvedValue([])
+  })
+
+  it('deja ver la liquidación de un día anterior, solo para consultar', async () => {
+    fechasHojaLiquidacion.mockResolvedValue(['2026-12-07', '2026-12-05', '2026-12-04'])
+    obtenerHojaLiquidacion.mockImplementation((f) => Promise.resolve(hoja({ fecha: f })))
+    render(<Liquidacion />)
+
+    const selector = await screen.findByLabelText('Ver un día anterior')
+    // La hoja de hoy no está en la lista: ya se está viendo
+    expect(
+      within(selector).queryByRole('option', { name: /7 de diciembre/ }),
+    ).not.toBeInTheDocument()
+    await userEvent.selectOptions(selector, '2026-12-05')
+
+    expect(obtenerHojaLiquidacion).toHaveBeenCalledWith('2026-12-05')
+    expect(screen.getByText(/Estás viendo un día ya cerrado/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Volver a la hoja actual' }))
+    expect(screen.queryByText(/Estás viendo un día ya cerrado/)).not.toBeInTheDocument()
+    expect(selector).toHaveValue('')
+  })
 
   it('muestra los pasos en orden y señala el siguiente que falta', async () => {
     obtenerHojaLiquidacion.mockResolvedValue(hoja({ pendientes: ['FIADOS_RUTA', 'BANCO'] }))
