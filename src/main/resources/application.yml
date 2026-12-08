@@ -30,6 +30,9 @@ spring:
 
 server:
   port: 8080
+  # La IP del cliente la resuelve Tomcat: solo cree X-Forwarded-For si viene de un proxy de la red
+  # interna (Caddy en Docker). Un cliente de internet no puede inventarse otra IP.
+  forward-headers-strategy: native
 
 app:
   username: ${APP_USERNAME:admin}
@@ -142,6 +145,9 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # La IP del cliente la resuelve Tomcat: solo cree X-Forwarded-For si viene de un proxy de la red
+  # interna (Caddy en Docker). Un cliente de internet no puede inventarse otra IP.
+  forward-headers-strategy: native
   compression:
     enabled: true
     mime-types: application/json,application/problem+json,application/xml,text/html,text/css,application/javascript
