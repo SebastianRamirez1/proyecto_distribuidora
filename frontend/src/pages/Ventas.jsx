@@ -296,6 +296,8 @@ export default function Ventas() {
       setModalCerrar(false)
       setSuccess('Hoja anterior cerrada definitivamente')
     } catch (e) {
+      // Se cierra el modal para que el aviso (p. ej. «guarda la hoja de liquidación») quede a la vista
+      setModalCerrar(false)
       setError(e.response?.data?.mensaje || e.message)
     } finally {
       setCerrando(false)
@@ -950,7 +952,8 @@ export default function Ventas() {
               . Ya no se podrán registrar ventas en esa hoja.
             </p>
             <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-600 mb-5">
-              ✅ Usá este botón cuando hayas terminado todas las ventas rezagadas de esa hoja.
+              ✅ Usa este botón cuando hayas terminado las ventas rezagadas y guardado la hoja de
+              liquidación de ese día (con la ruta, el inventario y el banco).
             </div>
             <div className="flex gap-3">
               <button
