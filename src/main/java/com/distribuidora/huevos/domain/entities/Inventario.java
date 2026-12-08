@@ -4,6 +4,7 @@ import com.distribuidora.huevos.domain.enums.TipoProducto;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.StockInsuficienteException;
 import com.distribuidora.huevos.domain.valueobjects.Cantidad;
+import java.math.BigDecimal;
 
 public class Inventario {
 
@@ -105,8 +106,10 @@ public class Inventario {
     }
 
     private static boolean esMultiploDeMedia(double v) {
-        return Math.abs(v * 2 - Math.rint(v * 2)) < 1e-9;
+        return Double.isFinite(v) && BigDecimal.valueOf(v).remainder(MEDIA).signum() == 0;
     }
+
+    private static final BigDecimal MEDIA = new BigDecimal("0.5");
 
     public Long getId() {
         return id;
