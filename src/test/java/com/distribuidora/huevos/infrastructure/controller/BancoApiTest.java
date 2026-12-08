@@ -67,6 +67,22 @@ class BancoApiTest {
         throw new AssertionError("Falta el concepto " + concepto);
     }
 
+    /** Lo que se les debe hoy a los proveedores activos. */
+    private BigDecimal deudaProveedores() throws Exception {
+        BigDecimal deuda = BigDecimal.ZERO;
+        for (JsonNode p : leer(mvc.perform(get("/api/proveedores").header("Authorization", token)))) {
+            if (p.get("activo").asBoolean()) {
+                deuda = deuda.add(p.get("saldo").decimalValue());
+            }
+        }
+        return deuda;
+    }
+
+    /** El abono automático: el saldo positivo, hasta lo que se debe. */
+    private static BigDecimal abonoEsperado(BigDecimal saldo, BigDecimal deuda) {
+        return saldo.signum() <= 0 ? BigDecimal.ZERO : saldo.min(deuda);
+    }
+
     @Test
     void calculaGuardaYDetectaCambios() throws Exception {
         String fecha = leer(mvc.perform(get("/api/jornadas/activa").header("Authorization", token)))
@@ -105,12 +121,19 @@ class BancoApiTest {
         // La primera hoja necesita el saldo inicial
         enviar(put("/api/banco?fecha=" + fecha), "{}").andExpect(status().isConflict());
         enviar(put("/api/banco?fecha=" + fecha), "{\"saldoInicial\":-1}").andExpect(status().isBadRequest());
+        // Al guardar, el saldo positivo se abona solo a las deudas con proveedores
+        BigDecimal deuda = deudaProveedores();
+        BigDecimal sinAbono = despues.get("saldoFinal").decimalValue().add(new BigDecimal("1000000"));
+        BigDecimal abono = abonoEsperado(sinAbono, deuda);
         JsonNode guardado = leer(enviar(put("/api/banco?fecha=" + fecha), "{\"saldoInicial\":1000000}")
                 .andExpect(status().isOk()));
         assertThat(guardado.get("guardado").asBoolean()).isTrue();
         assertThat(guardado.get("saldoAnterior").decimalValue()).isEqualByComparingTo("1000000");
-        assertThat(guardado.get("saldoFinal").decimalValue())
-                .isEqualByComparingTo(despues.get("saldoFinal").decimalValue().add(new BigDecimal("1000000")));
+        assertThat(abono).isPositive();
+        assertThat(guardado.get("saldoFinal").decimalValue()).isEqualByComparingTo(sinAbono.subtract(abono));
+        assertThat(monto(guardado, "PAGOS_PROVEEDORES"))
+                .isEqualByComparingTo(monto(despues, "PAGOS_PROVEEDORES").add(abono));
+        assertThat(deudaProveedores()).isEqualByComparingTo(deuda.subtract(abono));
 
         // Un abono posterior deja la hoja desactualizada hasta volver a guardar
         enviar(post("/api/mayoristas/" + mayorista + "/abonos"), "{\"monto\":10000,\"medioPago\":\"EFECTIVO\"}")
@@ -119,8 +142,11 @@ class BancoApiTest {
         JsonNode recalculado =
                 leer(enviar(put("/api/banco?fecha=" + fecha), "{}").andExpect(status().isOk()));
         assertThat(recalculado.get("saldoAnterior").decimalValue()).isEqualByComparingTo("1000000");
-        assertThat(recalculado.get("saldoFinal").decimalValue())
-                .isEqualByComparingTo(guardado.get("saldoFinal").decimalValue().add(new BigDecimal("10000")));
+        // Los abonos automáticos se rehacen: no se abona dos veces
+        BigDecimal sinAbono2 = sinAbono.add(new BigDecimal("10000"));
+        BigDecimal abono2 = abonoEsperado(sinAbono2, deuda);
+        assertThat(recalculado.get("saldoFinal").decimalValue()).isEqualByComparingTo(sinAbono2.subtract(abono2));
+        assertThat(deudaProveedores()).isEqualByComparingTo(deuda.subtract(abono2));
         assertThat(banco(fecha).get("desactualizado").asBoolean()).isFalse();
 
         // El día siguiente arrastra el saldo final
