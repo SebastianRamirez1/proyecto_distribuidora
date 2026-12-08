@@ -11,15 +11,18 @@ public enum ConceptoHoja {
     FIADOS_RUTA(false),
     /** Valor del huevo a precio de liquidación, de la liquidación del inventario del día. */
     INVENTARIO(false),
-    /** C: monedas de 1.000 y 500 de los frascos, contadas. */
+    /** C: menuda contada, las bolsas aparte del cajón. */
     MENUDA_CONTADA(true),
     /**
-     * Monedas de 200, 100 y 50: no se cuentan, se estiman. Si no se escribe, se toma la de la hoja
-     * anterior.
+     * R: regueros contados: el tarro de monedas de 1.000 y 500, las bolsitas de la mesa para
+     * rellenar los tarros y el reguero que trae la ruta.
+     */
+    REGUERO(true),
+    /**
+     * R (estimado): el tarro de monedas de 200, 100 y 50. No se cuenta: si no se escribe, se toma el
+     * de la hoja anterior.
      */
     MENUDA_ESTIMADA(true),
-    /** R: regueros y bolsas de monedas de la mesa, de la bodega más el que trae la ruta. */
-    REGUERO(true),
     /** Lo que deben entre todos los mayoristas. */
     MAYORISTAS(false),
     /** Saldo final de la hoja de banco del día. */

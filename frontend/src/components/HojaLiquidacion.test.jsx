@@ -136,7 +136,7 @@ describe('HojaLiquidacion', () => {
     guardarHojaLiquidacion.mockResolvedValue({ ...conEstimada, guardada: true })
     render(<HojaLiquidacion fecha="2026-11-02" />)
 
-    const estimada = await screen.findByLabelText(/Monedas de \$200, \$100 y \$50/)
+    const estimada = await screen.findByLabelText(/Tarro de \$200, \$100 y \$50/)
     expect(estimada).toHaveValue('120.000')
     await userEvent.type(screen.getByLabelText(/Menuda contada/), '1.500.000')
     await userEvent.type(screen.getByLabelText(/Regueros/), '300.000')
@@ -162,7 +162,7 @@ describe('HojaLiquidacion', () => {
     await userEvent.type(await screen.findByLabelText(/Menuda contada/), '1.500.000')
     await userEvent.type(screen.getByLabelText(/Regueros/), '300.000')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar hoja de liquidación' }))
-    expect(screen.getByText(/las monedas pequeñas estimadas/)).toBeInTheDocument()
+    expect(screen.getByText(/el tarro de monedas pequeñas/)).toBeInTheDocument()
     expect(guardarHojaLiquidacion).not.toHaveBeenCalled()
   })
 

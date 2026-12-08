@@ -10,9 +10,9 @@ const CONCEPTOS = {
   FIADOS_BODEGA: 'Fiados bodega',
   FIADOS_RUTA: 'Fiados ruta',
   INVENTARIO: 'Inventario a precio de liquidación',
-  MENUDA_CONTADA: 'C · Menuda contada ($1.000 y $500)',
-  MENUDA_ESTIMADA: 'Monedas de $200, $100 y $50 (estimado)',
-  REGUERO: 'R · Regueros y bolsas de la mesa',
+  MENUDA_CONTADA: 'C · Menuda contada (bolsas del cajón)',
+  REGUERO: 'R · Regueros: tarro de $1.000 y $500 y bolsitas de la mesa',
+  MENUDA_ESTIMADA: 'R · Tarro de $200, $100 y $50 (estimado)',
   MAYORISTAS: 'Mayoristas',
   BANCO: 'Banco',
 }
@@ -49,8 +49,8 @@ const fmtFechaCorta = (fecha) =>
   new Date(fecha + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })
 
 /**
- * Menuda guardada para los inputs. Sin guardar, C y R vacíos (se cuentan cada día) y las monedas
- * pequeñas con lo de la hoja anterior (no se cuentan: se estiman).
+ * Menuda guardada para los inputs. Sin guardar, C y R vacíos (se cuentan cada día) y el tarro de
+ * monedas pequeñas con lo de la hoja anterior (no se cuenta: se estima).
  */
 const aFormulario = (d) => {
   const monto = (c) => d.lineas.find((l) => l.concepto === c)?.monto
@@ -120,7 +120,7 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
     setExito('')
     if (!menudaCompleta) {
       setError(
-        'Escribe la menuda contada (C), las monedas pequeñas estimadas y los regueros (R), aunque sean cero',
+        'Escribe la menuda contada (C), los regueros (R) y el tarro de monedas pequeñas, aunque sean cero',
       )
       return
     }
@@ -171,7 +171,7 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
           {guardada
             ? 'Hoja guardada. Puedes corregirla mientras la jornada siga abierta.'
             : editable
-              ? 'Se arma con los bloques de arriba. Solo escribe la menuda: las monedas de $1.000 y $500 (C) y los regueros con las bolsas de la mesa (R). Las monedas pequeñas se estiman.'
+              ? 'Se arma con los bloques de arriba. Solo escribe la menuda contada del cajón (C) y los regueros (R): el tarro de $1.000 y $500 y las bolsitas de la mesa. El tarro de monedas pequeñas se estima.'
               : 'No se guardó la hoja de este día.'}
         </p>
         <form onSubmit={guardar}>
@@ -186,7 +186,7 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
                         {CONCEPTOS[l.concepto]}
                         {l.concepto === 'MENUDA_ESTIMADA' && (
                           <span className="block text-xs text-slate-500">
-                            No se cuentan: va la de la hoja anterior. Corrígela si cambió mucho.
+                            No se cuenta: va el de la hoja anterior. Corrígelo si cambió mucho.
                           </span>
                         )}
                         {l.concepto === 'REGUERO' && datos.regueroRuta != null && (
