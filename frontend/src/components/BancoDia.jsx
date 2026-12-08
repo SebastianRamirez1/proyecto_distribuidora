@@ -14,7 +14,7 @@ const CONCEPTOS = {
   TRANSFERENCIAS_BODEGA: 'Transferencias bodega',
   TRANSFERENCIAS_RUTA: 'Transferencias ruta',
   TRANSFERENCIAS_MAYORISTAS: 'Transferencias mayoristas',
-  PAGOS_PROVEEDORES: 'Pagos a proveedores desde el banco (incluye los abonos automáticos)',
+  PAGOS_PROVEEDORES: 'Pagos a proveedores desde el banco',
   RETIROS_EFECTIVO: 'Retiros y pagos del efectivo',
   RETIROS_BANCO: 'Retiros y pagos desde el banco',
 }
@@ -98,7 +98,7 @@ export default function BancoDia({ fecha, onGuardado, version }) {
           {guardado
             ? 'Banco guardado. Su saldo final es el saldo anterior del día siguiente.'
             : editable
-              ? 'Calculado con lo registrado hoy. Guárdalo al final del día, después del cierre de la ruta. Al guardarlo, el saldo que quede se abona solo a las deudas con proveedores.'
+              ? 'Calculado con lo registrado hoy. Guárdalo al final del día, después del cierre de la ruta. Para abonar a un proveedor, regístralo en Proveedores como pago «Del banco».'
               : 'No se guardó el banco de este día.'}
         </p>
         <form onSubmit={guardar}>
