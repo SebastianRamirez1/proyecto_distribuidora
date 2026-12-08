@@ -6,9 +6,6 @@ import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 
 /**
  * Un movimiento de la deuda con un proveedor, fechado con la jornada en que se registró.
@@ -17,9 +14,6 @@ import java.util.List;
  * día; si es falso se pagó con otro dinero y el banco no cambia.
  */
 public class MovimientoProveedor {
-
-    /** Descripción de los abonos que la app hace sola con el saldo positivo del banco. */
-    public static final String ABONO_AUTOMATICO = "Abono automático con el saldo del banco";
 
     private final Long id;
     private final Long proveedorId;
@@ -56,34 +50,6 @@ public class MovimientoProveedor {
     public static MovimientoProveedor pago(
             Long proveedorId, LocalDate fecha, Dinero monto, boolean desdeBanco, String descripcion) {
         return crear(proveedorId, fecha, TipoMovimientoProveedor.PAGO, monto, desdeBanco, descripcion);
-    }
-
-    /**
-     * Abonos automáticos con el saldo positivo del banco: se paga primero a los proveedores más
-     * antiguos (menor id), cada uno hasta lo que se le debe, mientras alcance el saldo.
-     */
-    public static List<MovimientoProveedor> abonosAutomaticos(
-            LocalDate fecha, Dinero disponible, List<Proveedor> proveedores) {
-        List<MovimientoProveedor> abonos = new ArrayList<>();
-        Dinero queda = disponible;
-        List<Proveedor> conDeuda = proveedores.stream()
-                .filter(p -> p.isActivo() && p.getSaldo().getValor().signum() > 0)
-                .sorted(Comparator.comparing(Proveedor::getId))
-                .toList();
-        for (Proveedor p : conDeuda) {
-            if (queda.getValor().signum() <= 0) {
-                break;
-            }
-            Dinero abono = p.getSaldo().esMayorQue(queda) ? queda : p.getSaldo();
-            abonos.add(pago(p.getId(), fecha, abono, true, ABONO_AUTOMATICO));
-            queda = queda.restar(abono);
-        }
-        return abonos;
-    }
-
-    /** {@code true} si es un abono que hizo la app sola con el saldo del banco. */
-    public boolean esAbonoAutomatico() {
-        return tipo == TipoMovimientoProveedor.PAGO && desdeBanco && ABONO_AUTOMATICO.equals(descripcion);
     }
 
     public static MovimientoProveedor saldoInicial(Long proveedorId, LocalDate fecha, Dinero monto) {
