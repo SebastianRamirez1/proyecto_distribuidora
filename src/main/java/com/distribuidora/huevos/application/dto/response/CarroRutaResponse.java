@@ -19,9 +19,12 @@ public record CarroRutaResponse(
             Long ubicacionId,
             TipoProducto tipoProducto,
             int cantidad,
+            boolean paraSiguiente,
             LocalDateTime registradoEn) {}
 
-    public record Resumen(TipoProducto tipoProducto, int cargado, int devuelto, int vendido) {}
+    /** {@code deAyer} ya está incluido en {@code cargado}. */
+    public record Resumen(
+            TipoProducto tipoProducto, int deAyer, int cargado, int devuelto, int vendido, int paraManana) {}
 
     public static CarroRutaResponse de(LocalDate fecha, boolean editable, CarroDelDia carro) {
         List<Movimiento> movimientos = carro.getMovimientos().stream()
@@ -29,13 +32,20 @@ public record CarroRutaResponse(
                 .toList();
         List<Resumen> resumen = Ubicacion.TIPOS.stream()
                 .sorted()
-                .map(t -> new Resumen(t, carro.cargado(t), carro.devuelto(t), carro.vendido(t)))
+                .map(t -> new Resumen(
+                        t, carro.deAyer(t), carro.cargado(t), carro.devuelto(t), carro.vendido(t), carro.paraManana(t)))
                 .toList();
         return new CarroRutaResponse(fecha, editable, movimientos, resumen);
     }
 
     private static Movimiento movimiento(MovimientoCarro m) {
         return new Movimiento(
-                m.getId(), m.getTipo(), m.getUbicacionId(), m.getTipoProducto(), m.getCantidad(), m.getRegistradoEn());
+                m.getId(),
+                m.getTipo(),
+                m.getUbicacionId(),
+                m.getTipoProducto(),
+                m.getCantidad(),
+                m.isParaSiguiente(),
+                m.getRegistradoEn());
     }
 }

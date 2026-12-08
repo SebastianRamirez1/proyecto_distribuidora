@@ -18,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Carro de la ruta: el huevo que se carga sale de la bodega principal o de una ubicación; el que
- * sobra vuelve a la bodega o a una ubicación. Lo que no vuelve se vendió en la ruta.
+ * sobra vuelve a la bodega o a una ubicación, o se queda en el carro para mañana. Lo que no vuelve se
+ * vendió en la ruta. Las cargas «para mañana» se hacen la noche anterior y empiezan el carro del día
+ * siguiente.
  */
 @Service
 @Transactional
@@ -48,11 +50,18 @@ public class CarroRutaService {
     public CarroRutaResponse registrar(LocalDate fecha, MovimientoCarroCommand command) {
         exigirEditable(fecha);
         MovimientoCarro mov = MovimientoCarro.nuevo(
-                fecha, command.tipo(), command.ubicacionId(), command.tipoProducto(), new Cantidad(command.cantidad()));
+                fecha,
+                command.tipo(),
+                command.ubicacionId(),
+                command.tipoProducto(),
+                new Cantidad(command.cantidad()),
+                command.paraSiguiente());
         if (!mov.esCarga()) {
             carroDe(fecha).validarDevolucion(mov.getTipoProducto(), mov.getCantidad());
         }
-        mover(mov, mov.esCarga());
+        if (mov.tocaBodega()) {
+            mover(mov, mov.esCarga());
+        }
         movimientoRepository.save(mov);
         return consultar(fecha);
     }
@@ -64,8 +73,14 @@ public class CarroRutaService {
                 .orElseThrow(() ->
                         new RecursoNoEncontradoException("Movimiento del carro no encontrado con ID: " + movimientoId));
         exigirEditable(mov.getFecha());
+        if (mov.isParaSiguiente() && movimientoRepository.existeDespuesDe(mov.getFecha())) {
+            throw new OperacionNoPermitidaException(
+                    "Ese huevo ya salió en la ruta del día siguiente: no se puede anular");
+        }
         carroDe(mov.getFecha()).validarAnulacion(mov);
-        mover(mov, !mov.esCarga());
+        if (mov.tocaBodega()) {
+            mover(mov, !mov.esCarga());
+        }
         movimientoRepository.deleteById(movimientoId);
         return consultar(mov.getFecha());
     }
@@ -96,7 +111,8 @@ public class CarroRutaService {
     }
 
     private CarroDelDia carroDe(LocalDate fecha) {
-        return new CarroDelDia(movimientoRepository.findByFecha(fecha));
+        return new CarroDelDia(
+                movimientoRepository.findParaSiguienteAntesDe(fecha), movimientoRepository.findByFecha(fecha));
     }
 
     private void exigirEditable(LocalDate fecha) {

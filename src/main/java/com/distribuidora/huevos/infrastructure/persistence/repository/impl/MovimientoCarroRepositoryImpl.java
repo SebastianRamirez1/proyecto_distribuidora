@@ -36,6 +36,21 @@ public class MovimientoCarroRepositoryImpl implements MovimientoCarroRepository 
     }
 
     @Override
+    public List<MovimientoCarro> findParaSiguienteAntesDe(LocalDate fecha) {
+        return jpaRepository
+                .findFirstByFechaLessThanOrderByFechaDesc(fecha)
+                .map(ultimo -> jpaRepository.findByFechaAndParaSiguienteTrueOrderByIdAsc(ultimo.getFecha()).stream()
+                        .map(this::toDomain)
+                        .toList())
+                .orElse(List.of());
+    }
+
+    @Override
+    public boolean existeDespuesDe(LocalDate fecha) {
+        return jpaRepository.existsByFechaGreaterThan(fecha);
+    }
+
+    @Override
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
     }
@@ -48,6 +63,7 @@ public class MovimientoCarroRepositoryImpl implements MovimientoCarroRepository 
         e.setUbicacionId(m.getUbicacionId());
         e.setTipoProducto(m.getTipoProducto());
         e.setCantidad(m.getCantidad());
+        e.setParaSiguiente(m.isParaSiguiente());
         e.setRegistradoEn(m.getRegistradoEn());
         return e;
     }
@@ -60,6 +76,7 @@ public class MovimientoCarroRepositoryImpl implements MovimientoCarroRepository 
                 e.getUbicacionId(),
                 e.getTipoProducto(),
                 e.getCantidad(),
+                e.isParaSiguiente(),
                 e.getRegistradoEn());
     }
 }

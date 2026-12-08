@@ -477,3 +477,8 @@ CREATE TABLE IF NOT EXISTS retiros (
     registrado_en  TIMESTAMP      NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_retiros_fecha ON retiros (fecha);
+
+-- Carro de la ruta: cargas «para mañana» (se cargan la noche anterior) y
+-- sobrante que se queda en el carro. Ese huevo pasa la noche en el carro y
+-- cuenta en el inventario del día en que se registra.
+ALTER TABLE movimientos_carro ADD COLUMN IF NOT EXISTS para_siguiente BOOLEAN NOT NULL DEFAULT FALSE;

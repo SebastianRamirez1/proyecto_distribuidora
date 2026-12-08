@@ -7,12 +7,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Bloque de inventario de la hoja. {@code guardada}: ya se guardó para esa fecha (si no, es una
  * propuesta con el stock actual y los precios de la última liquidación). {@code editable}: la
  * jornada sigue abierta o en cierre. {@code desactualizada}: el stock cambió desde que se guardó; las
- * líneas muestran el stock actual y hay que volver a contar y guardar.
+ * líneas muestran el stock actual y hay que volver a contar y guardar. {@code enCarro}: canastas que
+ * pasan la noche en el carro, ya sumadas en {@code ubicaciones}.
  */
 public record LiquidacionInventarioResponse(
         LocalDate fecha,
@@ -30,6 +32,7 @@ public record LiquidacionInventarioResponse(
             Double contado,
             Double diferencia,
             int ubicaciones,
+            int enCarro,
             double canastas,
             BigDecimal precioBase,
             BigDecimal valor) {}
@@ -37,7 +40,11 @@ public record LiquidacionInventarioResponse(
     public record Excepcion(TipoProducto tipo, double cantidad, BigDecimal precio, BigDecimal valor) {}
 
     public static LiquidacionInventarioResponse de(
-            LiquidacionInventario liq, boolean guardada, boolean editable, boolean desactualizada) {
+            LiquidacionInventario liq,
+            boolean guardada,
+            boolean editable,
+            boolean desactualizada,
+            Map<TipoProducto, Integer> enCarro) {
         List<Linea> lineas = LiquidacionInventario.TIPOS.stream()
                 .map(tipo -> {
                     LineaLiquidacion l = liq.linea(tipo);
@@ -47,6 +54,7 @@ public record LiquidacionInventarioResponse(
                             l.contado(),
                             l.diferencia(),
                             l.ubicaciones(),
+                            enCarro.getOrDefault(tipo, 0),
                             l.canastas(),
                             l.precioBase().getValor(),
                             liq.valor(tipo).getValor());

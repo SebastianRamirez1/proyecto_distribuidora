@@ -11,11 +11,20 @@ import Spinner from './ui/Spinner'
 const TIPOS = ['EXTRA', 'AA', 'A', 'B']
 const STOCK = { EXTRA: 'stockExtra', AA: 'stockAA', A: 'stockA', B: 'stockB' }
 const BODEGA = 'Bodega principal'
-const INICIAL = { tipo: 'CARGA', tipoProducto: 'AA', cantidad: '', ubicacionId: '' }
+const EN_CARRO = 'CARRO'
+const INICIAL = {
+  tipo: 'CARGA',
+  tipoProducto: 'AA',
+  cantidad: '',
+  ubicacionId: '',
+  paraManana: false,
+}
 
 /**
  * Carro de la ruta: el huevo que se carga sale de la bodega principal o de otra ubicación, y el
- * que sobra vuelve a la bodega o a otra ubicación. Lo que no vuelve se vendió en la ruta.
+ * que sobra vuelve a la bodega o a otra ubicación, o se queda en el carro para mañana. Lo que no
+ * vuelve se vendió en la ruta. Lo cargado para mañana (la noche anterior) empieza el carro del día
+ * siguiente.
  */
 export default function CarroRuta({ fecha, onCambio }) {
   const [carro, setCarro] = useState(null)
@@ -44,7 +53,8 @@ export default function CarroRuta({ fecha, onCambio }) {
     id == null ? BODEGA : (ubicaciones.find((u) => u.id === id)?.nombre ?? 'Ubicación')
   const activas = ubicaciones.filter((u) => u.activa)
   const carga = form.tipo === 'CARGA'
-  const conMovimiento = carro.resumen.filter((r) => r.cargado > 0)
+  const conMovimiento = carro.resumen.filter((r) => r.cargado > 0 || r.paraManana > 0)
+  const quedaEnCarro = !carga && form.ubicacionId === EN_CARRO
 
   /** Tras cada cambio se recargan el carro y el stock de las ubicaciones. */
   const aplicar = async (accion) => {
@@ -71,7 +81,9 @@ export default function CarroRuta({ fecha, onCambio }) {
       tipoProducto: form.tipoProducto,
       cantidad: Number(form.cantidad),
     }
-    if (form.ubicacionId) data.ubicacionId = Number(form.ubicacionId)
+    if (quedaEnCarro) data.paraSiguiente = true
+    else if (form.ubicacionId) data.ubicacionId = Number(form.ubicacionId)
+    if (carga && form.paraManana) data.paraSiguiente = true
     if (await aplicar(() => registrarEnCarroRuta(fecha, data))) {
       setForm((f) => ({ ...f, cantidad: '' }))
     }
@@ -90,8 +102,9 @@ export default function CarroRuta({ fecha, onCambio }) {
       <Card>
         <Alert type="error" message={error} onClose={() => setError('')} />
         <p className="text-sm text-slate-600 mb-3">
-          Lo que se carga sale del inventario; lo que sobra vuelve. Lo que no vuelve se vendió en la
-          ruta.
+          Lo que se carga sale del inventario; lo que sobra vuelve o se queda en el carro. Lo que no
+          vuelve se vendió en la ruta. Si el carro se carga la noche anterior, márcalo «para
+          mañana».
         </p>
 
         {conMovimiento.length > 0 ? (
@@ -103,6 +116,9 @@ export default function CarroRuta({ fecha, onCambio }) {
                   Tipo
                 </th>
                 <th scope="col" className="py-1 text-right">
+                  De ayer
+                </th>
+                <th scope="col" className="py-1 text-right">
                   Cargado
                 </th>
                 <th scope="col" className="py-1 text-right">
@@ -110,6 +126,9 @@ export default function CarroRuta({ fecha, onCambio }) {
                 </th>
                 <th scope="col" className="py-1 text-right">
                   Vendido en ruta
+                </th>
+                <th scope="col" className="py-1 text-right">
+                  Para mañana
                 </th>
               </tr>
             </thead>
@@ -119,9 +138,11 @@ export default function CarroRuta({ fecha, onCambio }) {
                   <th scope="row" className="py-1 text-left font-medium text-slate-700">
                     {r.tipoProducto}
                   </th>
+                  <td className="py-1 text-right text-slate-500">{r.deAyer}</td>
                   <td className="py-1 text-right">{r.cargado}</td>
                   <td className="py-1 text-right">{r.devuelto}</td>
                   <td className="py-1 text-right font-semibold text-slate-800">{r.vendido}</td>
+                  <td className="py-1 text-right text-amber-700">{r.paraManana}</td>
                 </tr>
               ))}
             </tbody>
@@ -131,15 +152,27 @@ export default function CarroRuta({ fecha, onCambio }) {
         )}
 
         {carro.editable && (
-          <form onSubmit={registrar} className="grid gap-x-3 sm:grid-cols-2 xl:grid-cols-5">
+          <form onSubmit={registrar} className="grid gap-x-3 sm:grid-cols-2 xl:grid-cols-6">
             <Select
               label="Movimiento"
               value={form.tipo}
-              onChange={(e) => setForm((f) => ({ ...f, tipo: e.target.value }))}
+              onChange={(e) => setForm((f) => ({ ...f, tipo: e.target.value, ubicacionId: '' }))}
             >
               <option value="CARGA">Cargar al carro</option>
               <option value="DEVOLUCION">Devolver sobrante</option>
             </Select>
+            {carga && (
+              <Select
+                label="Para la ruta de"
+                value={form.paraManana ? 'MANANA' : 'HOY'}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, paraManana: e.target.value === 'MANANA' }))
+                }
+              >
+                <option value="HOY">Hoy</option>
+                <option value="MANANA">Mañana (se carga hoy)</option>
+              </Select>
+            )}
             <Select
               label="Tipo de huevo"
               value={form.tipoProducto}
@@ -166,6 +199,7 @@ export default function CarroRuta({ fecha, onCambio }) {
               onChange={(e) => setForm((f) => ({ ...f, ubicacionId: e.target.value }))}
             >
               <option value="">🏠 {BODEGA}</option>
+              {!carga && <option value={EN_CARRO}>🚚 Se queda en el carro para mañana</option>}
               {activas.map((u) => (
                 <option key={u.id} value={u.id}>
                   📦 {u.nombre}
@@ -184,10 +218,14 @@ export default function CarroRuta({ fecha, onCambio }) {
         {carro.movimientos.length > 0 && (
           <ul className="mt-2 divide-y divide-slate-100 border-t border-slate-200">
             {carro.movimientos.map((m) => {
-              const texto =
-                m.tipo === 'CARGA'
-                  ? `Cargó ${m.cantidad} ${m.tipoProducto} desde ${nombreDe(m.ubicacionId)}`
-                  : `Devolvió ${m.cantidad} ${m.tipoProducto} a ${nombreDe(m.ubicacionId)}`
+              let texto
+              if (m.tipo === 'CARGA') {
+                texto = `Cargó ${m.cantidad} ${m.tipoProducto}${m.paraSiguiente ? ' para mañana' : ''} desde ${nombreDe(m.ubicacionId)}`
+              } else if (m.paraSiguiente) {
+                texto = `Dejó ${m.cantidad} ${m.tipoProducto} en el carro para mañana`
+              } else {
+                texto = `Devolvió ${m.cantidad} ${m.tipoProducto} a ${nombreDe(m.ubicacionId)}`
+              }
               return (
                 <li key={m.id} className="flex items-center justify-between gap-2 py-1 text-sm">
                   <span className="text-slate-700">{texto}</span>
