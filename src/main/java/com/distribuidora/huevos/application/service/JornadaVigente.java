@@ -44,6 +44,14 @@ public class JornadaVigente {
         return jornada.getFecha();
     }
 
+    /**
+     * «Hoy» para las pantallas de consulta: la fecha de la jornada abierta (después de liquidar ya es
+     * la del día siguiente) o, si no hay ninguna, la del calendario. No crea jornadas.
+     */
+    public LocalDate hoy() {
+        return jornadaRepository.findActiva().map(Jornada::getFecha).orElseGet(LocalDate::now);
+    }
+
     /** Verdadero si la jornada de esa fecha sigue abierta o en cierre. */
     public boolean admiteCambios(LocalDate fecha) {
         return jornadaRepository
