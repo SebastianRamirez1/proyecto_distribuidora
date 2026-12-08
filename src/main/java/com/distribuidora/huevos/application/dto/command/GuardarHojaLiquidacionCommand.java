@@ -12,6 +12,11 @@ public record GuardarHojaLiquidacionCommand(
         @Digits(integer = 12, fraction = 2, message = "La menuda contada admite hasta 12 enteros y 2 decimales")
         BigDecimal menudaContada,
 
+        /** Monedas de 200, 100 y 50 (estimadas). Nulo: se usa la de la hoja anterior. */
+        @DecimalMin(value = "0", message = "Las monedas estimadas no pueden ser negativas")
+        @Digits(integer = 12, fraction = 2, message = "Las monedas estimadas admiten hasta 12 enteros y 2 decimales")
+        BigDecimal menudaEstimada,
+
         @NotNull(message = "Escribe los regueros (R), aunque sean cero")
         @DecimalMin(value = "0", message = "Los regueros no pueden ser negativos")
         @Digits(integer = 12, fraction = 2, message = "Los regueros admiten hasta 12 enteros y 2 decimales")

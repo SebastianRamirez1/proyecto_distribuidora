@@ -10,8 +10,9 @@ const CONCEPTOS = {
   FIADOS_BODEGA: 'Fiados bodega',
   FIADOS_RUTA: 'Fiados ruta',
   INVENTARIO: 'Inventario a precio de liquidación',
-  MENUDA_CONTADA: 'C · Menuda contada',
-  REGUERO: 'R · Regueros',
+  MENUDA_CONTADA: 'C · Menuda contada ($1.000 y $500)',
+  MENUDA_ESTIMADA: 'Monedas de $200, $100 y $50 (estimado)',
+  REGUERO: 'R · Regueros y bolsas de la mesa',
   MAYORISTAS: 'Mayoristas',
   BANCO: 'Banco',
 }
@@ -22,7 +23,11 @@ const PENDIENTES = {
   BANCO: 'el banco del día',
 }
 
-const CAMPO = { MENUDA_CONTADA: 'menudaContada', REGUERO: 'reguero' }
+const CAMPO = {
+  MENUDA_CONTADA: 'menudaContada',
+  MENUDA_ESTIMADA: 'menudaEstimada',
+  REGUERO: 'reguero',
+}
 
 // Lo que la app ya sabe que cambia el total (no es descuadre)
 const MOTIVOS = {
@@ -43,12 +48,23 @@ const textoPista = (p) =>
 const fmtFechaCorta = (fecha) =>
   new Date(fecha + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })
 
-/** Menuda guardada para los inputs; sin guardar, vacía (se cuenta cada día). */
+/**
+ * Menuda guardada para los inputs. Sin guardar, C y R vacíos (se cuentan cada día) y las monedas
+ * pequeñas con lo de la hoja anterior (no se cuentan: se estiman).
+ */
 const aFormulario = (d) => {
   const monto = (c) => d.lineas.find((l) => l.concepto === c)?.monto
   return d.guardada
-    ? { menudaContada: fmtMiles(monto('MENUDA_CONTADA')), reguero: fmtMiles(monto('REGUERO')) }
-    : { menudaContada: '', reguero: '' }
+    ? {
+        menudaContada: fmtMiles(monto('MENUDA_CONTADA')),
+        menudaEstimada: fmtMiles(monto('MENUDA_ESTIMADA') ?? 0),
+        reguero: fmtMiles(monto('REGUERO')),
+      }
+    : {
+        menudaContada: '',
+        menudaEstimada: d.menudaEstimadaSugerida != null ? fmtMiles(d.menudaEstimadaSugerida) : '',
+        reguero: '',
+      }
 }
 
 /**
@@ -92,20 +108,27 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
   const sinExplicar = diferencia == null ? null : diferencia - esperado
   const descuadre = sinExplicar != null && Math.abs(sinExplicar) > Number(datos.umbral)
   const pistas = datos.pistas ?? []
-  const menudaCompleta = form.menudaContada !== '' && form.reguero !== ''
+  const pideEstimada = datos.lineas.some((l) => l.concepto === 'MENUDA_ESTIMADA')
+  const menudaCompleta =
+    form.menudaContada !== '' &&
+    form.reguero !== '' &&
+    (!pideEstimada || form.menudaEstimada !== '')
 
   const guardar = async (e) => {
     e.preventDefault()
     setError('')
     setExito('')
     if (!menudaCompleta) {
-      setError('Escribe la menuda contada (C) y los regueros (R), aunque sean cero')
+      setError(
+        'Escribe la menuda contada (C), las monedas pequeñas estimadas y los regueros (R), aunque sean cero',
+      )
       return
     }
     setGuardando(true)
     try {
       const d = await guardarHojaLiquidacion(fecha, {
         menudaContada: parsePrecio(form.menudaContada),
+        ...(pideEstimada ? { menudaEstimada: parsePrecio(form.menudaEstimada) } : {}),
         reguero: parsePrecio(form.reguero),
       })
       setDatos(d)
@@ -148,7 +171,7 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
           {guardada
             ? 'Hoja guardada. Puedes corregirla mientras la jornada siga abierta.'
             : editable
-              ? 'Se arma con los bloques de arriba. Solo escribe la menuda contada (C) y los regueros (R).'
+              ? 'Se arma con los bloques de arriba. Solo escribe la menuda: las monedas de $1.000 y $500 (C) y los regueros con las bolsas de la mesa (R). Las monedas pequeñas se estiman.'
               : 'No se guardó la hoja de este día.'}
         </p>
         <form onSubmit={guardar}>
@@ -161,6 +184,11 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
                     {l.manual ? (
                       <label htmlFor={`hoja-${l.concepto}`}>
                         {CONCEPTOS[l.concepto]}
+                        {l.concepto === 'MENUDA_ESTIMADA' && (
+                          <span className="block text-xs text-slate-500">
+                            No se cuentan: va la de la hoja anterior. Corrígela si cambió mucho.
+                          </span>
+                        )}
                         {l.concepto === 'REGUERO' && datos.regueroRuta != null && (
                           <span className="block text-xs text-slate-500">
                             Incluye el de la ruta: {fmt(datos.regueroRuta)}

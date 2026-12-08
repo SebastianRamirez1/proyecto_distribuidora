@@ -130,9 +130,23 @@ class HojaLiquidacionApiTest {
                 .andExpect(status().isOk()));
         assertThat(fechas.toString()).contains(fecha);
 
+        // Las monedas de 200, 100 y 50 se escriben una vez; si no se escriben, se arrastran
+        JsonNode conEstimadas = leer(enviar(
+                        put("/api/hoja-liquidacion?fecha=" + fecha),
+                        "{\"menudaContada\":1500000,\"menudaEstimada\":120000,\"reguero\":300000}")
+                .andExpect(status().isOk()));
+        assertThat(monto(conEstimadas, "MENUDA_ESTIMADA")).isEqualByComparingTo("120000");
+        enviar(
+                        put("/api/hoja-liquidacion?fecha=" + fecha),
+                        "{\"menudaContada\":1500000,\"menudaEstimada\":-1,\"reguero\":0}")
+                .andExpect(status().isBadRequest());
+        recalculada = conEstimadas;
+
         // El día siguiente se compara con esta hoja: sin inventario ni menuda, el descuadre es grande
         JsonNode manana = hoja("2099-01-01");
         assertThat(manana.get("anterior").get("fecha").asText()).isEqualTo(fecha);
+        // Al otro día se proponen las mismas monedas estimadas
+        assertThat(manana.get("menudaEstimadaSugerida").decimalValue()).isEqualByComparingTo("120000");
         assertThat(manana.get("diferencia").decimalValue())
                 .isEqualByComparingTo(manana.get("total")
                         .decimalValue()
