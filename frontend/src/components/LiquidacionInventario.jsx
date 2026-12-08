@@ -13,13 +13,21 @@ const fmtCan = (n) =>
 
 const aNumero = (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.')))
 
-/** Convierte la respuesta del servidor en el estado editable del formulario. */
+/** Canastas con precio especial de un tipo. */
+const especialesDe = (excepciones, tipo) =>
+  excepciones.filter((e) => e.tipo === tipo).reduce((a, e) => a + (aNumero(e.cantidad) || 0), 0)
+
+/**
+ * Convierte la respuesta del servidor en el estado editable del formulario. El servidor guarda el
+ * total contado; en el formulario se escribe solo lo de precio normal (total − especiales).
+ */
 const aFormulario = (d) => ({
   lineas: Object.fromEntries(
     d.lineas.map((l) => [
       l.tipo,
       {
-        contado: l.contado ?? '',
+        contado:
+          l.contado == null ? '' : Math.max(0, l.contado - especialesDe(d.excepciones, l.tipo)),
         precio: l.precioBase ? fmtMiles(l.precioBase) : '',
       },
     ]),
@@ -63,13 +71,15 @@ export default function LiquidacionInventario({ fecha, onGuardado, version = 0 }
 
   const editable = datos.editable
 
-  // Cálculo en vivo, igual que el servidor: excepciones a su precio, el resto al precio normal
+  // Cálculo en vivo, igual que el servidor: excepciones a su precio, el resto al precio normal.
+  // Lo contado a precio normal más las canastas con precio especial es el total contado.
   const filas = datos.lineas.map((l) => {
-    const contado = aNumero(form.lineas[l.tipo].contado)
+    const especiales = form.excepciones.filter((e) => e.tipo === l.tipo)
+    const canEspeciales = especialesDe(form.excepciones, l.tipo)
+    const normal = aNumero(form.lineas[l.tipo].contado)
+    const contado = normal == null ? null : normal + canEspeciales
     const bodega = contado ?? l.sistema
     const canastas = bodega + l.ubicaciones
-    const especiales = form.excepciones.filter((e) => e.tipo === l.tipo)
-    const canEspeciales = especiales.reduce((a, e) => a + (aNumero(e.cantidad) || 0), 0)
     const valorEspecial = especiales.reduce(
       (a, e) => a + (aNumero(e.cantidad) || 0) * parsePrecio(e.precio),
       0,
@@ -77,7 +87,7 @@ export default function LiquidacionInventario({ fecha, onGuardado, version = 0 }
     const precio = parsePrecio(form.lineas[l.tipo].precio)
     return {
       ...l,
-      contadoForm: contado,
+      contadoTotal: contado,
       diferencia: contado == null ? null : contado - l.sistema,
       canastas,
       canEspeciales,
@@ -118,7 +128,7 @@ export default function LiquidacionInventario({ fecha, onGuardado, version = 0 }
       const d = await guardarLiquidacionInventario(fecha, {
         lineas: TIPOS.map((tipo) => ({
           tipo,
-          contado: aNumero(form.lineas[tipo].contado),
+          contado: filas.find((f) => f.tipo === tipo).contadoTotal,
           precioBase: parsePrecio(form.lineas[tipo].precio),
         })),
         excepciones: form.excepciones
@@ -177,7 +187,7 @@ export default function LiquidacionInventario({ fecha, onGuardado, version = 0 }
                     App (bodega)
                   </th>
                   <th scope="col" className="px-2 py-2 text-right">
-                    Contado
+                    Contado a precio normal
                   </th>
                   <th scope="col" className="px-2 py-2 text-right">
                     Diferencia
@@ -209,12 +219,17 @@ export default function LiquidacionInventario({ fecha, onGuardado, version = 0 }
                         min="0"
                         step="0.5"
                         disabled={!editable}
-                        aria-label={`Canastas ${f.tipo} contadas en la bodega`}
-                        placeholder={fmtCan(f.sistema)}
+                        aria-label={`Canastas ${f.tipo} contadas en la bodega a precio normal`}
+                        placeholder={fmtCan(Math.max(0, f.sistema - f.canEspeciales))}
                         value={form.lineas[f.tipo].contado}
                         onChange={(e) => setLinea(f.tipo, 'contado', e.target.value)}
                         className="input w-24 text-right"
                       />
+                      {f.canEspeciales > 0 && f.contadoTotal != null && (
+                        <span className="block text-xs text-slate-500 mt-1">
+                          + {fmtCan(f.canEspeciales)} especiales = {fmtCan(f.contadoTotal)}
+                        </span>
+                      )}
                     </td>
                     <td
                       className={`px-2 py-2 text-right font-semibold ${
@@ -261,10 +276,11 @@ export default function LiquidacionInventario({ fecha, onGuardado, version = 0 }
 
           <fieldset className="mt-4">
             <legend className="text-sm font-semibold text-slate-700 mb-1">
-              Precios especiales (otra carga, otro precio)
+              Canastas de otro precio (otra carga)
             </legend>
             <p className="text-xs text-slate-500 mb-2">
-              Esas canastas se valoran a su precio; el resto del tipo, al precio normal.
+              Se suman a lo contado a precio normal y se valoran a su precio. Ej.: 200 EXTRA a
+              precio normal + 35 a otro precio = 235 contadas.
             </p>
             {form.excepciones.map((x, i) => (
               <div key={i} className="flex flex-wrap items-center gap-2 mb-2">
