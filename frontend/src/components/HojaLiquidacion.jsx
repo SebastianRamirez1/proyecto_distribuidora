@@ -13,6 +13,7 @@ const CONCEPTOS = {
   MENUDA_CONTADA: 'C · Menuda contada',
   REGUERO: 'R · Regueros',
   MAYORISTAS: 'Mayoristas',
+  PROVEEDORES: 'Deudas a proveedores (resta)',
   BANCO: 'Banco',
 }
 
@@ -36,7 +37,7 @@ const aFormulario = (d) => {
 }
 
 /**
- * Hoja de liquidación del día: fiados + inventario + menuda + mayoristas + banco. El total se
+ * Hoja de liquidación del día: fiados + inventario + menuda + mayoristas − proveedores + banco. El total se
  * compara con la hoja anterior; si la diferencia es grande, algo quedó mal registrado o contado.
  *
  * `version` cambia cuando otro bloque de la página se guarda, para recargar los totales.
@@ -70,7 +71,12 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
   const total = datos.lineas.reduce((a, l) => a + valor(l), 0)
   // Lo que el dueño retiró baja el total pero no es descuadre: se suma de vuelta al comparar
   const retiros = Number(datos.retiros ?? 0)
-  const diferencia = anterior ? total + retiros - Number(anterior.total) : null
+  // Solo se compara con los renglones que también tenía la hoja anterior: uno nuevo en la app no es
+  // descuadre el día en que aparece
+  const enAnterior = (l) => !anterior?.renglones || anterior.renglones.includes(l.concepto)
+  const nuevos = anterior ? datos.lineas.filter((l) => !enAnterior(l)) : []
+  const comparable = datos.lineas.filter(enAnterior).reduce((a, l) => a + valor(l), 0)
+  const diferencia = anterior ? comparable + retiros - Number(anterior.total) : null
   const descuadre = diferencia != null && Math.abs(diferencia) > Number(datos.umbral)
   const menudaCompleta = form.menudaContada !== '' && form.reguero !== ''
 
@@ -190,6 +196,14 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
                     </th>
                     <td className="pt-2 text-right text-slate-600">{fmt(anterior.total)}</td>
                   </tr>
+                  {nuevos.map((l) => (
+                    <tr key={`nuevo-${l.concepto}`}>
+                      <th scope="row" className="pt-1 text-left font-normal text-slate-600">
+                        {`${CONCEPTOS[l.concepto] ?? l.concepto}: renglón nuevo, la hoja anterior no lo tenía (no cuenta en la diferencia)`}
+                      </th>
+                      <td className="pt-1 text-right text-slate-600">{fmt(valor(l))}</td>
+                    </tr>
+                  ))}
                   {retiros > 0 && (
                     <tr>
                       <th scope="row" className="pt-1 text-left font-normal text-slate-600">
