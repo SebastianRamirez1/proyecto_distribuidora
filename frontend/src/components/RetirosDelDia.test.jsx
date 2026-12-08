@@ -61,4 +61,13 @@ describe('RetirosDelDia', () => {
     )
     expect(eliminarRetiro).toHaveBeenCalledWith(3)
   })
+
+  it('en un día cerrado solo se consultan: sin formulario ni botón de eliminar', async () => {
+    retirosPorFecha.mockResolvedValue([ARRIENDO])
+    render(<RetirosDelDia fecha={FECHA} editable={false} />)
+
+    expect(await screen.findByText(ARRIENDO.concepto)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Agregar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Eliminar retiro/ })).not.toBeInTheDocument()
+  })
 })

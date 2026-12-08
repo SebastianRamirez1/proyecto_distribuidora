@@ -125,20 +125,14 @@ class HojaLiquidacionApiTest {
         assertThat(monto(recalculada, "MAYORISTAS"))
                 .isEqualByComparingTo(monto(guardada, "MAYORISTAS").subtract(new BigDecimal("10000")));
 
-        // Lo que se les debe a los proveedores resta en la hoja
-        BigDecimal proveedores = monto(hoja(fecha), "PROVEEDORES");
-        enviar(post("/api/proveedores"), "{\"nombre\":\"Proveedor Hoja Prueba\",\"saldoInicial\":700000}")
-                .andExpect(status().isCreated());
-        assertThat(hoja(fecha).get("desactualizada").asBoolean()).isTrue();
-        recalculada =
-                leer(enviar(put("/api/hoja-liquidacion?fecha=" + fecha), menuda).andExpect(status().isOk()));
-        assertThat(monto(recalculada, "PROVEEDORES"))
-                .isEqualByComparingTo(proveedores.subtract(new BigDecimal("700000")));
+        // Aparece en la lista de días guardados, para verla después
+        JsonNode fechas = leer(mvc.perform(get("/api/hoja-liquidacion/fechas").header("Authorization", token))
+                .andExpect(status().isOk()));
+        assertThat(fechas.toString()).contains(fecha);
 
         // El día siguiente se compara con esta hoja: sin inventario ni menuda, el descuadre es grande
         JsonNode manana = hoja("2099-01-01");
         assertThat(manana.get("anterior").get("fecha").asText()).isEqualTo(fecha);
-        assertThat(manana.get("anterior").get("renglones").toString()).contains("PROVEEDORES");
         assertThat(manana.get("diferencia").decimalValue())
                 .isEqualByComparingTo(manana.get("total")
                         .decimalValue()

@@ -13,5 +13,12 @@ public enum MotivoCambio {
      * Ventas a mayoristas: la deuda sube al precio acordado y el inventario baja a precio de
      * liquidación; la diferencia sube el total.
      */
-    GANANCIA_MAYORISTAS
+    GANANCIA_MAYORISTAS,
+    /**
+     * Huevo que llegó fiado (cargos a proveedores): sube el inventario y la deuda va aparte, fuera
+     * de la hoja.
+     */
+    CARGOS_PROVEEDORES,
+    /** Abonos a la deuda con proveedores desde el banco: bajan el banco. */
+    ABONOS_PROVEEDORES
 }

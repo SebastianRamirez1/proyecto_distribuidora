@@ -486,3 +486,8 @@ ALTER TABLE movimientos_carro ADD COLUMN IF NOT EXISTS para_siguiente BOOLEAN NO
 -- Ventas a mayoristas que salen de otra ubicación (bodega de otro lugar)
 -- en vez de la bodega principal. NULL = bodega principal.
 ALTER TABLE movimientos_mayorista ADD COLUMN IF NOT EXISTS ubicacion_id BIGINT REFERENCES ubicaciones(id);
+
+-- Las deudas a proveedores no van en la hoja de liquidación (se llevan aparte y
+-- se abonan desde el banco). Quita ese renglón de las hojas que alcanzaron a
+-- guardarlo. Idempotente.
+DELETE FROM hoja_liquidacion_linea WHERE concepto = 'PROVEEDORES';

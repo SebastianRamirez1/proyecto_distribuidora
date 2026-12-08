@@ -8,7 +8,6 @@ import com.distribuidora.huevos.domain.entities.Credito;
 import com.distribuidora.huevos.domain.entities.HojaLiquidacion;
 import com.distribuidora.huevos.domain.entities.LiquidacionInventario;
 import com.distribuidora.huevos.domain.entities.Mayorista;
-import com.distribuidora.huevos.domain.entities.Proveedor;
 import com.distribuidora.huevos.domain.enums.ConceptoBanco;
 import com.distribuidora.huevos.domain.enums.ConceptoHoja;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
@@ -19,7 +18,7 @@ import com.distribuidora.huevos.domain.repositories.HojaLiquidacionRepository;
 import com.distribuidora.huevos.domain.repositories.LiquidacionInventarioRepository;
 import com.distribuidora.huevos.domain.repositories.MayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
-import com.distribuidora.huevos.domain.repositories.ProveedorRepository;
+import com.distribuidora.huevos.domain.repositories.MovimientoProveedorRepository;
 import com.distribuidora.huevos.domain.valueobjects.CuadreHoja;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.math.BigDecimal;
@@ -40,7 +39,6 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>Fiados de la bodega: lo que deben hoy los deudores de la app.
  *   <li>Fiados de la ruta, inventario y banco: de su bloque guardado ese día.
  *   <li>Mayoristas: lo que deben hoy entre todos.
- *   <li>Proveedores: lo que se les debe hoy (resta).
  *   <li>Menuda (C y R): la escribe el usuario.
  * </ul>
  */
@@ -54,8 +52,8 @@ public class HojaLiquidacionService {
     private final LiquidacionInventarioRepository liquidacionRepository;
     private final MayoristaRepository mayoristaRepository;
     private final BancoDiaRepository bancoRepository;
-    private final ProveedorRepository proveedorRepository;
     private final MovimientoMayoristaRepository movimientoMayoristaRepository;
+    private final MovimientoProveedorRepository movimientoProveedorRepository;
     private final GenerarReporteCajaService reporteCaja;
     private final LiquidacionInventarioService liquidacionInventario;
     private final BancoDiaService bancoDia;
@@ -68,8 +66,8 @@ public class HojaLiquidacionService {
             LiquidacionInventarioRepository liquidacionRepository,
             MayoristaRepository mayoristaRepository,
             BancoDiaRepository bancoRepository,
-            ProveedorRepository proveedorRepository,
             MovimientoMayoristaRepository movimientoMayoristaRepository,
+            MovimientoProveedorRepository movimientoProveedorRepository,
             GenerarReporteCajaService reporteCaja,
             LiquidacionInventarioService liquidacionInventario,
             BancoDiaService bancoDia,
@@ -80,8 +78,8 @@ public class HojaLiquidacionService {
         this.liquidacionRepository = liquidacionRepository;
         this.mayoristaRepository = mayoristaRepository;
         this.bancoRepository = bancoRepository;
-        this.proveedorRepository = proveedorRepository;
         this.movimientoMayoristaRepository = movimientoMayoristaRepository;
+        this.movimientoProveedorRepository = movimientoProveedorRepository;
         this.reporteCaja = reporteCaja;
         this.liquidacionInventario = liquidacionInventario;
         this.bancoDia = bancoDia;
@@ -122,6 +120,12 @@ public class HojaLiquidacionService {
                 calculo.retiros(),
                 cuadre(fecha, calculo),
                 revisar);
+    }
+
+    /** Días con hoja guardada, del más reciente al más antiguo: para ver liquidaciones anteriores. */
+    @Transactional(readOnly = true)
+    public List<LocalDate> fechasGuardadas() {
+        return hojaRepository.findFechas();
     }
 
     public HojaLiquidacionResponse guardar(LocalDate fecha, GuardarHojaLiquidacionCommand command) {
@@ -183,14 +187,6 @@ public class HojaLiquidacionService {
                 ConceptoHoja.MAYORISTAS,
                 mayoristaRepository.findAll().stream().map(Mayorista::getSaldo).reduce(Dinero.cero(), Dinero::sumar));
 
-        // Lo que se les debe a los proveedores resta del total
-        montos.put(
-                ConceptoHoja.PROVEEDORES,
-                Dinero.cero()
-                        .restar(proveedorRepository.findAll().stream()
-                                .map(Proveedor::getSaldo)
-                                .reduce(Dinero.cero(), Dinero::sumar)));
-
         Optional<BancoDia> banco = bancoRepository.findByFecha(fecha);
         montos.put(ConceptoHoja.BANCO, banco.map(BancoDia::saldoFinal).orElse(Dinero.cero()));
         if (banco.isEmpty()) {
@@ -204,13 +200,17 @@ public class HojaLiquidacionService {
         return new Calculo(montos, List.copyOf(pendientes), regueroRuta, retiros);
     }
 
-    /** Lo que explica el cambio del total: retiros, gastos de la caja y ventas a mayoristas. */
+    /**
+     * Lo que explica el cambio del total: retiros, gastos de la caja, ventas a mayoristas, huevo fiado
+     * que llegó y abonos a proveedores desde el banco.
+     */
     private CuadreHoja cuadre(LocalDate fecha, Calculo calculo) {
         return CuadreHoja.calcular(
                 calculo.retiros(),
                 Dinero.de(Optional.ofNullable(reporteCaja.ejecutar(fecha).getTotalGastos())
                         .orElse(BigDecimal.ZERO)),
                 movimientoMayoristaRepository.findByFecha(fecha),
+                movimientoProveedorRepository.findByFecha(fecha),
                 liquidacionRepository.findByFecha(fecha).orElse(null));
     }
 
