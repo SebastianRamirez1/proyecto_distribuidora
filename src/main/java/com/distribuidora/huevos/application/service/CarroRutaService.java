@@ -48,6 +48,7 @@ public class CarroRutaService {
     }
 
     public CarroRutaResponse registrar(LocalDate fecha, MovimientoCarroCommand command) {
+        inventarioRepository.bloquear();
         exigirEditable(fecha);
         MovimientoCarro mov = MovimientoCarro.nuevo(
                 fecha,
@@ -68,6 +69,7 @@ public class CarroRutaService {
 
     /** Anula una carga o devolución de una jornada abierta o en cierre, deshaciendo su efecto. */
     public CarroRutaResponse anular(Long movimientoId) {
+        inventarioRepository.bloquear();
         MovimientoCarro mov = movimientoRepository
                 .findById(movimientoId)
                 .orElseThrow(() ->

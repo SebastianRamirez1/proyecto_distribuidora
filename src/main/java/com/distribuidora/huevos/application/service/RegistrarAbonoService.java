@@ -8,6 +8,7 @@ import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.AbonoRepository;
 import com.distribuidora.huevos.domain.repositories.CajaRepository;
 import com.distribuidora.huevos.domain.repositories.CreditoRepository;
+import com.distribuidora.huevos.domain.repositories.InventarioRepository;
 import com.distribuidora.huevos.domain.repositories.JornadaRepository;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.time.LocalDate;
@@ -22,19 +23,24 @@ public class RegistrarAbonoService {
     private final CajaRepository cajaRepository;
     private final AbonoRepository abonoRepository;
     private final JornadaRepository jornadaRepository;
+    private final InventarioRepository inventarioRepository;
 
     public RegistrarAbonoService(
             CreditoRepository creditoRepository,
             CajaRepository cajaRepository,
             AbonoRepository abonoRepository,
-            JornadaRepository jornadaRepository) {
+            JornadaRepository jornadaRepository,
+            InventarioRepository inventarioRepository) {
         this.creditoRepository = creditoRepository;
         this.cajaRepository = cajaRepository;
         this.abonoRepository = abonoRepository;
         this.jornadaRepository = jornadaRepository;
+        this.inventarioRepository = inventarioRepository;
     }
 
     public void ejecutar(RegistrarAbonoCommand command) {
+        // Mismo bloqueo que las ventas: dos abonos a la vez no pueden pasar del saldo ni pisar la caja
+        inventarioRepository.bloquear();
         Credito credito = creditoRepository
                 .findByClienteId(command.getClienteId())
                 .orElseThrow(() -> new RecursoNoEncontradoException(

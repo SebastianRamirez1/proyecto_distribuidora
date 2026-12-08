@@ -26,6 +26,7 @@ public class StockPorOrigen {
     }
 
     public void sacar(Long ubicacionId, TipoProducto tipo, Cantidad cantidad) {
+        inventarioRepository.bloquear();
         if (ubicacionId == null) {
             Inventario bodega = inventarioRepository.findUnico();
             bodega.descontar(tipo, cantidad);
@@ -38,6 +39,7 @@ public class StockPorOrigen {
     }
 
     public void devolver(Long ubicacionId, TipoProducto tipo, Cantidad cantidad) {
+        inventarioRepository.bloquear();
         if (ubicacionId == null) {
             Inventario bodega = inventarioRepository.findUnico();
             bodega.agregar(tipo, cantidad);

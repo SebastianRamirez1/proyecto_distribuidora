@@ -58,6 +58,7 @@ public class RegistrarVentaService {
     }
 
     public VentaResponse ejecutar(RegistrarVentaCommand command) {
+        inventarioRepository.bloquear();
         PrecioPublico precioPublico = precioPublicoRepository.findCurrent();
         PrecioCosto precioCosto = precioCostoRepository.findCurrent();
         Cantidad cantidad = new Cantidad(command.getCantidad());

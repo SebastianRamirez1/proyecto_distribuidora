@@ -27,6 +27,14 @@ public class InventarioRepositoryImpl implements InventarioRepository {
     }
 
     @Override
+    public void bloquear() {
+        jpaRepository
+                .findTopByOrderByIdAsc()
+                .orElseThrow(() -> new IllegalStateException(
+                        "No existe registro de inventario. Verifique que schema.sql se haya ejecutado."));
+    }
+
+    @Override
     public Inventario save(Inventario inventario) {
         return mapper.toDomain(jpaRepository.save(mapper.toJpa(inventario)));
     }

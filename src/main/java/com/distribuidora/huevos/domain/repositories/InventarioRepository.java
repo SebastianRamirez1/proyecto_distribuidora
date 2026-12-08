@@ -8,4 +8,11 @@ public interface InventarioRepository {
     Inventario findUnico();
 
     Inventario save(Inventario inventario);
+
+    /**
+     * Bloquea la fila del inventario hasta que termine la transacción. Toda operación que mueve huevo
+     * (bodega u otras ubicaciones) o la caja del día lo llama primero: así dos ventas a la vez se
+     * atienden una detrás de otra y ninguna lee un stock o una caja que la otra ya cambió.
+     */
+    void bloquear();
 }

@@ -16,6 +16,7 @@ import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.AbonoRepository;
 import com.distribuidora.huevos.domain.repositories.CajaRepository;
 import com.distribuidora.huevos.domain.repositories.CreditoRepository;
+import com.distribuidora.huevos.domain.repositories.InventarioRepository;
 import com.distribuidora.huevos.domain.repositories.JornadaRepository;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.math.BigDecimal;
@@ -44,6 +45,9 @@ class RegistrarAbonoServiceTest {
 
     @Mock
     private JornadaRepository jornadaRepository;
+
+    @Mock
+    private InventarioRepository inventarioRepository;
 
     @InjectMocks
     private RegistrarAbonoService service;
