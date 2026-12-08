@@ -3,7 +3,6 @@ package com.distribuidora.huevos.domain.entities;
 import com.distribuidora.huevos.domain.enums.ConceptoHoja;
 import com.distribuidora.huevos.domain.exceptions.PrecioInvalidoException;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -18,9 +17,6 @@ import java.util.Set;
  * grande indica un error de registro o de conteo que hay que revisar.
  */
 public class HojaLiquidacion {
-
-    /** Por encima de esta diferencia con la hoja anterior, la app avisa que no cuadra. */
-    public static final Dinero UMBRAL_DESCUADRE = Dinero.de(BigDecimal.valueOf(500_000));
 
     private final Long id;
     private final LocalDate fecha;
@@ -85,19 +81,6 @@ public class HojaLiquidacion {
                 .filter(e -> anterior.renglones.contains(e.getKey()))
                 .map(Map.Entry::getValue)
                 .reduce(Dinero.cero(), Dinero::sumar);
-    }
-
-    /**
-     * Diferencia con la hoja anterior sin contar los retiros del día: el dinero que el dueño sacó
-     * baja el total pero no es un descuadre.
-     */
-    public Dinero diferenciaCon(HojaLiquidacion anterior, Dinero retiros) {
-        return diferenciaCon(anterior).sumar(retiros);
-    }
-
-    /** {@code true} si la diferencia, hacia arriba o hacia abajo, pasa del umbral. */
-    public static boolean descuadreGrande(Dinero diferencia) {
-        return diferencia.getValor().abs().compareTo(UMBRAL_DESCUADRE.getValor()) > 0;
     }
 
     /**

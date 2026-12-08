@@ -18,7 +18,9 @@ import com.distribuidora.huevos.domain.repositories.CreditoRepository;
 import com.distribuidora.huevos.domain.repositories.HojaLiquidacionRepository;
 import com.distribuidora.huevos.domain.repositories.LiquidacionInventarioRepository;
 import com.distribuidora.huevos.domain.repositories.MayoristaRepository;
+import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.ProveedorRepository;
+import com.distribuidora.huevos.domain.valueobjects.CuadreHoja;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -53,6 +55,8 @@ public class HojaLiquidacionService {
     private final MayoristaRepository mayoristaRepository;
     private final BancoDiaRepository bancoRepository;
     private final ProveedorRepository proveedorRepository;
+    private final MovimientoMayoristaRepository movimientoMayoristaRepository;
+    private final GenerarReporteCajaService reporteCaja;
     private final LiquidacionInventarioService liquidacionInventario;
     private final BancoDiaService bancoDia;
     private final JornadaVigente jornadaVigente;
@@ -65,6 +69,8 @@ public class HojaLiquidacionService {
             MayoristaRepository mayoristaRepository,
             BancoDiaRepository bancoRepository,
             ProveedorRepository proveedorRepository,
+            MovimientoMayoristaRepository movimientoMayoristaRepository,
+            GenerarReporteCajaService reporteCaja,
             LiquidacionInventarioService liquidacionInventario,
             BancoDiaService bancoDia,
             JornadaVigente jornadaVigente) {
@@ -75,6 +81,8 @@ public class HojaLiquidacionService {
         this.mayoristaRepository = mayoristaRepository;
         this.bancoRepository = bancoRepository;
         this.proveedorRepository = proveedorRepository;
+        this.movimientoMayoristaRepository = movimientoMayoristaRepository;
+        this.reporteCaja = reporteCaja;
         this.liquidacionInventario = liquidacionInventario;
         this.bancoDia = bancoDia;
         this.jornadaVigente = jornadaVigente;
@@ -99,6 +107,7 @@ public class HojaLiquidacionService {
                     anterior,
                     calculo.regueroRuta(),
                     calculo.retiros(),
+                    cuadre(fecha, calculo),
                     revisar);
         }
         HojaLiquidacion propuesta = new HojaLiquidacion(null, fecha, calculo.montos(), null);
@@ -111,6 +120,7 @@ public class HojaLiquidacionService {
                 anterior,
                 calculo.regueroRuta(),
                 calculo.retiros(),
+                cuadre(fecha, calculo),
                 revisar);
     }
 
@@ -132,7 +142,16 @@ public class HojaLiquidacionService {
         HojaLiquidacion hoja = hojaRepository.save(HojaLiquidacion.crear(id, fecha, montos));
         HojaLiquidacion anterior = hojaRepository.findUltimaAntesDe(fecha).orElse(null);
         return HojaLiquidacionResponse.de(
-                hoja, true, true, false, List.of(), anterior, calculo.regueroRuta(), calculo.retiros(), revisar(fecha));
+                hoja,
+                true,
+                true,
+                false,
+                List.of(),
+                anterior,
+                calculo.regueroRuta(),
+                calculo.retiros(),
+                cuadre(fecha, calculo),
+                revisar(fecha));
     }
 
     /** Renglones automáticos con lo registrado ahora y los bloques del día que faltan. */
@@ -183,6 +202,16 @@ public class HojaLiquidacionService {
                         b -> b.monto(ConceptoBanco.RETIROS_EFECTIVO).sumar(b.monto(ConceptoBanco.RETIROS_BANCO)))
                 .orElse(Dinero.cero());
         return new Calculo(montos, List.copyOf(pendientes), regueroRuta, retiros);
+    }
+
+    /** Lo que explica el cambio del total: retiros, gastos de la caja y ventas a mayoristas. */
+    private CuadreHoja cuadre(LocalDate fecha, Calculo calculo) {
+        return CuadreHoja.calcular(
+                calculo.retiros(),
+                Dinero.de(Optional.ofNullable(reporteCaja.ejecutar(fecha).getTotalGastos())
+                        .orElse(BigDecimal.ZERO)),
+                movimientoMayoristaRepository.findByFecha(fecha),
+                liquidacionRepository.findByFecha(fecha).orElse(null));
     }
 
     /** Bloques guardados que quedaron viejos: se movió huevo o dinero después de guardarlos. */

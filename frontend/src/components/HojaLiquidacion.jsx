@@ -25,6 +25,20 @@ const PENDIENTES = {
 
 const CAMPO = { MENUDA_CONTADA: 'menudaContada', REGUERO: 'reguero' }
 
+// Lo que la app ya sabe que cambia el total (no es descuadre)
+const MOTIVOS = {
+  RETIROS: 'Retiros del día',
+  GASTOS: 'Gastos de la caja',
+  GANANCIA_MAYORISTAS: 'Ganancia en ventas a mayoristas',
+}
+
+const fmtCanastas = (n) => Number(n).toLocaleString('es-CO', { maximumFractionDigits: 1 })
+const conSigno = (n) => `${n > 0 ? '+ ' : n < 0 ? '− ' : ''}${fmt(Math.abs(n))}`
+
+/** «Inventario EXTRA: faltan 35 canastas (−$ 577.500)». */
+const textoPista = (p) =>
+  `Inventario ${p.tipo}: ${p.canastas < 0 ? 'faltan' : 'sobran'} ${fmtCanastas(Math.abs(p.canastas))} canastas (${conSigno(Number(p.valor))})`
+
 const fmtFechaCorta = (fecha) =>
   new Date(fecha + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })
 
@@ -38,7 +52,8 @@ const aFormulario = (d) => {
 
 /**
  * Hoja de liquidación del día: fiados + inventario + menuda + mayoristas − proveedores + banco. El total se
- * compara con la hoja anterior; si la diferencia es grande, algo quedó mal registrado o contado.
+ * compara con la hoja anterior: lo que cambió y no explica nada de lo registrado (retiros, gastos,
+ * ganancia de mayoristas) es el descuadre, y las pistas dicen dónde buscarlo.
  *
  * `version` cambia cuando otro bloque de la página se guarda, para recargar los totales.
  */
@@ -69,15 +84,18 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
   const { editable, guardada, pendientes, anterior } = datos
   const valor = (l) => (l.manual ? parsePrecio(form[CAMPO[l.concepto]]) : Number(l.monto))
   const total = datos.lineas.reduce((a, l) => a + valor(l), 0)
-  // Lo que el dueño retiró baja el total pero no es descuadre: se suma de vuelta al comparar
-  const retiros = Number(datos.retiros ?? 0)
   // Solo se compara con los renglones que también tenía la hoja anterior: uno nuevo en la app no es
   // descuadre el día en que aparece
   const enAnterior = (l) => !anterior?.renglones || anterior.renglones.includes(l.concepto)
   const nuevos = anterior ? datos.lineas.filter((l) => !enAnterior(l)) : []
   const comparable = datos.lineas.filter(enAnterior).reduce((a, l) => a + valor(l), 0)
-  const diferencia = anterior ? comparable + retiros - Number(anterior.total) : null
-  const descuadre = diferencia != null && Math.abs(diferencia) > Number(datos.umbral)
+  const diferencia = anterior ? comparable - Number(anterior.total) : null
+  // Lo que ya explica la app (retiros, gastos, ganancia de mayoristas); el resto es el descuadre
+  const explicado = datos.explicado ?? []
+  const esperado = explicado.reduce((a, e) => a + Number(e.monto), 0)
+  const sinExplicar = diferencia == null ? null : diferencia - esperado
+  const descuadre = sinExplicar != null && Math.abs(sinExplicar) > Number(datos.umbral)
+  const pistas = datos.pistas ?? []
   const menudaCompleta = form.menudaContada !== '' && form.reguero !== ''
 
   const guardar = async (e) => {
@@ -204,39 +222,80 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
                       <td className="pt-1 text-right text-slate-600">{fmt(valor(l))}</td>
                     </tr>
                   ))}
-                  {retiros > 0 && (
-                    <tr>
-                      <th scope="row" className="pt-1 text-left font-normal text-slate-600">
-                        Retiros del día (no son descuadre)
-                      </th>
-                      <td className="pt-1 text-right text-slate-600">{fmt(retiros)}</td>
-                    </tr>
-                  )}
                   <tr>
                     <th scope="row" className="pt-1 text-left font-normal text-slate-600">
                       Diferencia
                     </th>
                     <td
                       className={`pt-1 text-right font-semibold ${
-                        descuadre ? 'text-red-700' : 'text-emerald-700'
+                        explicado.length > 0
+                          ? 'text-slate-800'
+                          : descuadre
+                            ? 'text-red-700'
+                            : 'text-emerald-700'
                       }`}
                     >
-                      {`${diferencia > 0 ? '+ ' : ''}${fmt(diferencia)}`}
+                      {conSigno(diferencia)}
                     </td>
                   </tr>
+                  {explicado.map((e) => (
+                    <tr key={e.motivo}>
+                      <th scope="row" className="pt-1 pl-3 text-left font-normal text-slate-500">
+                        {`${MOTIVOS[e.motivo] ?? e.motivo} (explicado)`}
+                      </th>
+                      <td className="pt-1 text-right text-slate-500">
+                        {conSigno(Number(e.monto))}
+                      </td>
+                    </tr>
+                  ))}
+                  {explicado.length > 0 && (
+                    <tr>
+                      <th scope="row" className="pt-1 text-left font-semibold text-slate-700">
+                        Sin explicar
+                      </th>
+                      <td
+                        className={`pt-1 text-right font-bold ${
+                          descuadre ? 'text-red-700' : 'text-emerald-700'
+                        }`}
+                      >
+                        {conSigno(sinExplicar)}
+                      </td>
+                    </tr>
+                  )}
                 </>
               )}
             </tfoot>
           </table>
           {anterior && menudaCompleta && (
-            <p
+            <div
               role="status"
               className={`text-sm mt-2 ${descuadre ? 'text-red-700' : 'text-emerald-700'}`}
             >
-              {descuadre
-                ? `No cuadra con la hoja anterior: la diferencia pasa de ${fmt(datos.umbral)}. Revisa conteos, fiados y el banco.`
-                : 'Cuadra con la hoja anterior.'}
-            </p>
+              <p>
+                {descuadre
+                  ? `No cuadra con la hoja anterior: hay ${fmt(Math.abs(sinExplicar))} ${
+                      sinExplicar > 0 ? 'de más' : 'de menos'
+                    } que no explica nada de lo registrado.`
+                  : 'Cuadra con la hoja anterior: lo que cambió está explicado.'}
+              </p>
+              {descuadre && (
+                <>
+                  <p className="mt-1">
+                    {pistas.length > 0
+                      ? 'Dónde buscar:'
+                      : 'Revisa los conteos, los fiados y el banco.'}
+                  </p>
+                  {pistas.length > 0 && (
+                    <ul className="list-disc pl-5">
+                      {pistas.map((p) => (
+                        <li key={p.tipo}>{textoPista(p)}</li>
+                      ))}
+                      <li>Si no es eso: los fiados, la menuda y el banco.</li>
+                    </ul>
+                  )}
+                </>
+              )}
+            </div>
           )}
           {!anterior && (
             <p className="text-sm text-slate-500 mt-2">

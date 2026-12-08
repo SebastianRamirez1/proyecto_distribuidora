@@ -106,15 +106,57 @@ describe('HojaLiquidacion', () => {
   })
 
   it('un retiro del dueño se suma de vuelta al comparar: no es descuadre', async () => {
-    obtenerHojaLiquidacion.mockResolvedValue({ ...BASE, retiros: 1700000 })
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...BASE,
+      retiros: 1700000,
+      explicado: [{ motivo: 'RETIROS', monto: -1700000 }],
+    })
     render(<HojaLiquidacion fecha="2026-11-02" />)
 
     await userEvent.type(await screen.findByLabelText(/Menuda contada/), '0')
     await userEvent.type(screen.getByLabelText(/Regueros/), '0')
 
-    // 150.000.000 + 1.700.000 retirados − 151.700.000 anterior = 0
+    // 150.000.000 − 151.700.000 anterior = −1.700.000, explicado por el retiro
     expect(screen.getByRole('row', { name: /Retiros del día/ })).toHaveTextContent('$ 1.700.000')
+    expect(screen.getByRole('row', { name: /Sin explicar/ })).toHaveTextContent('$ 0')
     expect(screen.getByRole('status')).toHaveTextContent('Cuadra con la hoja anterior')
+  })
+
+  it('separa lo explicado del descuadre y dice dónde buscar', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...BASE,
+      umbral: 50000,
+      explicado: [
+        { motivo: 'GASTOS', monto: -200000 },
+        { motivo: 'GANANCIA_MAYORISTAS', monto: 80000 },
+      ],
+      pistas: [{ tipo: 'EXTRA', canastas: -35, valor: -577500 }],
+    })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    await userEvent.type(await screen.findByLabelText(/Menuda contada/), '0')
+    await userEvent.type(screen.getByLabelText(/Regueros/), '0')
+
+    // Diferencia −1.700.000; explicado −200.000 + 80.000 = −120.000; sin explicar −1.580.000
+    expect(screen.getByRole('row', { name: /Gastos de la caja/ })).toHaveTextContent('$ 200.000')
+    expect(screen.getByRole('row', { name: /Sin explicar/ })).toHaveTextContent('$ 1.580.000')
+    const estado = screen.getByRole('status')
+    expect(estado).toHaveTextContent('hay $ 1.580.000 de menos')
+    expect(estado).toHaveTextContent('Inventario EXTRA: faltan 35 canastas')
+  })
+
+  it('un faltante pequeño ya no se esconde bajo un umbral grande', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...BASE,
+      umbral: 50000,
+      anterior: { ...BASE.anterior, total: 150080000 },
+    })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    await userEvent.type(await screen.findByLabelText(/Menuda contada/), '0')
+    await userEvent.type(screen.getByLabelText(/Regueros/), '0')
+
+    expect(screen.getByRole('status')).toHaveTextContent('hay $ 80.000 de menos')
   })
 
   it('pide guardar los bloques pendientes y no deja guardar sin ellos', async () => {

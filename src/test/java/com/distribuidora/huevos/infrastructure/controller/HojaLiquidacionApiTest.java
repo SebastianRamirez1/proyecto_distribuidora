@@ -143,6 +143,13 @@ class HojaLiquidacionApiTest {
                 .isEqualByComparingTo(manana.get("total")
                         .decimalValue()
                         .subtract(recalculada.get("total").decimalValue()));
+        // Lo sin explicar es la diferencia menos lo que explica la app (retiros, gastos, mayoristas)
+        BigDecimal explicado = BigDecimal.ZERO;
+        for (JsonNode e : manana.get("explicado")) {
+            explicado = explicado.add(e.get("monto").decimalValue());
+        }
+        assertThat(manana.get("sinExplicar").decimalValue())
+                .isEqualByComparingTo(manana.get("diferencia").decimalValue().subtract(explicado));
         assertThat(manana.get("descuadre").asBoolean()).isTrue();
     }
 
