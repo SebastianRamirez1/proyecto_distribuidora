@@ -3,6 +3,7 @@ package com.distribuidora.huevos.application.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -59,5 +60,21 @@ class JornadaVigenteTest {
 
         assertThat(jornadaVigente.admiteCambios(DIA.minusDays(1))).isTrue();
         assertThat(jornadaVigente.admiteCambios(DIA.minusDays(2))).isFalse();
+    }
+
+    @Test
+    void hoyDespuesDeLiquidarEsLaFechaDeLaJornadaNueva() {
+        LocalDate manana = LocalDate.now().plusDays(1);
+        when(jornadaRepository.findActiva()).thenReturn(Optional.of(jornada(manana, EstadoJornada.ABIERTA)));
+
+        assertThat(jornadaVigente.hoy()).isEqualTo(manana);
+    }
+
+    @Test
+    void hoySinJornadaAbiertaEsElCalendarioYNoCreaNinguna() {
+        when(jornadaRepository.findActiva()).thenReturn(Optional.empty());
+
+        assertThat(jornadaVigente.hoy()).isEqualTo(LocalDate.now());
+        verify(jornadaRepository, never()).save(any());
     }
 }

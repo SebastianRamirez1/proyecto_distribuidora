@@ -5,6 +5,7 @@ import com.distribuidora.huevos.application.dto.command.RegistrarVentaCommand;
 import com.distribuidora.huevos.application.dto.response.VentaResponse;
 import com.distribuidora.huevos.application.service.AnularVentaService;
 import com.distribuidora.huevos.application.service.ConsultarVentasDiaService;
+import com.distribuidora.huevos.application.service.JornadaVigente;
 import com.distribuidora.huevos.application.service.RegistrarAbonoService;
 import com.distribuidora.huevos.application.service.RegistrarVentaService;
 import jakarta.validation.Valid;
@@ -23,21 +24,24 @@ public class VentaController {
     private final RegistrarAbonoService registrarAbonoService;
     private final ConsultarVentasDiaService consultarVentasDiaService;
     private final AnularVentaService anularVentaService;
+    private final JornadaVigente jornadaVigente;
 
     public VentaController(
             RegistrarVentaService registrarVentaService,
             RegistrarAbonoService registrarAbonoService,
             ConsultarVentasDiaService consultarVentasDiaService,
-            AnularVentaService anularVentaService) {
+            AnularVentaService anularVentaService,
+            JornadaVigente jornadaVigente) {
         this.registrarVentaService = registrarVentaService;
         this.registrarAbonoService = registrarAbonoService;
         this.consultarVentasDiaService = consultarVentasDiaService;
         this.anularVentaService = anularVentaService;
+        this.jornadaVigente = jornadaVigente;
     }
 
     @GetMapping("/hoy")
     public ResponseEntity<List<VentaResponse>> ventasHoy() {
-        return ResponseEntity.ok(consultarVentasDiaService.ejecutar(LocalDate.now()));
+        return ResponseEntity.ok(consultarVentasDiaService.ejecutar(jornadaVigente.hoy()));
     }
 
     @GetMapping
