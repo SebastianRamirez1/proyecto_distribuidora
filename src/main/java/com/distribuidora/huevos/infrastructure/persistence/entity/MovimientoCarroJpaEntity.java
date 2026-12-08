@@ -38,6 +38,10 @@ public class MovimientoCarroJpaEntity {
     @Column(nullable = false)
     private int cantidad;
 
+    /** Se queda en el carro para la ruta del día siguiente. */
+    @Column(name = "para_siguiente", nullable = false)
+    private boolean paraSiguiente;
+
     @Column(name = "registrado_en", nullable = false)
     private LocalDateTime registradoEn;
 }

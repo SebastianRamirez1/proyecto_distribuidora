@@ -18,7 +18,7 @@ export const armarPasos = (hoja) => {
       titulo: 'Carro de la ruta',
       estado: 'opcional',
       ayuda:
-        'Si salió la ruta: lo que se cargó al carro y el sobrante que volvió. Va antes del inventario porque mueve el huevo de la bodega.',
+        'Si salió la ruta: el sobrante que volvió y lo que se carga para mañana. Va antes del inventario porque mueve el huevo de la bodega.',
     },
     {
       numero: 2,

@@ -17,7 +17,7 @@ class CarroDelDiaTest {
     private static final LocalDate HOY = LocalDate.of(2026, 12, 7);
 
     private static MovimientoCarro mov(TipoMovimientoCarro tipo, TipoProducto producto, int cantidad) {
-        return MovimientoCarro.nuevo(HOY, tipo, null, producto, new Cantidad(cantidad));
+        return MovimientoCarro.nuevo(HOY, tipo, null, producto, new Cantidad(cantidad), false);
     }
 
     @Test
@@ -57,6 +57,40 @@ class CarroDelDiaTest {
 
         assertThatThrownBy(() -> carro.validarAnulacion(carga)).isInstanceOf(OperacionNoPermitidaException.class);
         carro.validarAnulacion(devolucion);
+    }
+
+    private static MovimientoCarro paraManana(TipoMovimientoCarro tipo, TipoProducto producto, int cantidad) {
+        return MovimientoCarro.nuevo(HOY, tipo, null, producto, new Cantidad(cantidad), true);
+    }
+
+    @Test
+    void elCarroEmpiezaConLoQueSeCargoAyerParaHoy() {
+        // Ayer se cargaron 50 AA para hoy y quedaron 5 de sobrante en el carro
+        List<MovimientoCarro> ayer = List.of(
+                paraManana(TipoMovimientoCarro.CARGA, TipoProducto.AA, 50),
+                paraManana(TipoMovimientoCarro.DEVOLUCION, TipoProducto.AA, 5));
+        CarroDelDia carro = new CarroDelDia(
+                ayer,
+                List.of(
+                        mov(TipoMovimientoCarro.CARGA, TipoProducto.AA, 10),
+                        mov(TipoMovimientoCarro.DEVOLUCION, TipoProducto.AA, 8),
+                        paraManana(TipoMovimientoCarro.DEVOLUCION, TipoProducto.AA, 2),
+                        paraManana(TipoMovimientoCarro.CARGA, TipoProducto.AA, 40)));
+
+        assertThat(carro.deAyer(TipoProducto.AA)).isEqualTo(55);
+        assertThat(carro.cargado(TipoProducto.AA)).isEqualTo(65);
+        // El sobrante que se queda cuenta como devuelto hoy
+        assertThat(carro.devuelto(TipoProducto.AA)).isEqualTo(10);
+        assertThat(carro.vendido(TipoProducto.AA)).isEqualTo(55);
+        // Pasan la noche en el carro: 40 cargadas para mañana + 2 de sobrante
+        assertThat(carro.paraManana(TipoProducto.AA)).isEqualTo(42);
+    }
+
+    @Test
+    void elSobranteQueSeQuedaNoVaAUnaBodega() {
+        assertThatThrownBy(() -> MovimientoCarro.nuevo(
+                        HOY, TipoMovimientoCarro.DEVOLUCION, 7L, TipoProducto.AA, new Cantidad(1), true))
+                .isInstanceOf(VentaOperacionException.class);
     }
 
     @Test

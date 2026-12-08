@@ -66,12 +66,12 @@ class CarroRutaServiceTest {
     }
 
     private static MovimientoCarro guardado(long id, TipoMovimientoCarro tipo, Long ubicacionId, int cantidad) {
-        return new MovimientoCarro(id, HOY, tipo, ubicacionId, TipoProducto.AA, cantidad, LocalDateTime.now());
+        return new MovimientoCarro(id, HOY, tipo, ubicacionId, TipoProducto.AA, cantidad, false, LocalDateTime.now());
     }
 
     @Test
     void cargarDesdeLaBodegaPrincipalDescuentaSuInventario() {
-        service.registrar(HOY, new MovimientoCarroCommand(TipoMovimientoCarro.CARGA, TipoProducto.AA, 30, null));
+        service.registrar(HOY, new MovimientoCarroCommand(TipoMovimientoCarro.CARGA, TipoProducto.AA, 30, null, false));
 
         assertThat(bodega.getStockAA()).isEqualTo(20.0);
         verify(movimientoRepository).save(any(MovimientoCarro.class));
@@ -80,7 +80,7 @@ class CarroRutaServiceTest {
 
     @Test
     void cargarDesdeUnaUbicacionDescuentaDeEllaYNoDeLaBodega() {
-        service.registrar(HOY, new MovimientoCarroCommand(TipoMovimientoCarro.CARGA, TipoProducto.AA, 15, 7L));
+        service.registrar(HOY, new MovimientoCarroCommand(TipoMovimientoCarro.CARGA, TipoProducto.AA, 15, 7L, false));
 
         assertThat(minibodega.getStockAA()).isEqualTo(5);
         assertThat(bodega.getStockAA()).isEqualTo(50.0);
@@ -90,7 +90,7 @@ class CarroRutaServiceTest {
     @Test
     void cargarMasDeLoQueHayEnLaUbicacionSeRechaza() {
         assertThatThrownBy(() -> service.registrar(
-                        HOY, new MovimientoCarroCommand(TipoMovimientoCarro.CARGA, TipoProducto.AA, 21, 7L)))
+                        HOY, new MovimientoCarroCommand(TipoMovimientoCarro.CARGA, TipoProducto.AA, 21, 7L, false)))
                 .isInstanceOf(StockInsuficienteException.class);
         verify(movimientoRepository, never()).save(any());
     }
@@ -104,7 +104,7 @@ class CarroRutaServiceTest {
                         guardado(2L, TipoMovimientoCarro.DEVOLUCION, 7L, 4)));
 
         CarroRutaResponse r = service.registrar(
-                HOY, new MovimientoCarroCommand(TipoMovimientoCarro.DEVOLUCION, TipoProducto.AA, 4, 7L));
+                HOY, new MovimientoCarroCommand(TipoMovimientoCarro.DEVOLUCION, TipoProducto.AA, 4, 7L, false));
 
         assertThat(minibodega.getStockAA()).isEqualTo(24);
         assertThat(bodega.getStockAA()).isEqualTo(50.0);
@@ -120,9 +120,45 @@ class CarroRutaServiceTest {
     @Test
     void devolverSinHaberCargadoSeRechaza() {
         assertThatThrownBy(() -> service.registrar(
-                        HOY, new MovimientoCarroCommand(TipoMovimientoCarro.DEVOLUCION, TipoProducto.AA, 1, null)))
+                        HOY,
+                        new MovimientoCarroCommand(TipoMovimientoCarro.DEVOLUCION, TipoProducto.AA, 1, null, false)))
                 .isInstanceOf(VentaOperacionException.class);
         assertThat(bodega.getStockAA()).isEqualTo(50.0);
+    }
+
+    @Test
+    void cargarParaMananaSaleHoyDeLaBodega() {
+        CarroRutaResponse r = service.registrar(
+                HOY, new MovimientoCarroCommand(TipoMovimientoCarro.CARGA, TipoProducto.AA, 30, null, true));
+
+        assertThat(bodega.getStockAA()).isEqualTo(20.0);
+        verify(movimientoRepository).save(any(MovimientoCarro.class));
+        assertThat(r).isNotNull();
+    }
+
+    @Test
+    void elSobranteQueSeQuedaEnElCarroNoTocaNingunaBodega() {
+        when(movimientoRepository.findByFecha(HOY))
+                .thenReturn(List.of(guardado(1L, TipoMovimientoCarro.CARGA, null, 30)));
+
+        service.registrar(
+                HOY, new MovimientoCarroCommand(TipoMovimientoCarro.DEVOLUCION, TipoProducto.AA, 4, null, true));
+
+        assertThat(bodega.getStockAA()).isEqualTo(50.0);
+        verify(inventarioRepository, never()).save(any());
+        verify(ubicacionRepository, never()).save(any());
+        verify(movimientoRepository).save(any(MovimientoCarro.class));
+    }
+
+    @Test
+    void noSeAnulaLoQueQuedoParaMananaSiYaSalioEnLaRuta() {
+        MovimientoCarro paraManana = new MovimientoCarro(
+                5L, HOY, TipoMovimientoCarro.CARGA, null, TipoProducto.AA, 30, true, LocalDateTime.now());
+        when(movimientoRepository.findById(5L)).thenReturn(Optional.of(paraManana));
+        when(movimientoRepository.existeDespuesDe(HOY)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.anular(5L)).isInstanceOf(OperacionNoPermitidaException.class);
+        verify(movimientoRepository, never()).deleteById(any());
     }
 
     @Test
@@ -130,12 +166,12 @@ class CarroRutaServiceTest {
         LocalDate vieja = LocalDate.of(2026, 1, 1);
         when(jornadaVigente.admiteCambios(vieja)).thenReturn(false);
         assertThatThrownBy(() -> service.registrar(
-                        vieja, new MovimientoCarroCommand(TipoMovimientoCarro.CARGA, TipoProducto.AA, 1, null)))
+                        vieja, new MovimientoCarroCommand(TipoMovimientoCarro.CARGA, TipoProducto.AA, 1, null, false)))
                 .isInstanceOf(OperacionNoPermitidaException.class);
 
         when(movimientoRepository.findById(9L))
                 .thenReturn(Optional.of(new MovimientoCarro(
-                        9L, vieja, TipoMovimientoCarro.CARGA, null, TipoProducto.AA, 3, LocalDateTime.now())));
+                        9L, vieja, TipoMovimientoCarro.CARGA, null, TipoProducto.AA, 3, false, LocalDateTime.now())));
         assertThatThrownBy(() -> service.anular(9L)).isInstanceOf(OperacionNoPermitidaException.class);
     }
 

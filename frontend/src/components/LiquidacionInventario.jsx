@@ -231,7 +231,14 @@ export default function LiquidacionInventario({ fecha, onGuardado, version = 0 }
                           ? 'Cuadra'
                           : `${f.diferencia > 0 ? '+' : ''}${fmtCan(f.diferencia)}`}
                     </td>
-                    <td className="px-2 py-2 text-right">{f.ubicaciones}</td>
+                    <td className="px-2 py-2 text-right">
+                      {f.ubicaciones}
+                      {f.enCarro > 0 && (
+                        <span className="block text-xs text-slate-500">
+                          incl. {f.enCarro} en el carro
+                        </span>
+                      )}
+                    </td>
                     <td className="px-2 py-2 text-right font-semibold">{fmtCan(f.canastas)}</td>
                     <td className="px-2 py-2 text-right">
                       <input
