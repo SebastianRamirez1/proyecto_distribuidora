@@ -3,10 +3,15 @@ package com.distribuidora.huevos.application.service;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.distribuidora.huevos.domain.entities.Abono;
+import com.distribuidora.huevos.domain.entities.CargaSaldo;
 import com.distribuidora.huevos.domain.entities.Cliente;
+import com.distribuidora.huevos.domain.entities.Factura;
 import com.distribuidora.huevos.domain.enums.TipoCliente;
+import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.*;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,40 +62,48 @@ class EliminarClienteServiceTest {
     }
 
     @Test
-    void respetaOrdenDeEliminacionParaEvitarViolacionesDeFk() {
-        // El orden correcto es: facturas → ventas → abonos → carga_saldo → crédito → cliente.
-        // Si se invierte, PostgreSQL lanzaría una violación de FK en producción.
+    void sinHistoriaBorraSoloSuCreditoYElCliente() {
         when(clienteRepository.findById(5L)).thenReturn(Optional.of(cliente));
 
         service.ejecutar(5L);
 
-        InOrder orden = inOrder(
-                facturaRepository,
-                ventaRepository,
-                abonoRepository,
-                cargaSaldoRepository,
-                creditoRepository,
-                clienteRepository);
-        orden.verify(facturaRepository).deleteByClienteId(5L);
-        orden.verify(ventaRepository).deleteByClienteId(5L);
-        orden.verify(abonoRepository).deleteByClienteId(5L);
-        orden.verify(cargaSaldoRepository).deleteByClienteId(5L);
+        InOrder orden = inOrder(creditoRepository, clienteRepository);
         orden.verify(creditoRepository).deleteByClienteId(5L);
         orden.verify(clienteRepository).deleteById(5L);
+        verify(ventaRepository, never()).deleteByClienteId(any());
+        verify(abonoRepository, never()).deleteByClienteId(any());
+        verify(facturaRepository, never()).deleteByClienteId(any());
     }
 
     @Test
-    void eliminaTodosLosRegistrosDependientes() {
+    void conVentasNoSeBorraNada() {
+        when(clienteRepository.findById(5L)).thenReturn(Optional.of(cliente));
+        when(ventaRepository.existsByClienteId(5L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.ejecutar(5L))
+                .isInstanceOf(OperacionNoPermitidaException.class)
+                .hasMessageContaining("Tienda Central");
+
+        verify(creditoRepository, never()).deleteByClienteId(any());
+        verify(clienteRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void conAbonosSaldoAnteriorOFacturasTampocoSeBorra() {
         when(clienteRepository.findById(5L)).thenReturn(Optional.of(cliente));
 
-        service.ejecutar(5L);
+        when(abonoRepository.findByClienteIdOrderByFechaDesc(5L)).thenReturn(List.of(mock(Abono.class)));
+        assertThatThrownBy(() -> service.ejecutar(5L)).isInstanceOf(OperacionNoPermitidaException.class);
 
-        // Todos los repositorios dependientes reciben su llamada de borrado
-        verify(facturaRepository).deleteByClienteId(5L);
-        verify(ventaRepository).deleteByClienteId(5L);
-        verify(abonoRepository).deleteByClienteId(5L);
-        verify(cargaSaldoRepository).deleteByClienteId(5L);
-        verify(creditoRepository).deleteByClienteId(5L);
+        when(abonoRepository.findByClienteIdOrderByFechaDesc(5L)).thenReturn(List.of());
+        when(cargaSaldoRepository.findByClienteIdOrderByFechaAsc(5L)).thenReturn(List.of(mock(CargaSaldo.class)));
+        assertThatThrownBy(() -> service.ejecutar(5L)).isInstanceOf(OperacionNoPermitidaException.class);
+
+        when(cargaSaldoRepository.findByClienteIdOrderByFechaAsc(5L)).thenReturn(List.of());
+        when(facturaRepository.findByClienteIdOrderByFechaDesc(5L)).thenReturn(List.of(mock(Factura.class)));
+        assertThatThrownBy(() -> service.ejecutar(5L)).isInstanceOf(OperacionNoPermitidaException.class);
+
+        verify(clienteRepository, never()).deleteById(any());
     }
 
     @Test

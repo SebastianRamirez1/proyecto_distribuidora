@@ -1,5 +1,6 @@
 package com.distribuidora.huevos.application.service;
 
+import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.AbonoRepository;
 import com.distribuidora.huevos.domain.repositories.CargaSaldoRepository;
@@ -10,6 +11,10 @@ import com.distribuidora.huevos.domain.repositories.VentaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Borra un cliente creado por error. Un cliente con ventas, abonos, saldo anterior o facturas no se
+ * borra: esas son la historia de la plata (y de los días ya cerrados) y no pueden desaparecer.
+ */
 @Service
 @Transactional
 public class EliminarClienteService {
@@ -37,16 +42,19 @@ public class EliminarClienteService {
     }
 
     public void ejecutar(Long id) {
-        clienteRepository
+        var cliente = clienteRepository
                 .findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado con ID: " + id));
 
-        // Eliminar en orden respetando FKs:
-        // facturas → ventas → abonos → carga_saldo → crédito → cliente
-        facturaRepository.deleteByClienteId(id);
-        ventaRepository.deleteByClienteId(id);
-        abonoRepository.deleteByClienteId(id);
-        cargaSaldoRepository.deleteByClienteId(id);
+        if (ventaRepository.existsByClienteId(id)
+                || !abonoRepository.findByClienteIdOrderByFechaDesc(id).isEmpty()
+                || !cargaSaldoRepository.findByClienteIdOrderByFechaAsc(id).isEmpty()
+                || !facturaRepository.findByClienteIdOrderByFechaDesc(id).isEmpty()) {
+            throw new OperacionNoPermitidaException("No se puede eliminar a " + cliente.getNombre()
+                    + ": tiene ventas, abonos o facturas registradas y son parte de la historia de la caja");
+        }
+
+        // Sin historia: solo queda su crédito en cero, si alguna vez se creó
         creditoRepository.deleteByClienteId(id);
         clienteRepository.deleteById(id);
     }

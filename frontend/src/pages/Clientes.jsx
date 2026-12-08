@@ -640,8 +640,8 @@ export default function Clientes() {
       >
         <p className="text-slate-600 mb-4">
           ¿Estás seguro de que deseas eliminar al cliente{' '}
-          <span className="font-semibold">{selectedCliente?.nombre}</span>? Se eliminarán también
-          todas sus ventas, facturas, abonos y crédito. Esta acción no se puede deshacer.
+          <span className="font-semibold">{selectedCliente?.nombre}</span>? Solo se puede eliminar
+          un cliente sin ventas, abonos ni facturas (por ejemplo, uno creado por error).
         </p>
         <div className="flex gap-3 justify-end">
           <Button type="button" variant="secondary" onClick={() => setModalEliminar(false)}>
