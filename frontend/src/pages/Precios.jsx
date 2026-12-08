@@ -11,6 +11,7 @@ import Input from '../components/ui/Input'
 import Alert from '../components/ui/Alert'
 import Spinner from '../components/ui/Spinner'
 import { fmt, parsePrecio } from '../utils/fmt'
+import { costosEnCero, publicoBajoCosto } from '../utils/avisosPrecio'
 
 const TIPOS_PUBLICO = [
   { key: 'precioExtra', field: 'precioExtra', label: 'EXTRA', color: 'amber', emoji: '💛' },
@@ -77,15 +78,24 @@ export default function Precios() {
 
   const handleActualizar = async (e) => {
     e.preventDefault()
+    const nuevos = {
+      precioExtra: parsePrecio(form.precioExtra),
+      precioAA: parsePrecio(form.precioAA),
+      precioA: parsePrecio(form.precioA),
+      precioB: parsePrecio(form.precioB),
+    }
+    const bajos = publicoBajoCosto(nuevos, costos)
+    if (
+      bajos.length > 0 &&
+      !window.confirm(
+        `Estos precios quedan por debajo del costo y se vendería perdiendo:\n${bajos.join('\n')}\n\n¿Guardar igual?`,
+      )
+    )
+      return
     setSaving(true)
     setError('')
     try {
-      const guardados = await actualizarPrecioPublico({
-        precioExtra: parsePrecio(form.precioExtra),
-        precioAA: parsePrecio(form.precioAA),
-        precioA: parsePrecio(form.precioA),
-        precioB: parsePrecio(form.precioB),
-      })
+      const guardados = await actualizarPrecioPublico(nuevos)
       setPrecios(guardados)
       setSuccess('Precios públicos actualizados correctamente')
     } catch (e) {
@@ -97,15 +107,25 @@ export default function Precios() {
 
   const handleActualizarCosto = async (e) => {
     e.preventDefault()
+    const nuevos = {
+      costoExtra: parsePrecio(formC.costoExtra),
+      costoAA: parsePrecio(formC.costoAA),
+      costoA: parsePrecio(formC.costoA),
+      costoB: parsePrecio(formC.costoB),
+    }
+    const avisos = [
+      ...costosEnCero(nuevos).map((t) => `${t}: costo en $ 0 (la ganancia saldría inflada)`),
+      ...publicoBajoCosto(precios, nuevos),
+    ]
+    if (
+      avisos.length > 0 &&
+      !window.confirm(`Revisa estos costos:\n${avisos.join('\n')}\n\n¿Guardar igual?`)
+    )
+      return
     setSavingC(true)
     setError('')
     try {
-      const guardados = await actualizarPrecioCosto({
-        costoExtra: parsePrecio(formC.costoExtra),
-        costoAA: parsePrecio(formC.costoAA),
-        costoA: parsePrecio(formC.costoA),
-        costoB: parsePrecio(formC.costoB),
-      })
+      const guardados = await actualizarPrecioCosto(nuevos)
       setCostos(guardados)
       setSuccess('Precios de liquidación actualizados correctamente')
     } catch (e) {

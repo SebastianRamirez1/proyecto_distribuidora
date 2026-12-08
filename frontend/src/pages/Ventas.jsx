@@ -12,6 +12,8 @@ import Alert from '../components/ui/Alert'
 import Badge from '../components/ui/Badge'
 import Spinner from '../components/ui/Spinner'
 import { fmt, parsePrecio } from '../utils/fmt'
+import { obtenerPrecioCosto, obtenerPrecioPublico } from '../api/preciosApi'
+import { avisoPrecioManual } from '../utils/avisosPrecio'
 
 const tipoPagoColor = { EFECTIVO: 'emerald', TRANSFERENCIA: 'blue', FIADO: 'rose', ABONO: 'purple' }
 const tipoColor = {
@@ -97,6 +99,14 @@ export default function Ventas() {
     }
   }
 
+  // Precios de referencia solo para avisar de un precio manual raro: si no cargan, no hay aviso
+  const [referenciaPrecios, setReferenciaPrecios] = useState({ publico: null, costo: null })
+  useEffect(() => {
+    Promise.all([obtenerPrecioPublico(), obtenerPrecioCosto()])
+      .then(([publico, costo]) => setReferenciaPrecios({ publico, costo }))
+      .catch(() => {})
+  }, [])
+
   useEffect(() => {
     const load = async () => {
       try {
@@ -149,6 +159,15 @@ export default function Ventas() {
 
   const handleVenta = async (e) => {
     e.preventDefault()
+    if (mostrarPrecioManual && formVenta.precioManual !== '') {
+      const aviso = avisoPrecioManual(
+        parsePrecio(formVenta.precioManual),
+        formVenta.tipoProducto,
+        referenciaPrecios.publico,
+        referenciaPrecios.costo,
+      )
+      if (aviso && !window.confirm(`Precio manual: ${aviso}. ¿Registrar la venta igual?`)) return
+    }
     setSavingV(true)
     setError('')
     try {

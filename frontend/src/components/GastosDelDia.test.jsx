@@ -48,6 +48,20 @@ describe('GastosDelDia', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('monto mayor a cero')
   })
 
+  it('pide confirmar un gasto de un millón o más y no lo envía si se cancela', async () => {
+    gastosPorFecha.mockResolvedValue([])
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    render(<GastosDelDia fecha="2026-11-01" jornadaId={1} />)
+
+    await userEvent.type(screen.getByLabelText('Concepto'), 'Gasolina')
+    await userEvent.type(screen.getByLabelText('Monto'), '900.000.000')
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar' }))
+
+    expect(confirmar).toHaveBeenCalledWith(expect.stringContaining('$ 900.000.000'))
+    expect(registrarGasto).not.toHaveBeenCalled()
+    confirmar.mockRestore()
+  })
+
   it('elimina un gasto tras confirmar', async () => {
     gastosPorFecha.mockResolvedValueOnce([BOLSAS]).mockResolvedValueOnce([])
     eliminarGasto.mockResolvedValue()

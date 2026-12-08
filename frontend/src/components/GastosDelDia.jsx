@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { eliminarGasto, gastosPorFecha, registrarGasto } from '../api/gastosApi'
 import { fmt, parsePrecio } from '../utils/fmt'
+import { GASTO_GRANDE } from '../utils/avisosPrecio'
 import Alert from './ui/Alert'
 import Button from './ui/Button'
 import Card from './ui/Card'
@@ -42,6 +43,8 @@ export default function GastosDelDia({ fecha, jornadaId, onCambio }) {
       setError('Escribe el concepto y un monto mayor a cero')
       return
     }
+    if (valor >= GASTO_GRANDE && !window.confirm(`¿Seguro que el gasto es de ${fmt(valor)}?`))
+      return
     setGuardando(true)
     try {
       await registrarGasto({ concepto: concepto.trim(), monto: valor, jornadaId })
