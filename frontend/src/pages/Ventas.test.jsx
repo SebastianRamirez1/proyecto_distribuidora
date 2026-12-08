@@ -22,6 +22,10 @@ vi.mock('../api/jornadasApi', () => ({
   cerrarJornada: vi.fn(),
 }))
 vi.mock('../api/ubicacionesApi', () => ({ listarUbicaciones: vi.fn() }))
+vi.mock('../api/preciosApi', () => ({
+  obtenerPrecioPublico: vi.fn().mockResolvedValue({}),
+  obtenerPrecioCosto: vi.fn().mockResolvedValue({}),
+}))
 
 const MINIBODEGA = {
   id: 7,
