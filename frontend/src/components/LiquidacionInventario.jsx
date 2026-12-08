@@ -35,8 +35,10 @@ const aFormulario = (d) => ({
  * Bloque de inventario de la hoja de liquidación: arqueo de la bodega (conteo a mano), huevo en
  * otras ubicaciones (según la cuenta de la app) y valor a precio de liquidación, con precios
  * especiales para canastas de otra carga.
+ * `version` cambia cuando otro bloque guarda algo (el carro mueve huevo): se vuelve a consultar el
+ * stock, conservando lo que ya se escribió.
  */
-export default function LiquidacionInventario({ fecha, onGuardado }) {
+export default function LiquidacionInventario({ fecha, onGuardado, version = 0 }) {
   const [datos, setDatos] = useState(null)
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
@@ -49,13 +51,13 @@ export default function LiquidacionInventario({ fecha, onGuardado }) {
       .then((d) => {
         if (!vigente) return
         setDatos(d)
-        setForm(aFormulario(d))
+        setForm((f) => f ?? aFormulario(d))
       })
       .catch((e) => vigente && setError(e.message))
     return () => {
       vigente = false
     }
-  }, [fecha])
+  }, [fecha, version])
 
   if (!datos || !form) return error ? <Alert type="error" message={error} /> : <Spinner />
 
@@ -149,6 +151,12 @@ export default function LiquidacionInventario({ fecha, onGuardado }) {
       <Card>
         <Alert type="error" message={error} onClose={() => setError('')} />
         <Alert type="success" message={exito} onClose={() => setExito('')} />
+        {datos.desactualizada && (
+          <Alert
+            type="warning"
+            message="Cambió el inventario después de guardar (un traslado, el carro…). La columna App y Otras ubic. ya muestran lo actual: revisa el conteo y vuelve a guardar."
+          />
+        )}
         <p className="text-sm text-slate-600 mb-3">
           {datos.guardada
             ? 'Liquidación guardada. Puedes corregirla mientras la jornada siga abierta.'

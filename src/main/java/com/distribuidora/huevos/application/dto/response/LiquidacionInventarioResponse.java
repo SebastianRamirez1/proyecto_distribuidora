@@ -11,12 +11,14 @@ import java.util.List;
 /**
  * Bloque de inventario de la hoja. {@code guardada}: ya se guardó para esa fecha (si no, es una
  * propuesta con el stock actual y los precios de la última liquidación). {@code editable}: la
- * jornada sigue abierta o en cierre.
+ * jornada sigue abierta o en cierre. {@code desactualizada}: el stock cambió desde que se guardó; las
+ * líneas muestran el stock actual y hay que volver a contar y guardar.
  */
 public record LiquidacionInventarioResponse(
         LocalDate fecha,
         boolean guardada,
         boolean editable,
+        boolean desactualizada,
         LocalDateTime guardadaEn,
         List<Linea> lineas,
         List<Excepcion> excepciones,
@@ -34,7 +36,8 @@ public record LiquidacionInventarioResponse(
 
     public record Excepcion(TipoProducto tipo, double cantidad, BigDecimal precio, BigDecimal valor) {}
 
-    public static LiquidacionInventarioResponse de(LiquidacionInventario liq, boolean guardada, boolean editable) {
+    public static LiquidacionInventarioResponse de(
+            LiquidacionInventario liq, boolean guardada, boolean editable, boolean desactualizada) {
         List<Linea> lineas = LiquidacionInventario.TIPOS.stream()
                 .map(tipo -> {
                     LineaLiquidacion l = liq.linea(tipo);
@@ -57,6 +60,7 @@ public record LiquidacionInventarioResponse(
                 liq.getFecha(),
                 guardada,
                 editable,
+                desactualizada,
                 guardada ? liq.getGuardadaEn() : null,
                 lineas,
                 excepciones,

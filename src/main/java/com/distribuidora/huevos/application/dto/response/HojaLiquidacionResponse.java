@@ -22,6 +22,8 @@ import java.util.List;
  *       ellos la hoja no se puede guardar.
  *   <li>{@code anterior}: la última hoja guardada antes, para comparar; {@code descuadre}: la
  *       diferencia pasa de {@code umbral}.
+ *   <li>{@code revisar}: bloques guardados que quedaron desactualizados (inventario, banco): hay
+ *       que volver a guardarlos.
  *   <li>{@code retiros}: lo que el dueño sacó ese día (del banco del día). Baja el total, así que se
  *       suma de vuelta al comparar con la hoja anterior.
  * </ul>
@@ -40,7 +42,8 @@ public record HojaLiquidacionResponse(
         boolean descuadre,
         BigDecimal umbral,
         BigDecimal regueroRuta,
-        BigDecimal retiros) {
+        BigDecimal retiros,
+        List<ConceptoHoja> revisar) {
 
     public record Linea(ConceptoHoja concepto, boolean manual, BigDecimal monto) {}
 
@@ -54,7 +57,8 @@ public record HojaLiquidacionResponse(
             List<ConceptoHoja> pendientes,
             HojaLiquidacion anterior,
             BigDecimal regueroRuta,
-            Dinero retiros) {
+            Dinero retiros,
+            List<ConceptoHoja> revisar) {
         Dinero diferencia = anterior == null ? null : hoja.diferenciaCon(anterior, retiros);
         return new HojaLiquidacionResponse(
                 hoja.getFecha(),
@@ -74,6 +78,7 @@ public record HojaLiquidacionResponse(
                 diferencia != null && HojaLiquidacion.descuadreGrande(diferencia),
                 HojaLiquidacion.UMBRAL_DESCUADRE.getValor(),
                 regueroRuta,
-                retiros.getValor());
+                retiros.getValor(),
+                revisar);
     }
 }

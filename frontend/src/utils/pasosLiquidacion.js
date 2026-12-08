@@ -4,7 +4,10 @@
  */
 export const armarPasos = (hoja) => {
   const falta = (concepto) => !hoja || hoja.pendientes.includes(concepto)
-  const obligatorio = (concepto) => (falta(concepto) ? 'pendiente' : 'hecho')
+  const obligatorio = (concepto) => {
+    if (falta(concepto)) return 'pendiente'
+    return hoja.revisar?.includes(concepto) ? 'revisar' : 'hecho'
+  }
   let estadoHoja = 'pendiente'
   if (hoja && hoja.pendientes.length > 0) estadoHoja = 'bloqueado'
   else if (hoja?.guardada) estadoHoja = hoja.desactualizada ? 'revisar' : 'hecho'

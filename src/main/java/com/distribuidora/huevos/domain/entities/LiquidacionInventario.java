@@ -80,6 +80,16 @@ public class LiquidacionInventario {
                 .reduce(normal, Dinero::sumar);
     }
 
+    /**
+     * Mismo stock de la app y de las otras ubicaciones que {@code otra}, tipo por tipo. Si no, algo
+     * se movió después de guardar y el conteo ya no corresponde.
+     */
+    public boolean mismoStock(LiquidacionInventario otra) {
+        return TIPOS.stream()
+                .allMatch(t -> Double.compare(linea(t).sistema(), otra.linea(t).sistema()) == 0
+                        && linea(t).ubicaciones() == otra.linea(t).ubicaciones());
+    }
+
     public Dinero total() {
         return TIPOS.stream().map(this::valor).reduce(Dinero.cero(), Dinero::sumar);
     }

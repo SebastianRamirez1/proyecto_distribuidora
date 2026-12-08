@@ -46,6 +46,12 @@ describe('armarPasos', () => {
     ])
   })
 
+  it('pide volver a guardar el inventario o el banco si cambiaron después de guardarlos', () => {
+    const pasos = armarPasos(hoja({ revisar: ['INVENTARIO'] }))
+    expect(pasos[1].estado).toBe('revisar')
+    expect(pasos[4].estado).toBe('hecho')
+  })
+
   it('pide volver a guardar la hoja si cambió algo después', () => {
     expect(armarPasos(hoja({ guardada: true, desactualizada: true }))[5].estado).toBe('revisar')
     expect(armarPasos(hoja({ guardada: true }))[5].estado).toBe('hecho')

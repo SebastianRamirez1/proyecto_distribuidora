@@ -49,13 +49,26 @@ public class LiquidacionInventarioService {
     /**
      * La liquidación guardada de esa fecha; si no hay, una propuesta con el stock actual, sin
      * conteo y con los precios de la última liquidación.
+     *
+     * <p>Con la jornada abierta, una liquidación guardada se muestra con el stock actual (de la app
+     * y de las otras ubicaciones) y su conteo y precios guardados; si el stock cambió desde que se
+     * guardó (un traslado, el carro…), queda {@code desactualizada}: hay que volver a contar y
+     * guardar.
      */
     @Transactional(readOnly = true)
     public LiquidacionInventarioResponse consultar(LocalDate fecha) {
         boolean editable = jornadaVigente.admiteCambios(fecha);
         Optional<LiquidacionInventario> guardada = liquidacionRepository.findByFecha(fecha);
         if (guardada.isPresent()) {
-            return LiquidacionInventarioResponse.de(guardada.get(), true, editable);
+            LiquidacionInventario liq = guardada.get();
+            if (!editable) {
+                return LiquidacionInventarioResponse.de(liq, true, false, false);
+            }
+            List<LineaLiquidacion> actuales = lineasActuales(
+                    tipo -> liq.linea(tipo).contado(), tipo -> liq.linea(tipo).precioBase());
+            LiquidacionInventario conStockActual =
+                    new LiquidacionInventario(liq.getId(), fecha, actuales, liq.getExcepciones(), liq.getGuardadaEn());
+            return LiquidacionInventarioResponse.de(conStockActual, true, true, !liq.mismoStock(conStockActual));
         }
         Map<TipoProducto, Dinero> precios = liquidacionRepository
                 .findUltimaAntesDe(fecha)
@@ -65,7 +78,7 @@ public class LiquidacionInventarioService {
                 .orElse(Map.of());
         List<LineaLiquidacion> lineas = lineasActuales(tipo -> null, tipo -> precios.getOrDefault(tipo, Dinero.cero()));
         return LiquidacionInventarioResponse.de(
-                new LiquidacionInventario(null, fecha, lineas, List.of(), null), false, editable);
+                new LiquidacionInventario(null, fecha, lineas, List.of(), null), false, editable, false);
     }
 
     public LiquidacionInventarioResponse guardar(LocalDate fecha, GuardarLiquidacionInventarioCommand command) {
@@ -93,7 +106,7 @@ public class LiquidacionInventarioService {
                 .map(LiquidacionInventario::getId)
                 .orElse(null);
         LiquidacionInventario liq = LiquidacionInventario.crear(id, fecha, lineas, excepciones);
-        return LiquidacionInventarioResponse.de(liquidacionRepository.save(liq), true, true);
+        return LiquidacionInventarioResponse.de(liquidacionRepository.save(liq), true, true, false);
     }
 
     /** Líneas con el stock actual de la bodega y de las ubicaciones. */
