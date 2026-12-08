@@ -4,6 +4,7 @@ import com.distribuidora.huevos.application.dto.command.RegistrarVentaCommand;
 import com.distribuidora.huevos.application.dto.response.VentaResponse;
 import com.distribuidora.huevos.application.mapper.VentaMapper;
 import com.distribuidora.huevos.domain.entities.*;
+import com.distribuidora.huevos.domain.enums.EstadoJornada;
 import com.distribuidora.huevos.domain.enums.TipoPago;
 import com.distribuidora.huevos.domain.enums.TipoProducto;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
@@ -89,24 +90,25 @@ public class RegistrarVentaService {
         if (precioUnitario.getValor().compareTo(BigDecimal.ZERO) == 0) {
             throw new PrecioInvalidoException(
                     "El precio para canastas " + command.getTipoProducto().name()
-                            + " es S/ 0.00. Configura los precios en el módulo de Precios antes de registrar ventas.");
+                            + " es $ 0. Configura los precios en el módulo de Precios antes de registrar ventas.");
         }
 
         // Costo de liquidación vigente al momento de la venta (puede ser 0 si no configurado)
         Precio costoUnitario = precioCosto.obtenerCosto(command.getTipoProducto());
-
-        descontarStock(command.getUbicacionId(), command.getTipoProducto(), cantidad);
 
         // Determinar la fecha de jornada:
         // - Si viene jornadaId explícito → usar esa jornada (venta rezagada de hoja anterior)
         // - Si no → usar la jornada ABIERTA actualmente
         LocalDate fechaJornada;
         if (command.getJornadaId() != null) {
-            fechaJornada = jornadaRepository
+            var jornada = jornadaRepository
                     .findById(command.getJornadaId())
-                    .map(com.distribuidora.huevos.domain.entities.Jornada::getFecha)
                     .orElseThrow(() -> new RecursoNoEncontradoException(
                             "Jornada no encontrada con ID: " + command.getJornadaId()));
+            if (jornada.getEstado() == EstadoJornada.CERRADA) {
+                throw new OperacionNoPermitidaException("La jornada ya está cerrada: no admite registros nuevos");
+            }
+            fechaJornada = jornada.getFecha();
         } else {
             fechaJornada = jornadaRepository
                     .findActiva()
@@ -114,6 +116,8 @@ public class RegistrarVentaService {
                     .orElse(LocalDate.now());
         }
         LocalDateTime fechaVenta = LocalDateTime.of(fechaJornada, LocalTime.now());
+
+        descontarStock(command.getUbicacionId(), command.getTipoProducto(), cantidad);
 
         Venta venta = new Venta(
                 null,

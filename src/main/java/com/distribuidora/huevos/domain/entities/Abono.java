@@ -1,6 +1,7 @@
 package com.distribuidora.huevos.domain.entities;
 
 import com.distribuidora.huevos.domain.enums.TipoPago;
+import com.distribuidora.huevos.domain.exceptions.VentaOperacionException;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.time.LocalDateTime;
 
@@ -22,6 +23,9 @@ public class Abono {
 
     /** Factory para registrar un abono nuevo (id asignado por la BD). */
     public static Abono nuevo(Long clienteId, Dinero monto, TipoPago medioPago) {
+        if (medioPago != TipoPago.EFECTIVO && medioPago != TipoPago.TRANSFERENCIA) {
+            throw new VentaOperacionException("El abono debe ser en efectivo o por transferencia");
+        }
         return new Abono(null, clienteId, monto, medioPago, LocalDateTime.now());
     }
 

@@ -10,9 +10,12 @@ import com.distribuidora.huevos.domain.entities.Caja;
 import com.distribuidora.huevos.domain.entities.Cliente;
 import com.distribuidora.huevos.domain.entities.Credito;
 import com.distribuidora.huevos.domain.entities.Jornada;
+import com.distribuidora.huevos.domain.enums.EstadoJornada;
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import com.distribuidora.huevos.domain.enums.TipoPago;
+import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
+import com.distribuidora.huevos.domain.exceptions.VentaOperacionException;
 import com.distribuidora.huevos.domain.repositories.AbonoRepository;
 import com.distribuidora.huevos.domain.repositories.CajaRepository;
 import com.distribuidora.huevos.domain.repositories.CreditoRepository;
@@ -73,6 +76,34 @@ class RegistrarAbonoServiceTest {
     }
 
     // ── flujo normal ──────────────────────────────────────────────────────────
+
+    @Test
+    void abonoPagadoConFiadoSeRechazaSinTocarNada() {
+        assertThatThrownBy(() -> service.ejecutar(crearCommand(1L, "10000.00", TipoPago.FIADO)))
+                .isInstanceOf(VentaOperacionException.class)
+                .hasMessageContaining("efectivo o por transferencia");
+        verify(creditoRepository, never()).save(any());
+        verify(cajaRepository, never()).save(any());
+        verify(abonoRepository, never()).save(any());
+    }
+
+    @Test
+    void abonoAUnaJornadaCerradaSeRechaza() {
+        when(creditoRepository.findByClienteId(1L)).thenReturn(Optional.of(credito));
+        when(jornadaRepository.findById(7L))
+                .thenReturn(Optional.of(new Jornada(
+                        7L,
+                        LocalDate.of(2026, 1, 9),
+                        EstadoJornada.CERRADA,
+                        LocalDateTime.now().minusDays(2),
+                        LocalDateTime.now().minusDays(1))));
+        RegistrarAbonoCommand command = crearCommand(1L, "10000.00", TipoPago.EFECTIVO);
+        command.setJornadaId(7L);
+
+        assertThatThrownBy(() -> service.ejecutar(command)).isInstanceOf(OperacionNoPermitidaException.class);
+        verify(cajaRepository, never()).save(any());
+        verify(abonoRepository, never()).save(any());
+    }
 
     @Test
     void abonoActualizaCreditoYPersiste() {

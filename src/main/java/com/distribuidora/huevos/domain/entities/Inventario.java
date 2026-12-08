@@ -95,10 +95,17 @@ public class Inventario {
         if (stockExtra < 0 || stockAA < 0 || stockA < 0 || stockB < 0) {
             throw new OperacionNoPermitidaException("El stock no puede ser negativo");
         }
+        if (!esMultiploDeMedia(stockExtra) || !esMultiploDeMedia(stockAA)) {
+            throw new OperacionNoPermitidaException("El stock de EXTRA y AA va en canastas o medias canastas (x,5)");
+        }
         this.stockExtra = stockExtra;
         this.stockAA = stockAA;
         this.stockA = stockA;
         this.stockB = stockB;
+    }
+
+    private static boolean esMultiploDeMedia(double v) {
+        return Math.abs(v * 2 - Math.rint(v * 2)) < 1e-9;
     }
 
     public Long getId() {

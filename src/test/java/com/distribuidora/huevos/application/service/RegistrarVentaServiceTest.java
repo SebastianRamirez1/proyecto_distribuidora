@@ -306,7 +306,7 @@ class RegistrarVentaServiceTest {
 
     @Test
     void ventaConPrecioPublicoCeroLanzaExcepcion() {
-        // precio_publico recién inicializado — todos los tipos en S/ 0.00
+        // precio_publico recién inicializado — todos los tipos en $ 0
         PrecioPublico preciosCero = new PrecioPublico(1L, Precio.cero(), Precio.cero(), Precio.cero(), Precio.cero());
 
         RegistrarVentaCommand command = crearCommand(1L, TipoProducto.EXTRA, 2, TipoPago.EFECTIVO);
@@ -316,7 +316,7 @@ class RegistrarVentaServiceTest {
 
         assertThatThrownBy(() -> service.ejecutar(command))
                 .isInstanceOf(PrecioInvalidoException.class)
-                .hasMessageContaining("S/ 0.00")
+                .hasMessageContaining("$ 0")
                 .hasMessageContaining("EXTRA");
     }
 
@@ -455,6 +455,27 @@ class RegistrarVentaServiceTest {
     // ── jornada específica (hoja anterior) ───────────────────────────────────
 
     @Test
+    void ventaConJornadaIdDeUnDiaCerradoSeRechaza() {
+        Jornada cerrada = new Jornada(
+                98L,
+                LocalDate.of(2026, 1, 9),
+                com.distribuidora.huevos.domain.enums.EstadoJornada.CERRADA,
+                LocalDateTime.now().minusDays(2),
+                LocalDateTime.now().minusDays(1));
+        RegistrarVentaCommand command = crearCommand(null, TipoProducto.EXTRA, 1, TipoPago.EFECTIVO);
+        command.setJornadaId(98L);
+        lenient().when(jornadaRepository.findById(98L)).thenReturn(Optional.of(cerrada));
+        lenient().when(precioPublicoRepository.findCurrent()).thenReturn(precioPublico);
+        lenient().when(precioCostoRepository.findCurrent()).thenReturn(precioCosto);
+
+        assertThatThrownBy(() -> service.ejecutar(command))
+                .isInstanceOf(com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException.class)
+                .hasMessageContaining("cerrada");
+        verify(ventaRepository, never()).save(any());
+        verify(cajaRepository, never()).save(any());
+    }
+
+    @Test
     void ventaConJornadaIdUsaFechaDeEsaJornada() {
         // Venta asignada a una jornada anterior (jornadaId = 99, fecha = 2026-01-10)
         LocalDate fechaAnterior = LocalDate.of(2026, 1, 10);
@@ -508,13 +529,13 @@ class RegistrarVentaServiceTest {
 
         when(precioPublicoRepository.findCurrent()).thenReturn(precioPublico);
         when(precioCostoRepository.findCurrent()).thenReturn(precioCosto);
-        when(inventarioRepository.findUnico()).thenReturn(inventario);
-        when(inventarioRepository.save(any())).thenReturn(inventario);
         when(jornadaRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.ejecutar(command))
                 .isInstanceOf(com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException.class)
                 .hasMessageContaining("999");
+        // La jornada se valida antes de tocar el stock
+        verify(inventarioRepository, never()).save(any());
     }
 
     @Test
