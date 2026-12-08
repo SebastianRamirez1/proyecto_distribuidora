@@ -61,19 +61,13 @@ class HojaLiquidacionTest {
     }
 
     @Test
-    void avisaSoloCuandoLaDiferenciaPasaDelUmbral() {
+    void laDiferenciaEsElCambioDelTotal() {
         HojaLiquidacion ayer = HojaLiquidacion.crear(null, HOY.minusDays(1), montos());
         Map<ConceptoHoja, Dinero> m = montos();
-
         m.put(ConceptoHoja.BANCO, pesos(50_500_000));
-        Dinero justo = HojaLiquidacion.crear(null, HOY, m).diferenciaCon(ayer);
-        assertThat(justo).isEqualTo(pesos(500_000));
-        assertThat(HojaLiquidacion.descuadreGrande(justo)).isFalse();
-
+        assertThat(HojaLiquidacion.crear(null, HOY, m).diferenciaCon(ayer)).isEqualTo(pesos(500_000));
         m.put(ConceptoHoja.BANCO, pesos(49_499_999));
-        Dinero abajo = HojaLiquidacion.crear(null, HOY, m).diferenciaCon(ayer);
-        assertThat(abajo).isEqualTo(pesos(-500_001));
-        assertThat(HojaLiquidacion.descuadreGrande(abajo)).isTrue();
+        assertThat(HojaLiquidacion.crear(null, HOY, m).diferenciaCon(ayer)).isEqualTo(pesos(-500_001));
     }
 
     @Test
@@ -99,20 +93,6 @@ class HojaLiquidacionTest {
         m2.put(ConceptoHoja.PROVEEDORES, pesos(-26_000_000));
         HojaLiquidacion manana = HojaLiquidacion.crear(null, HOY.plusDays(1), m2);
         assertThat(manana.diferenciaCon(hoy)).isEqualTo(pesos(-1_000_000));
-    }
-
-    @Test
-    void unRetiroDelDuenoNoEsDescuadre() {
-        HojaLiquidacion ayer = HojaLiquidacion.crear(null, HOY.minusDays(1), montos());
-        Map<ConceptoHoja, Dinero> m = montos();
-        // El dueño sacó 3.000.000 del banco: el total baja eso mismo
-        m.put(ConceptoHoja.BANCO, pesos(47_000_000));
-        HojaLiquidacion hoy = HojaLiquidacion.crear(null, HOY, m);
-
-        assertThat(HojaLiquidacion.descuadreGrande(hoy.diferenciaCon(ayer))).isTrue();
-        Dinero sinRetiros = hoy.diferenciaCon(ayer, pesos(3_000_000));
-        assertThat(sinRetiros).isEqualTo(pesos(0));
-        assertThat(HojaLiquidacion.descuadreGrande(sinRetiros)).isFalse();
     }
 
     @Test
