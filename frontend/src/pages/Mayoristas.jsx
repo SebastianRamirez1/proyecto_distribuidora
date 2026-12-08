@@ -10,6 +10,7 @@ import {
   registrarVentaMayorista,
 } from '../api/mayoristasApi'
 import { obtenerEstadoJornadas } from '../api/jornadasApi'
+import { listarUbicaciones } from '../api/ubicacionesApi'
 import Alert from '../components/ui/Alert'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
@@ -83,11 +84,16 @@ function FormMayorista({ inicial, onGuardar, guardando }) {
   )
 }
 
-function FormVenta({ onGuardar, guardando }) {
+const STOCK = { EXTRA: 'stockExtra', AA: 'stockAA', A: 'stockA', B: 'stockB' }
+
+/** `ubicaciones`: otras bodegas activas; la venta puede salir de una de ellas. */
+function FormVenta({ onGuardar, guardando, ubicaciones = [], desdeInicial = '' }) {
   const [tipoProducto, setTipo] = useState('AA')
   const [cantidad, setCantidad] = useState('')
   const [precio, setPrecio] = useState('')
+  const [ubicacionId, setUbicacionId] = useState(desdeInicial)
   const total = (Number(cantidad) || 0) * parsePrecio(precio)
+  const origen = ubicaciones.find((u) => String(u.id) === String(ubicacionId))
   return (
     <form
       onSubmit={(e) => {
@@ -96,6 +102,7 @@ function FormVenta({ onGuardar, guardando }) {
           tipoProducto,
           cantidad: Number(cantidad),
           precioUnitario: parsePrecio(precio),
+          ...(origen ? { ubicacionId: origen.id } : {}),
         })
       }}
     >
@@ -106,14 +113,34 @@ function FormVenta({ onGuardar, guardando }) {
           </option>
         ))}
       </Select>
+      {ubicaciones.length > 0 && (
+        <Select
+          label="Sale de"
+          value={ubicacionId}
+          onChange={(e) => setUbicacionId(e.target.value)}
+        >
+          <option value="">Bodega principal</option>
+          {ubicaciones.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.nombre}
+            </option>
+          ))}
+        </Select>
+      )}
       <Input
         label="Canastas"
         type="number"
         min="1"
+        max={origen ? origen[STOCK[tipoProducto]] : undefined}
         required
         value={cantidad}
         onChange={(e) => setCantidad(e.target.value)}
       />
+      {origen && (
+        <p className="text-xs text-slate-500 -mt-2 mb-3">
+          Hay {origen[STOCK[tipoProducto]]} de {tipoProducto} en {origen.nombre}
+        </p>
+      )}
       <Input
         label="Precio acordado por canasta"
         inputMode="numeric"
@@ -122,8 +149,8 @@ function FormVenta({ onGuardar, guardando }) {
         onChange={(e) => setPrecio(e.target.value)}
       />
       <p className="text-sm text-slate-600 mb-3">
-        Total: <strong className="text-slate-900">{fmt(total)}</strong> · sale del inventario de la
-        bodega
+        Total: <strong className="text-slate-900">{fmt(total)}</strong> · sale de{' '}
+        {origen ? origen.nombre : 'la bodega principal'}
       </p>
       <Button type="submit" loading={guardando} className="w-full">
         Registrar venta
@@ -171,7 +198,7 @@ function FormAbono({ onGuardar, guardando }) {
   )
 }
 
-function ListaMovimientos({ movimientos, fechasEditables, onAnular }) {
+function ListaMovimientos({ movimientos, fechasEditables, onAnular, nombreUbicacion = {} }) {
   if (movimientos.length === 0) {
     return <p className="text-slate-500 text-sm text-center py-6">Sin movimientos</p>
   }
@@ -188,7 +215,11 @@ function ListaMovimientos({ movimientos, fechasEditables, onAnular }) {
               </div>
               <p className="text-sm text-slate-700 mt-1">
                 {m.tipo === 'VENTA'
-                  ? `${m.cantidad} ${m.tipoProducto} × ${fmt(m.precioUnitario)}`
+                  ? `${m.cantidad} ${m.tipoProducto} × ${fmt(m.precioUnitario)}${
+                      m.ubicacionId != null
+                        ? ` · desde ${nombreUbicacion[m.ubicacionId] ?? 'otra ubicación'}`
+                        : ''
+                    }`
                   : m.tipo === 'ABONO'
                     ? `${m.medioPago === 'EFECTIVO' ? 'Efectivo' : 'Transferencia'}${m.descripcion ? ` · ${m.descripcion}` : ''}`
                     : m.descripcion}
@@ -229,6 +260,9 @@ export default function Mayoristas() {
   const [guardando, setGuardando] = useState(false)
   const [movimientos, setMovimientos] = useState([])
   const [fechasEditables, setFechasEditables] = useState([])
+  const [ubicaciones, setUbicaciones] = useState([])
+  // Desde Inventario → «Vender desde aquí»: la venta sale de esa ubicación
+  const [desde] = useState(() => new URLSearchParams(window.location.search).get('desde') ?? '')
 
   const cargar = async () => setMayoristas(await listarMayoristas())
 
@@ -240,7 +274,14 @@ export default function Mayoristas() {
     obtenerEstadoJornadas()
       .then((j) => setFechasEditables([j?.abierta?.fecha, j?.enCierre?.fecha].filter(Boolean)))
       .catch(() => setFechasEditables([]))
+    listarUbicaciones()
+      .then(setUbicaciones)
+      .catch(() => setUbicaciones([]))
   }, [])
+
+  const activas = ubicaciones.filter((u) => u.activa)
+  const ubicacionDesde = activas.find((u) => String(u.id) === desde)
+  const nombreUbicacion = Object.fromEntries(ubicaciones.map((u) => [u.id, u.nombre]))
 
   const visibles = useMemo(
     () => mayoristas.filter((m) => verInactivos || m.activo),
@@ -320,6 +361,12 @@ export default function Mayoristas() {
       {/* Con un diálogo abierto el error se muestra dentro de él, donde el usuario lo ve */}
       {!modal && <Alert type="error" message={error} onClose={() => setError('')} />}
       <Alert type="success" message={exito} onClose={() => setExito('')} />
+      {ubicacionDesde && (
+        <Alert
+          type="info"
+          message={`Venta desde ${ubicacionDesde.nombre}: toca «Venta» en el mayorista y ya saldrá de ahí.`}
+        />
+      )}
 
       <Card className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -403,8 +450,13 @@ export default function Mayoristas() {
         {modal?.tipo === 'venta' && (
           <FormVenta
             guardando={guardando}
+            ubicaciones={activas}
+            desdeInicial={ubicacionDesde ? desde : ''}
             onGuardar={(d) =>
-              ejecutar(() => registrarVentaMayorista(modal.m.id, d), 'Venta registrada')
+              ejecutar(async () => {
+                await registrarVentaMayorista(modal.m.id, d)
+                if (d.ubicacionId) setUbicaciones(await listarUbicaciones())
+              }, 'Venta registrada')
             }
           />
         )}
@@ -418,6 +470,7 @@ export default function Mayoristas() {
         )}
         {modal?.tipo === 'movimientos' && (
           <ListaMovimientos
+            nombreUbicacion={nombreUbicacion}
             movimientos={movimientos}
             fechasEditables={fechasEditables}
             onAnular={anular}

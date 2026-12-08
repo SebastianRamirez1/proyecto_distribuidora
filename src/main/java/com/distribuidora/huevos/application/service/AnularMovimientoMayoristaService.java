@@ -1,12 +1,10 @@
 package com.distribuidora.huevos.application.service;
 
-import com.distribuidora.huevos.domain.entities.Inventario;
 import com.distribuidora.huevos.domain.entities.Mayorista;
 import com.distribuidora.huevos.domain.entities.MovimientoMayorista;
 import com.distribuidora.huevos.domain.enums.TipoMovimientoMayorista;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
-import com.distribuidora.huevos.domain.repositories.InventarioRepository;
 import com.distribuidora.huevos.domain.repositories.MayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
 import com.distribuidora.huevos.domain.valueobjects.Cantidad;
@@ -23,17 +21,17 @@ public class AnularMovimientoMayoristaService {
 
     private final MayoristaRepository mayoristaRepository;
     private final MovimientoMayoristaRepository movimientoRepository;
-    private final InventarioRepository inventarioRepository;
+    private final StockPorOrigen stock;
     private final JornadaVigente jornadaVigente;
 
     public AnularMovimientoMayoristaService(
             MayoristaRepository mayoristaRepository,
             MovimientoMayoristaRepository movimientoRepository,
-            InventarioRepository inventarioRepository,
+            StockPorOrigen stock,
             JornadaVigente jornadaVigente) {
         this.mayoristaRepository = mayoristaRepository;
         this.movimientoRepository = movimientoRepository;
-        this.inventarioRepository = inventarioRepository;
+        this.stock = stock;
         this.jornadaVigente = jornadaVigente;
     }
 
@@ -52,9 +50,8 @@ public class AnularMovimientoMayoristaService {
         mayoristaRepository.save(mayorista);
 
         if (mov.getTipo() == TipoMovimientoMayorista.VENTA) {
-            Inventario inventario = inventarioRepository.findUnico();
-            inventario.agregar(mov.getTipoProducto(), new Cantidad(mov.getCantidad()));
-            inventarioRepository.save(inventario);
+            // El huevo vuelve a donde salió
+            stock.devolver(mov.getUbicacionId(), mov.getTipoProducto(), new Cantidad(mov.getCantidad()));
         }
         movimientoRepository.deleteById(movimientoId);
     }

@@ -51,6 +51,10 @@ public class MovimientoMayoristaJpaEntity {
     @Column(length = 300)
     private String descripcion;
 
+    /** Ventas: ubicación de la que sale el huevo; null = bodega principal. */
+    @Column(name = "ubicacion_id")
+    private Long ubicacionId;
+
     @Column(name = "registrado_en", nullable = false)
     private LocalDateTime registradoEn;
 }

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Mayoristas from './Mayoristas'
 import * as api from '../api/mayoristasApi'
 import { obtenerEstadoJornadas } from '../api/jornadasApi'
+import { listarUbicaciones } from '../api/ubicacionesApi'
 
 vi.mock('../api/mayoristasApi', () => ({
   listarMayoristas: vi.fn(),
@@ -16,6 +17,7 @@ vi.mock('../api/mayoristasApi', () => ({
   anularMovimientoMayorista: vi.fn(),
 }))
 vi.mock('../api/jornadasApi', () => ({ obtenerEstadoJornadas: vi.fn() }))
+vi.mock('../api/ubicacionesApi', () => ({ listarUbicaciones: vi.fn() }))
 
 const UNO = { id: 1, nombre: 'Mayorista Uno', notas: null, activo: true, saldo: 1580000 }
 const DOS = { id: 2, nombre: 'Mayorista Dos', notas: null, activo: true, saldo: -50000 }
@@ -26,6 +28,8 @@ describe('Mayoristas', () => {
     vi.clearAllMocks()
     api.listarMayoristas.mockResolvedValue([UNO, DOS, VIEJO])
     obtenerEstadoJornadas.mockResolvedValue({ abierta: { id: 1, fecha: '2026-11-01' } })
+    listarUbicaciones.mockResolvedValue([])
+    window.history.replaceState(null, '', '/mayoristas')
   })
 
   it('muestra los activos, el saldo a favor y el total', async () => {
@@ -57,6 +61,41 @@ describe('Mayoristas', () => {
       precioUnitario: 15800,
     })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('una venta grande puede salir de otra bodega', async () => {
+    const HUGO = {
+      id: 5,
+      nombre: 'Bodega Hugo',
+      activa: true,
+      stockExtra: 0,
+      stockAA: 600,
+      stockA: 0,
+      stockB: 0,
+      total: 600,
+    }
+    listarUbicaciones.mockResolvedValue([HUGO])
+    api.registrarVentaMayorista.mockResolvedValue({})
+    // Llega desde Inventario → «Vender desde aquí»
+    window.history.replaceState(null, '', '/mayoristas?desde=5')
+    render(<Mayoristas />)
+    expect(await screen.findByText(/Venta desde Bodega Hugo/)).toBeInTheDocument()
+    const tarjeta = screen.getByText('Mayorista Uno').closest('li')
+    await userEvent.click(within(tarjeta).getByRole('button', { name: 'Venta' }))
+
+    const dialogo = screen.getByRole('dialog')
+    expect(within(dialogo).getByLabelText('Sale de')).toHaveValue('5')
+    expect(within(dialogo).getByText('Hay 600 de AA en Bodega Hugo')).toBeInTheDocument()
+    await userEvent.type(within(dialogo).getByLabelText('Canastas'), '550')
+    await userEvent.type(within(dialogo).getByLabelText('Precio acordado por canasta'), '15.800')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Registrar venta' }))
+
+    expect(api.registrarVentaMayorista).toHaveBeenCalledWith(1, {
+      tipoProducto: 'AA',
+      cantidad: 550,
+      precioUnitario: 15800,
+      ubicacionId: 5,
+    })
   })
 
   it('solo deja anular movimientos de la jornada abierta', async () => {

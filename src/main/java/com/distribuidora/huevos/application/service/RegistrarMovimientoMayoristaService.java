@@ -3,11 +3,9 @@ package com.distribuidora.huevos.application.service;
 import com.distribuidora.huevos.application.dto.command.AbonoMayoristaCommand;
 import com.distribuidora.huevos.application.dto.command.VentaMayoristaCommand;
 import com.distribuidora.huevos.application.dto.response.MovimientoMayoristaResponse;
-import com.distribuidora.huevos.domain.entities.Inventario;
 import com.distribuidora.huevos.domain.entities.Mayorista;
 import com.distribuidora.huevos.domain.entities.MovimientoMayorista;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
-import com.distribuidora.huevos.domain.repositories.InventarioRepository;
 import com.distribuidora.huevos.domain.repositories.MayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
 import com.distribuidora.huevos.domain.valueobjects.Cantidad;
@@ -19,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Registra ventas especiales y abonos de un mayorista.
  *
- * <p>La venta sale de las canastas de la bodega (descuenta inventario) pero no entra en la caja ni
- * en las ventas normales: queda en la cuenta del mayorista.
+ * <p>La venta sale de las canastas de la bodega principal o de otra ubicación (descuenta ese
+ * inventario) pero no entra en la caja ni en las ventas normales: queda en la cuenta del mayorista.
  */
 @Service
 @Transactional
@@ -28,17 +26,17 @@ public class RegistrarMovimientoMayoristaService {
 
     private final MayoristaRepository mayoristaRepository;
     private final MovimientoMayoristaRepository movimientoRepository;
-    private final InventarioRepository inventarioRepository;
+    private final StockPorOrigen stock;
     private final JornadaVigente jornadaVigente;
 
     public RegistrarMovimientoMayoristaService(
             MayoristaRepository mayoristaRepository,
             MovimientoMayoristaRepository movimientoRepository,
-            InventarioRepository inventarioRepository,
+            StockPorOrigen stock,
             JornadaVigente jornadaVigente) {
         this.mayoristaRepository = mayoristaRepository;
         this.movimientoRepository = movimientoRepository;
-        this.inventarioRepository = inventarioRepository;
+        this.stock = stock;
         this.jornadaVigente = jornadaVigente;
     }
 
@@ -47,12 +45,15 @@ public class RegistrarMovimientoMayoristaService {
         LocalDate fecha = jornadaVigente.fechaParaRegistrar(command.jornadaId());
         Cantidad cantidad = new Cantidad(command.cantidad());
         MovimientoMayorista mov = MovimientoMayorista.venta(
-                mayoristaId, fecha, command.tipoProducto(), cantidad, Dinero.de(command.precioUnitario()));
+                mayoristaId,
+                fecha,
+                command.tipoProducto(),
+                cantidad,
+                Dinero.de(command.precioUnitario()),
+                command.ubicacionId());
         mayorista.aplicar(mov);
 
-        Inventario inventario = inventarioRepository.findUnico();
-        inventario.descontar(command.tipoProducto(), cantidad);
-        inventarioRepository.save(inventario);
+        stock.sacar(command.ubicacionId(), command.tipoProducto(), cantidad);
 
         mayoristaRepository.save(mayorista);
         return MovimientoMayoristaResponse.de(movimientoRepository.save(mov));

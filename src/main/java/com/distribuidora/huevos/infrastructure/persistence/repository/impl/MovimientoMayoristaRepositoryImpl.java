@@ -61,6 +61,7 @@ public class MovimientoMayoristaRepositoryImpl implements MovimientoMayoristaRep
         e.setMonto(m.getMonto().getValor());
         e.setMedioPago(m.getMedioPago());
         e.setDescripcion(m.getDescripcion());
+        e.setUbicacionId(m.getUbicacionId());
         e.setRegistradoEn(m.getRegistradoEn());
         return e;
     }
@@ -77,6 +78,7 @@ public class MovimientoMayoristaRepositoryImpl implements MovimientoMayoristaRep
                 Dinero.de(e.getMonto()),
                 e.getMedioPago(),
                 e.getDescripcion(),
+                e.getUbicacionId(),
                 e.getRegistradoEn());
     }
 }

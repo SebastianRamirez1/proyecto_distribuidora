@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Ventas from './Ventas'
@@ -41,6 +41,20 @@ describe('Ventas — de dónde sale el huevo', () => {
     ventasPorFecha.mockResolvedValue([])
     listarUbicaciones.mockResolvedValue([MINIBODEGA, INACTIVA])
     registrarVenta.mockResolvedValue({})
+    window.history.replaceState(null, '', '/ventas')
+  })
+
+  it('llega con la ubicación elegida desde Inventario («Vender desde aquí»)', async () => {
+    window.history.replaceState(null, '', '/ventas?desde=7')
+    render(<Ventas />)
+    expect(await screen.findByLabelText('Sale de')).toHaveValue('7')
+  })
+
+  it('no preselecciona una ubicación desactivada', async () => {
+    window.history.replaceState(null, '', '/ventas?desde=8')
+    render(<Ventas />)
+    const saleDe = await screen.findByLabelText('Sale de')
+    await waitFor(() => expect(saleDe).toHaveValue(''))
   })
 
   it('una venta desde otra ubicación envía su id; por defecto sale de la bodega principal', async () => {

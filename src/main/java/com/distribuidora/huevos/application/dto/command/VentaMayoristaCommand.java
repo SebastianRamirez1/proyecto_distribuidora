@@ -8,7 +8,10 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
-/** Huevo que lleva un mayorista a precio acordado. Sin jornadaId se usa la jornada abierta. */
+/**
+ * Huevo que lleva un mayorista a precio acordado. Sin jornadaId se usa la jornada abierta.
+ * {@code ubicacionId}: de dónde sale el huevo; null = bodega principal.
+ */
 public record VentaMayoristaCommand(
         @NotNull(message = "El tipo de huevo es obligatorio")
         TipoProducto tipoProducto,
@@ -23,4 +26,6 @@ public record VentaMayoristaCommand(
         @Digits(integer = 10, fraction = 2, message = "El precio admite hasta 10 enteros y 2 decimales")
         BigDecimal precioUnitario,
 
-        Long jornadaId) {}
+        Long jornadaId,
+
+        Long ubicacionId) {}
