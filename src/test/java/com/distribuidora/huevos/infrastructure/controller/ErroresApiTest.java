@@ -72,6 +72,16 @@ class ErroresApiTest {
     }
 
     @Test
+    void cantidadConDecimalesEnUnCampoEnteroSeRechazaEnVezDeTruncarse() throws Exception {
+        mvc.perform(post("/api/ventas")
+                        .header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tipoProducto\":\"AA\",\"cantidad\":1.5,\"tipoPago\":\"EFECTIVO\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(PROBLEM));
+    }
+
+    @Test
     void rutaInexistenteDevuelve404() throws Exception {
         mvc.perform(get("/api/no-existe").header("Authorization", token))
                 .andExpect(status().isNotFound())

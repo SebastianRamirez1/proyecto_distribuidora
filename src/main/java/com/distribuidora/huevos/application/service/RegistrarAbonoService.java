@@ -4,6 +4,8 @@ import com.distribuidora.huevos.application.dto.command.RegistrarAbonoCommand;
 import com.distribuidora.huevos.domain.entities.Abono;
 import com.distribuidora.huevos.domain.entities.Caja;
 import com.distribuidora.huevos.domain.entities.Credito;
+import com.distribuidora.huevos.domain.enums.EstadoJornada;
+import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.repositories.AbonoRepository;
 import com.distribuidora.huevos.domain.repositories.CajaRepository;
@@ -41,6 +43,7 @@ public class RegistrarAbonoService {
     public void ejecutar(RegistrarAbonoCommand command) {
         // Mismo bloqueo que las ventas: dos abonos a la vez no pueden pasar del saldo ni pisar la caja
         inventarioRepository.bloquear();
+        Abono abono = Abono.nuevo(command.getClienteId(), Dinero.de(command.getMonto()), command.getMedioPago());
         Credito credito = creditoRepository
                 .findByClienteId(command.getClienteId())
                 .orElseThrow(() -> new RecursoNoEncontradoException(
@@ -53,11 +56,14 @@ public class RegistrarAbonoService {
         // Igual que ventas: si viene jornadaId usar esa fecha, si no usar la ABIERTA.
         LocalDate fechaJornada;
         if (command.getJornadaId() != null) {
-            fechaJornada = jornadaRepository
+            var jornada = jornadaRepository
                     .findById(command.getJornadaId())
-                    .map(com.distribuidora.huevos.domain.entities.Jornada::getFecha)
                     .orElseThrow(() -> new RecursoNoEncontradoException(
                             "Jornada no encontrada con ID: " + command.getJornadaId()));
+            if (jornada.getEstado() == EstadoJornada.CERRADA) {
+                throw new OperacionNoPermitidaException("La jornada ya está cerrada: no admite registros nuevos");
+            }
+            fechaJornada = jornada.getFecha();
         } else {
             fechaJornada = jornadaRepository
                     .findActiva()
@@ -69,6 +75,6 @@ public class RegistrarAbonoService {
         cajaRepository.save(caja);
 
         // Registra el abono individual para poder consultarlo en el historial.
-        abonoRepository.save(Abono.nuevo(command.getClienteId(), monto, command.getMedioPago()));
+        abonoRepository.save(abono);
     }
 }

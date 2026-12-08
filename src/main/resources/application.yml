@@ -5,6 +5,10 @@
 spring:
   application:
     name: distribuidora-huevos
+  jackson:
+    deserialization:
+      # 1.5 canastas en un campo entero es un error, no «1»: se rechaza en vez de truncar
+      accept-float-as-int: false
   datasource:
     url: jdbc:h2:mem:distribuidora;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     username: sa

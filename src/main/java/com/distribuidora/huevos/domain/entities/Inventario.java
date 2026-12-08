@@ -4,6 +4,7 @@ import com.distribuidora.huevos.domain.enums.TipoProducto;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.StockInsuficienteException;
 import com.distribuidora.huevos.domain.valueobjects.Cantidad;
+import java.math.BigDecimal;
 
 public class Inventario {
 
@@ -95,11 +96,20 @@ public class Inventario {
         if (stockExtra < 0 || stockAA < 0 || stockA < 0 || stockB < 0) {
             throw new OperacionNoPermitidaException("El stock no puede ser negativo");
         }
+        if (!esMultiploDeMedia(stockExtra) || !esMultiploDeMedia(stockAA)) {
+            throw new OperacionNoPermitidaException("El stock de EXTRA y AA va en canastas o medias canastas (x,5)");
+        }
         this.stockExtra = stockExtra;
         this.stockAA = stockAA;
         this.stockA = stockA;
         this.stockB = stockB;
     }
+
+    private static boolean esMultiploDeMedia(double v) {
+        return Double.isFinite(v) && BigDecimal.valueOf(v).remainder(MEDIA).signum() == 0;
+    }
+
+    private static final BigDecimal MEDIA = new BigDecimal("0.5");
 
     public Long getId() {
         return id;

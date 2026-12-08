@@ -10,6 +10,20 @@ import org.junit.jupiter.api.Test;
 class InventarioTest {
 
     @Test
+    void ajustarSoloAceptaCanastasOMediasEnExtraYAA() {
+        Inventario inv = new Inventario(1L, 10, 10, 10, 10);
+
+        assertThatThrownBy(() -> inv.ajustar(170.3, 10, 10, 10))
+                .isInstanceOf(com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException.class)
+                .hasMessageContaining("medias");
+        assertThatThrownBy(() -> inv.ajustar(10, 9.75, 10, 10))
+                .isInstanceOf(com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException.class);
+
+        inv.ajustar(170.5, 9, 3, 4);
+        assertThat(inv.getStockExtra()).isEqualTo(170.5);
+    }
+
+    @Test
     void descontarReduceElStockCorrectamente() {
         Inventario inventario = new Inventario(1L, 10, 0, 0, 0);
         inventario.descontar(TipoProducto.EXTRA, new Cantidad(3));
