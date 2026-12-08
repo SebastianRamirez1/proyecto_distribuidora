@@ -8,6 +8,7 @@ import com.distribuidora.huevos.domain.entities.*;
 import com.distribuidora.huevos.domain.enums.TipoCliente;
 import com.distribuidora.huevos.domain.enums.TipoPago;
 import com.distribuidora.huevos.domain.enums.TipoProducto;
+import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.exceptions.VentaOperacionException;
 import com.distribuidora.huevos.domain.repositories.*;
@@ -43,6 +44,9 @@ class AnularVentaServiceTest {
     @Mock
     private UbicacionRepository ubicacionRepository;
 
+    @Mock
+    private JornadaVigente jornadaVigente;
+
     @InjectMocks
     private AnularVentaService service;
 
@@ -53,6 +57,7 @@ class AnularVentaServiceTest {
     void setUp() {
         cliente = new Cliente(1L, "Juan", TipoCliente.NORMAL, null, null);
         inventario = new Inventario(1L, 10, 10, 10, 10);
+        lenient().when(jornadaVigente.admiteCambios(any())).thenReturn(true);
     }
 
     // ── venta que salió de otra ubicación ─────────────────────────────────────
@@ -158,6 +163,41 @@ class AnularVentaServiceTest {
 
         // La deuda de S/8.00 fue revertida → montoTotal queda en 0
         assertThat(creditoCaptor.getValue().getMontoTotal().getValor()).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void anularVentaDeJornadaCerradaNoTocaNada() {
+        Venta venta = ventaFiado(2L, TipoProducto.EXTRA, 2, "4.00");
+        when(ventaRepository.findById(2L)).thenReturn(Optional.of(venta));
+        when(jornadaVigente.admiteCambios(any())).thenReturn(false);
+
+        assertThatThrownBy(() -> service.ejecutar(2L))
+                .isInstanceOf(OperacionNoPermitidaException.class)
+                .hasMessageContaining("jornada cerrada");
+
+        assertThat(venta.isAnulada()).isFalse();
+        verify(ventaRepository, never()).save(any());
+        verify(inventarioRepository, never()).save(any());
+        verify(cajaRepository, never()).save(any());
+        verify(creditoRepository, never()).save(any());
+    }
+
+    @Test
+    void anularFiadoQueElClienteYaAbonoNoSePermite() {
+        // Fiado de S/8.00 y el cliente ya abonó S/5.00: solo debe S/3.00
+        Venta venta = ventaFiado(2L, TipoProducto.EXTRA, 2, "4.00");
+        Credito credito = Credito.nuevo(cliente, Dinero.de(new java.math.BigDecimal("8.00")));
+        credito.abonar(Dinero.de(new java.math.BigDecimal("5.00")));
+        when(ventaRepository.findById(2L)).thenReturn(Optional.of(venta));
+        when(creditoRepository.findByClienteId(1L)).thenReturn(Optional.of(credito));
+
+        assertThatThrownBy(() -> service.ejecutar(2L))
+                .isInstanceOf(OperacionNoPermitidaException.class)
+                .hasMessageContaining("Juan");
+
+        assertThat(venta.isAnulada()).isFalse();
+        verify(creditoRepository, never()).save(any());
+        verify(inventarioRepository, never()).save(any());
     }
 
     @Test

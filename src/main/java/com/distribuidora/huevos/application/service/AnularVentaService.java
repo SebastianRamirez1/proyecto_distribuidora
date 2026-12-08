@@ -2,6 +2,7 @@ package com.distribuidora.huevos.application.service;
 
 import com.distribuidora.huevos.domain.entities.*;
 import com.distribuidora.huevos.domain.enums.TipoPago;
+import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.exceptions.RecursoNoEncontradoException;
 import com.distribuidora.huevos.domain.exceptions.VentaOperacionException;
 import com.distribuidora.huevos.domain.repositories.*;
@@ -18,18 +19,21 @@ public class AnularVentaService {
     private final CajaRepository cajaRepository;
     private final CreditoRepository creditoRepository;
     private final UbicacionRepository ubicacionRepository;
+    private final JornadaVigente jornadaVigente;
 
     public AnularVentaService(
             VentaRepository ventaRepository,
             InventarioRepository inventarioRepository,
             CajaRepository cajaRepository,
             CreditoRepository creditoRepository,
-            UbicacionRepository ubicacionRepository) {
+            UbicacionRepository ubicacionRepository,
+            JornadaVigente jornadaVigente) {
         this.ventaRepository = ventaRepository;
         this.inventarioRepository = inventarioRepository;
         this.cajaRepository = cajaRepository;
         this.creditoRepository = creditoRepository;
         this.ubicacionRepository = ubicacionRepository;
+        this.jornadaVigente = jornadaVigente;
     }
 
     public void ejecutar(Long ventaId) {
@@ -42,6 +46,23 @@ public class AnularVentaService {
         // 2. Validar que no esté ya anulada
         if (venta.isAnulada()) {
             throw new VentaOperacionException("La venta #" + ventaId + " ya fue anulada anteriormente.");
+        }
+
+        // Una jornada cerrada ya no se modifica: ni su caja, ni su hoja, ni el huevo que vendió
+        if (!jornadaVigente.admiteCambios(venta.getFecha().toLocalDate())) {
+            throw new OperacionNoPermitidaException("No se puede anular una venta de una jornada cerrada");
+        }
+
+        // Un fiado que el cliente ya abonó no se anula: la plata del abono quedaría sin deuda que pagar
+        if (venta.getTipoPago() == TipoPago.FIADO && venta.getCliente() != null) {
+            creditoRepository
+                    .findByClienteId(venta.getCliente().getId())
+                    .filter(credito -> venta.calcularTotal().esMayorQue(credito.saldoPendiente()))
+                    .ifPresent(credito -> {
+                        throw new OperacionNoPermitidaException("No se puede anular: "
+                                + venta.getCliente().getNombre()
+                                + " ya abonó parte de esta deuda y el abono quedaría sin venta que pagar");
+                    });
         }
 
         // 3. Marcar como anulada y persistir
