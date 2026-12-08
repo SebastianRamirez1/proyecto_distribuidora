@@ -72,6 +72,39 @@ describe('HojaLiquidacion', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No cuadra con la hoja anterior')
   })
 
+  it('las deudas a proveedores restan del total', async () => {
+    const renglones = BASE.lineas.map((l) => l.concepto)
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...BASE,
+      lineas: [...BASE.lineas, linea('PROVEEDORES', -25000000)],
+      anterior: { fecha: '2026-11-01', total: 126700000, renglones: [...renglones, 'PROVEEDORES'] },
+    })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    expect(await screen.findByText('Deudas a proveedores (resta)')).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText(/Menuda contada/), '1.500.000')
+    await userEvent.type(screen.getByLabelText(/Regueros/), '300.000')
+    // 151.800.000 − 25.000.000 = 126.800.000; anterior 126.700.000
+    expect(screen.getByText('$ 126.800.000')).toBeInTheDocument()
+    expect(screen.getByText('+ $ 100.000')).toBeInTheDocument()
+  })
+
+  it('un renglón que la hoja anterior no tenía no cuenta en la diferencia', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...BASE,
+      lineas: [...BASE.lineas, linea('PROVEEDORES', -25000000)],
+      anterior: { ...BASE.anterior, renglones: BASE.lineas.map((l) => l.concepto) },
+    })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    await userEvent.type(await screen.findByLabelText(/Menuda contada/), '1.500.000')
+    await userEvent.type(screen.getByLabelText(/Regueros/), '300.000')
+    expect(screen.getByText(/renglón nuevo, la hoja anterior no lo tenía/)).toBeInTheDocument()
+    // Sin proveedores: 151.800.000 contra 151.700.000
+    expect(screen.getByText('+ $ 100.000')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Cuadra con la hoja anterior')
+  })
+
   it('un retiro del dueño se suma de vuelta al comparar: no es descuadre', async () => {
     obtenerHojaLiquidacion.mockResolvedValue({ ...BASE, retiros: 1700000 })
     render(<HojaLiquidacion fecha="2026-11-02" />)

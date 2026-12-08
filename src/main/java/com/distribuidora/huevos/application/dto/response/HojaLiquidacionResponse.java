@@ -47,7 +47,8 @@ public record HojaLiquidacionResponse(
 
     public record Linea(ConceptoHoja concepto, boolean manual, BigDecimal monto) {}
 
-    public record Anterior(LocalDate fecha, BigDecimal total) {}
+    /** {@code renglones}: los que tenía esa hoja; solo esos cuentan al comparar con ella. */
+    public record Anterior(LocalDate fecha, BigDecimal total, List<ConceptoHoja> renglones) {}
 
     public static HojaLiquidacionResponse de(
             HojaLiquidacion hoja,
@@ -73,7 +74,12 @@ public record HojaLiquidacionResponse(
                 pendientes,
                 anterior == null
                         ? null
-                        : new Anterior(anterior.getFecha(), anterior.total().getValor()),
+                        : new Anterior(
+                                anterior.getFecha(),
+                                anterior.total().getValor(),
+                                Arrays.stream(ConceptoHoja.values())
+                                        .filter(anterior.getRenglones()::contains)
+                                        .toList()),
                 diferencia == null ? null : diferencia.getValor(),
                 diferencia != null && HojaLiquidacion.descuadreGrande(diferencia),
                 HojaLiquidacion.UMBRAL_DESCUADRE.getValor(),
