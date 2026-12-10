@@ -4,6 +4,7 @@ import { fmt, fmtMiles, parsePrecio } from '../utils/fmt'
 import Alert from './ui/Alert'
 import Button from './ui/Button'
 import Card from './ui/Card'
+import DiagnosticoHoja from './DiagnosticoHoja'
 import Spinner from './ui/Spinner'
 
 const CONCEPTOS = {
@@ -38,12 +39,10 @@ const MOTIVOS = {
   ABONOS_PROVEEDORES: 'Abonos a proveedores desde el banco',
 }
 
-const fmtCanastas = (n) => Number(n).toLocaleString('es-CO', { maximumFractionDigits: 1 })
 const conSigno = (n) => `${n > 0 ? '+ ' : n < 0 ? '− ' : ''}${fmt(Math.abs(n))}`
 
-/** «Inventario EXTRA: faltan 35 canastas (−$ 577.500)». */
-const textoPista = (p) =>
-  `Inventario ${p.tipo}: ${p.canastas < 0 ? 'faltan' : 'sobran'} ${fmtCanastas(Math.abs(p.canastas))} canastas (${conSigno(Number(p.valor))})`
+// Hallazgos que se muestran aunque la hoja cuadre: casi siempre son un registro que falta
+const SIEMPRE = ['HUEVO_SIN_DEUDA', 'DEUDA_SIN_HUEVO', 'BANCO_NEGATIVO']
 
 const fmtFechaCorta = (fecha) =>
   new Date(fecha + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })
@@ -70,7 +69,7 @@ const aFormulario = (d) => {
 /**
  * Hoja de liquidación del día: fiados + inventario + menuda + mayoristas + banco. El total se
  * compara con la hoja anterior: lo que cambió y no explica nada de lo registrado (retiros, gastos,
- * ganancia de mayoristas) es el descuadre, y las pistas dicen dónde buscarlo.
+ * ganancia de mayoristas) es el descuadre, y el diagnóstico dice dónde buscarlo y qué corregir.
  *
  * `version` cambia cuando otro bloque de la página se guarda, para recargar los totales.
  */
@@ -107,7 +106,12 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
   const esperado = explicado.reduce((a, e) => a + Number(e.monto), 0)
   const sinExplicar = diferencia == null ? null : diferencia - esperado
   const descuadre = sinExplicar != null && Math.abs(sinExplicar) > Number(datos.umbral)
-  const pistas = datos.pistas ?? []
+  const hallazgos = (datos.diagnostico ?? []).filter((h) => descuadre || SIEMPRE.includes(h.tipo))
+  // Cuánto cambió cada renglón frente a la hoja anterior
+  const cambio = (l) => {
+    const antes = anterior?.montos?.[l.concepto]
+    return antes == null ? null : valor(l) - Number(antes)
+  }
   const pideEstimada = datos.lineas.some((l) => l.concepto === 'MENUDA_ESTIMADA')
   const menudaCompleta =
     form.menudaContada !== '' &&
@@ -219,6 +223,11 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
                         {fmt(l.monto)}
                       </span>
                     )}
+                    {!pendientes.includes(l.concepto) && cambio(l) != null && cambio(l) !== 0 && (
+                      <span className="block text-xs text-slate-500">
+                        {conSigno(cambio(l))} vs. hoja anterior
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -294,25 +303,15 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
                     } que no explica nada de lo registrado.`
                   : 'Cuadra con la hoja anterior: lo que cambió está explicado.'}
               </p>
-              {descuadre && (
-                <>
-                  <p className="mt-1">
-                    {pistas.length > 0
-                      ? 'Dónde buscar:'
-                      : 'Revisa los conteos, los fiados y el banco.'}
-                  </p>
-                  {pistas.length > 0 && (
-                    <ul className="list-disc pl-5">
-                      {pistas.map((p) => (
-                        <li key={p.tipo}>{textoPista(p)}</li>
-                      ))}
-                      <li>Si no es eso: los fiados, la menuda y el banco.</li>
-                    </ul>
-                  )}
-                </>
+              {descuadre && hallazgos.length === 0 && (
+                <p className="mt-1">
+                  La app no encontró un registro que lo explique: revisa los conteos, los fiados y
+                  el banco.
+                </p>
               )}
             </div>
           )}
+          <DiagnosticoHoja hallazgos={hallazgos} guardada={guardada} />
           {!anterior && (
             <p className="text-sm text-slate-500 mt-2">
               Es la primera hoja: desde mañana se comparará con esta.

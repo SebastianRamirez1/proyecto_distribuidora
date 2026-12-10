@@ -159,6 +159,9 @@ class HojaLiquidacionApiTest {
         assertThat(manana.get("sinExplicar").decimalValue())
                 .isEqualByComparingTo(manana.get("diferencia").decimalValue().subtract(explicado));
         assertThat(manana.get("descuadre").asBoolean()).isTrue();
+        // Trae los renglones de la hoja anterior para ver cuál cambió
+        assertThat(manana.get("anterior").get("montos").get("MENUDA_CONTADA").decimalValue())
+                .isEqualByComparingTo("1500000");
     }
 
     @Test
