@@ -343,6 +343,20 @@ CREATE TABLE IF NOT EXISTS movimientos_ubicacion (
 CREATE INDEX IF NOT EXISTS idx_mov_ubicacion_ubicacion ON movimientos_ubicacion (ubicacion_id);
 
 -- =====================================================
+-- Feature: entradas de huevo a la bodega, fechadas con la jornada.
+-- Antes una carga solo sumaba al stock; con la fecha se sabe cuánto huevo
+-- llegó cada día y se compara con la deuda registrada a proveedores.
+-- =====================================================
+CREATE TABLE IF NOT EXISTS entradas_inventario (
+    id             BIGSERIAL     PRIMARY KEY,
+    fecha          DATE          NOT NULL,
+    tipo_producto  VARCHAR(20)   NOT NULL,
+    cantidad       INTEGER       NOT NULL CHECK (cantidad > 0),
+    registrado_en  TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_entradas_inventario_fecha ON entradas_inventario (fecha);
+
+-- =====================================================
 -- Feature: liquidación del inventario (bloque de la hoja)
 -- Por jornada: arqueo de la bodega (sistema vs contado), canastas en
 -- otras ubicaciones, precio de liquidación por tipo y excepciones de
