@@ -8,18 +8,28 @@ import com.distribuidora.huevos.domain.entities.Credito;
 import com.distribuidora.huevos.domain.entities.HojaLiquidacion;
 import com.distribuidora.huevos.domain.entities.LiquidacionInventario;
 import com.distribuidora.huevos.domain.entities.Mayorista;
+import com.distribuidora.huevos.domain.entities.MovimientoProveedor;
+import com.distribuidora.huevos.domain.entities.Proveedor;
 import com.distribuidora.huevos.domain.enums.ConceptoBanco;
 import com.distribuidora.huevos.domain.enums.ConceptoHoja;
+import com.distribuidora.huevos.domain.enums.TipoMovimientoProveedor;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.repositories.BancoDiaRepository;
 import com.distribuidora.huevos.domain.repositories.CierreRutaRepository;
 import com.distribuidora.huevos.domain.repositories.CreditoRepository;
+import com.distribuidora.huevos.domain.repositories.EntradaInventarioRepository;
+import com.distribuidora.huevos.domain.repositories.GastoRepository;
 import com.distribuidora.huevos.domain.repositories.HojaLiquidacionRepository;
 import com.distribuidora.huevos.domain.repositories.LiquidacionInventarioRepository;
 import com.distribuidora.huevos.domain.repositories.MayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoProveedorRepository;
+import com.distribuidora.huevos.domain.repositories.ProveedorRepository;
+import com.distribuidora.huevos.domain.repositories.RetiroRepository;
 import com.distribuidora.huevos.domain.valueobjects.CuadreHoja;
+import com.distribuidora.huevos.domain.valueobjects.DiagnosticoHoja;
+import com.distribuidora.huevos.domain.valueobjects.DiagnosticoHoja.Donde;
+import com.distribuidora.huevos.domain.valueobjects.DiagnosticoHoja.Registro;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -58,6 +68,10 @@ public class HojaLiquidacionService {
     private final LiquidacionInventarioService liquidacionInventario;
     private final BancoDiaService bancoDia;
     private final JornadaVigente jornadaVigente;
+    private final EntradaInventarioRepository entradaRepository;
+    private final GastoRepository gastoRepository;
+    private final RetiroRepository retiroRepository;
+    private final ProveedorRepository proveedorRepository;
 
     public HojaLiquidacionService(
             HojaLiquidacionRepository hojaRepository,
@@ -71,7 +85,11 @@ public class HojaLiquidacionService {
             GenerarReporteCajaService reporteCaja,
             LiquidacionInventarioService liquidacionInventario,
             BancoDiaService bancoDia,
-            JornadaVigente jornadaVigente) {
+            JornadaVigente jornadaVigente,
+            EntradaInventarioRepository entradaRepository,
+            GastoRepository gastoRepository,
+            RetiroRepository retiroRepository,
+            ProveedorRepository proveedorRepository) {
         this.hojaRepository = hojaRepository;
         this.creditoRepository = creditoRepository;
         this.cierreRutaRepository = cierreRutaRepository;
@@ -84,6 +102,10 @@ public class HojaLiquidacionService {
         this.liquidacionInventario = liquidacionInventario;
         this.bancoDia = bancoDia;
         this.jornadaVigente = jornadaVigente;
+        this.entradaRepository = entradaRepository;
+        this.gastoRepository = gastoRepository;
+        this.retiroRepository = retiroRepository;
+        this.proveedorRepository = proveedorRepository;
     }
 
     @Transactional(readOnly = true)
@@ -93,6 +115,7 @@ public class HojaLiquidacionService {
         Optional<HojaLiquidacion> guardada = hojaRepository.findByFecha(fecha);
         Calculo calculo = calcular(fecha);
         List<ConceptoHoja> revisar = editable ? revisar(fecha) : List.of();
+        CuadreHoja cuadre = cuadre(fecha, calculo);
         if (guardada.isPresent()) {
             boolean desactualizada = editable
                     && !guardada.get().mismosAutomaticos(new HojaLiquidacion(null, fecha, calculo.montos(), null));
@@ -106,7 +129,8 @@ public class HojaLiquidacionService {
                     calculo.regueroRuta(),
                     menudaEstimadaSugerida(anterior),
                     calculo.retiros(),
-                    cuadre(fecha, calculo),
+                    cuadre,
+                    diagnostico(fecha, guardada.get(), anterior, cuadre),
                     revisar);
         }
         HojaLiquidacion propuesta = new HojaLiquidacion(null, fecha, calculo.montos(), null);
@@ -120,7 +144,8 @@ public class HojaLiquidacionService {
                 calculo.regueroRuta(),
                 menudaEstimadaSugerida(anterior),
                 calculo.retiros(),
-                cuadre(fecha, calculo),
+                cuadre,
+                diagnostico(fecha, propuesta, anterior, cuadre),
                 revisar);
     }
 
@@ -155,6 +180,7 @@ public class HojaLiquidacionService {
         Long id = hojaRepository.findByFecha(fecha).map(HojaLiquidacion::getId).orElse(null);
         HojaLiquidacion hoja = hojaRepository.save(HojaLiquidacion.crear(id, fecha, montos));
         HojaLiquidacion anterior = hojaRepository.findUltimaAntesDe(fecha).orElse(null);
+        CuadreHoja cuadre = cuadre(fecha, calculo);
         return HojaLiquidacionResponse.de(
                 hoja,
                 true,
@@ -165,7 +191,8 @@ public class HojaLiquidacionService {
                 calculo.regueroRuta(),
                 menudaEstimadaSugerida(anterior),
                 calculo.retiros(),
-                cuadre(fecha, calculo),
+                cuadre,
+                diagnostico(fecha, hoja, anterior, cuadre),
                 revisar(fecha));
     }
 
@@ -235,6 +262,49 @@ public class HojaLiquidacionService {
                 movimientoMayoristaRepository.findByFecha(fecha),
                 movimientoProveedorRepository.findByFecha(fecha),
                 liquidacionRepository.findByFecha(fecha).orElse(null));
+    }
+
+    /**
+     * Dónde buscar lo que no cuadra: cruza lo sin explicar con el huevo que entró, la deuda nueva, el
+     * conteo, los gastos, retiros, pagos desde el banco y la menuda de la hoja.
+     */
+    private DiagnosticoHoja diagnostico(
+            LocalDate fecha, HojaLiquidacion hoja, HojaLiquidacion anterior, CuadreHoja cuadre) {
+        Dinero sinExplicar = anterior == null ? null : cuadre.sinExplicar(hoja.diferenciaCon(anterior));
+        Map<Long, String> proveedores = proveedorRepository.findAll().stream()
+                .collect(Collectors.toMap(Proveedor::getId, Proveedor::getNombre));
+        List<MovimientoProveedor> movimientos = movimientoProveedorRepository.findByFecha(fecha);
+        List<Registro> registros = new ArrayList<>();
+        gastoRepository
+                .findByFecha(fecha)
+                .forEach(g -> registros.add(
+                        new Registro("el gasto «" + g.getConcepto() + "»", g.getMonto(), 1, Donde.GASTOS)));
+        retiroRepository
+                .findByFecha(fecha)
+                .forEach(r -> registros.add(
+                        new Registro("el retiro «" + r.getConcepto() + "»", r.getMonto(), 1, Donde.RETIROS)));
+        Dinero cargos = Dinero.cero();
+        for (MovimientoProveedor m : movimientos) {
+            String proveedor = proveedores.getOrDefault(m.getProveedorId(), "un proveedor");
+            if (m.getTipo() == TipoMovimientoProveedor.PAGO && m.isDesdeBanco()) {
+                registros.add(
+                        new Registro("el pago desde el banco a " + proveedor, m.getMonto(), 1, Donde.PROVEEDORES));
+            } else if (m.getTipo() == TipoMovimientoProveedor.CARGO) {
+                registros.add(new Registro("la deuda nueva con " + proveedor, m.getMonto(), -1, Donde.PROVEEDORES));
+                cargos = cargos.sumar(m.getMonto());
+            }
+        }
+        registros.add(new Registro("la menuda contada (C)", hoja.monto(ConceptoHoja.MENUDA_CONTADA), 1, Donde.MENUDA));
+        registros.add(new Registro("los regueros (R)", hoja.monto(ConceptoHoja.REGUERO), 1, Donde.MENUDA));
+        registros.add(new Registro(
+                "el tarro de monedas pequeñas", hoja.monto(ConceptoHoja.MENUDA_ESTIMADA), 1, Donde.MENUDA));
+        return DiagnosticoHoja.diagnosticar(new DiagnosticoHoja.Datos(
+                sinExplicar,
+                liquidacionRepository.findByFecha(fecha).orElse(null),
+                entradaRepository.findByFecha(fecha),
+                cargos,
+                registros,
+                bancoRepository.findByFecha(fecha).map(BancoDia::saldoFinal).orElse(null)));
     }
 
     /** Bloques guardados que quedaron viejos: se movió huevo o dinero después de guardarlos. */

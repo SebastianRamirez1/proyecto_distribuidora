@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import HojaLiquidacion from './HojaLiquidacion'
@@ -97,7 +97,15 @@ describe('HojaLiquidacion', () => {
         { motivo: 'GASTOS', monto: -200000 },
         { motivo: 'GANANCIA_MAYORISTAS', monto: 80000 },
       ],
-      pistas: [{ tipo: 'EXTRA', canastas: -35, valor: -577500 }],
+      diagnostico: [
+        {
+          tipo: 'CONTEO',
+          donde: 'CONTEO',
+          monto: -577500,
+          mensaje: 'En la bodega faltan 35 canastas EXTRA frente a lo que dice la app.',
+          accion: 'Vuelve a contar EXTRA. Si se vendió sin registrar, regístralo en Ventas.',
+        },
+      ],
     })
     render(<HojaLiquidacion fecha="2026-11-02" />)
 
@@ -109,7 +117,68 @@ describe('HojaLiquidacion', () => {
     expect(screen.getByRole('row', { name: /Sin explicar/ })).toHaveTextContent('$ 1.580.000')
     const estado = screen.getByRole('status')
     expect(estado).toHaveTextContent('hay $ 1.580.000 de menos')
-    expect(estado).toHaveTextContent('Inventario EXTRA: faltan 35 canastas')
+    const revisar = screen.getByRole('region', { name: /Dónde revisar/ })
+    expect(revisar).toHaveTextContent('faltan 35 canastas EXTRA')
+    expect(revisar).toHaveTextContent('− $ 577.500')
+    expect(within(revisar).getByRole('link', { name: /Ir al conteo/ })).toHaveAttribute(
+      'href',
+      '#paso-2',
+    )
+  })
+
+  it('muestra cuánto cambió cada renglón frente a la hoja anterior', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...BASE,
+      anterior: {
+        ...BASE.anterior,
+        montos: { FIADOS_BODEGA: 20000000, FIADOS_RUTA: 27000000, INVENTARIO: 44700000 },
+      },
+    })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    expect(await screen.findByRole('row', { name: /Fiados ruta/ })).toHaveTextContent(
+      '+ $ 3.000.000 vs. hoja anterior',
+    )
+    expect(screen.getByRole('row', { name: /Inventario/ })).toHaveTextContent(
+      '− $ 4.700.000 vs. hoja anterior',
+    )
+    // Sin cambio no se muestra nada
+    expect(screen.getByRole('row', { name: /Fiados bodega/ })).not.toHaveTextContent(
+      'vs. hoja anterior',
+    )
+  })
+
+  it('avisa del huevo que llegó sin deuda aunque la hoja cuadre, y calla los detalles', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...BASE,
+      anterior: { ...BASE.anterior, total: 150000000 },
+      diagnostico: [
+        {
+          tipo: 'HUEVO_SIN_DEUDA',
+          donde: 'PROVEEDORES',
+          monto: 8000000,
+          mensaje: 'Entraron 500 canastas a la bodega (EXTRA 500) y hoy no hay deuda nueva.',
+          accion: 'Si ese huevo se debe, regístralo en Proveedores → Deuda nueva.',
+        },
+        {
+          tipo: 'CONTEO',
+          donde: 'CONTEO',
+          monto: -15300,
+          mensaje: 'En la bodega faltan 1 canastas AA frente a lo que dice la app.',
+          accion: 'Vuelve a contar AA.',
+        },
+      ],
+    })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    const revisar = await screen.findByRole('region', { name: /Dónde revisar/ })
+    expect(revisar).toHaveTextContent('Entraron 500 canastas')
+    expect(within(revisar).getByRole('link', { name: /Ir a Proveedores/ })).toHaveAttribute(
+      'href',
+      '/proveedores',
+    )
+    expect(revisar).not.toHaveTextContent('canastas AA')
+    expect(revisar).toHaveTextContent('guarda la hoja')
   })
 
   it('un faltante pequeño ya no se esconde bajo un umbral grande', async () => {

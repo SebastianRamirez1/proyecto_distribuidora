@@ -5,12 +5,16 @@ import com.distribuidora.huevos.domain.enums.ConceptoHoja;
 import com.distribuidora.huevos.domain.enums.MotivoCambio;
 import com.distribuidora.huevos.domain.enums.TipoProducto;
 import com.distribuidora.huevos.domain.valueobjects.CuadreHoja;
+import com.distribuidora.huevos.domain.valueobjects.DiagnosticoHoja;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Hoja de liquidación del día.
@@ -33,6 +37,8 @@ import java.util.List;
  *   <li>{@code menudaEstimadaSugerida}: monedas de 200, 100 y 50 de la hoja anterior, para no
  *       contarlas cada día; nulo si no hay.
  *   <li>{@code retiros}: lo que el dueño sacó ese día (del banco del día).
+ *   <li>{@code diagnostico}: dónde buscar lo que no cuadra (huevo sin deuda, conteo, un registro
+ *       repetido o con un cero de más, banco en negativo), del hallazgo de más peso al de menos.
  * </ul>
  */
 public record HojaLiquidacionResponse(
@@ -54,7 +60,8 @@ public record HojaLiquidacionResponse(
         BigDecimal regueroRuta,
         BigDecimal menudaEstimadaSugerida,
         BigDecimal retiros,
-        List<ConceptoHoja> revisar) {
+        List<ConceptoHoja> revisar,
+        List<Hallazgo> diagnostico) {
 
     public record Linea(ConceptoHoja concepto, boolean manual, BigDecimal monto) {}
 
@@ -64,7 +71,12 @@ public record HojaLiquidacionResponse(
     /** Canastas contadas de más (positivo) o de menos (negativo) y su valor. */
     public record Pista(TipoProducto tipo, double canastas, BigDecimal valor) {}
 
-    public record Anterior(LocalDate fecha, BigDecimal total) {}
+    /** Montos de la hoja anterior por renglón, para ver qué renglón cambió. */
+    public record Anterior(LocalDate fecha, BigDecimal total, Map<ConceptoHoja, BigDecimal> montos) {}
+
+    /** Algo que explica (o señala) lo que no cuadra, su efecto en lo sin explicar y qué hacer. */
+    public record Hallazgo(
+            DiagnosticoHoja.Tipo tipo, DiagnosticoHoja.Donde donde, BigDecimal monto, String mensaje, String accion) {}
 
     public static HojaLiquidacionResponse de(
             HojaLiquidacion hoja,
@@ -77,6 +89,7 @@ public record HojaLiquidacionResponse(
             BigDecimal menudaEstimadaSugerida,
             Dinero retiros,
             CuadreHoja cuadre,
+            DiagnosticoHoja diagnostico,
             List<ConceptoHoja> revisar) {
         Dinero diferencia = anterior == null ? null : hoja.diferenciaCon(anterior);
         Dinero sinExplicar = diferencia == null ? null : cuadre.sinExplicar(diferencia);
@@ -93,7 +106,15 @@ public record HojaLiquidacionResponse(
                 pendientes,
                 anterior == null
                         ? null
-                        : new Anterior(anterior.getFecha(), anterior.total().getValor()),
+                        : new Anterior(
+                                anterior.getFecha(),
+                                anterior.total().getValor(),
+                                anterior.getMontos().entrySet().stream()
+                                        .collect(Collectors.toMap(
+                                                Map.Entry::getKey,
+                                                e -> e.getValue().getValor(),
+                                                (a, b) -> a,
+                                                () -> new EnumMap<>(ConceptoHoja.class)))),
                 diferencia == null ? null : diferencia.getValor(),
                 cuadre.explicado().entrySet().stream()
                         .filter(e -> e.getValue().getValor().signum() != 0)
@@ -108,6 +129,9 @@ public record HojaLiquidacionResponse(
                 regueroRuta,
                 menudaEstimadaSugerida,
                 retiros.getValor(),
-                revisar);
+                revisar,
+                diagnostico.hallazgos().stream()
+                        .map(h -> new Hallazgo(h.tipo(), h.donde(), h.monto().getValor(), h.mensaje(), h.accion()))
+                        .toList());
     }
 }
