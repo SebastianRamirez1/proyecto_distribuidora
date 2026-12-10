@@ -9,7 +9,9 @@ import {
   registrarCargoProveedor,
   registrarPagoProveedor,
 } from '../api/proveedoresApi'
+import { obtenerBancoDia } from '../api/bancoApi'
 import { obtenerEstadoJornadas } from '../api/jornadasApi'
+import CalculadoraCarro from '../components/CalculadoraCarro'
 import Alert from '../components/ui/Alert'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
@@ -17,7 +19,7 @@ import Card from '../components/ui/Card'
 import Input from '../components/ui/Input'
 import Modal from '../components/ui/Modal'
 import Spinner from '../components/ui/Spinner'
-import { fmt, parsePrecio } from '../utils/fmt'
+import { fmt, fmtMiles, parsePrecio } from '../utils/fmt'
 
 const TIPO_MOV = {
   SALDO_INICIAL: { label: 'Deuda inicial', color: 'slate' },
@@ -70,22 +72,57 @@ function FormProveedor({ inicial, onGuardar, guardando }) {
   )
 }
 
-/** Deuda nueva (esPago = false) o pago al proveedor (esPago = true). */
-function FormMovimiento({ esPago, onGuardar, guardando }) {
+/**
+ * Deuda nueva (esPago = false) o pago al proveedor (esPago = true). En el pago, `banco` es el banco
+ * del día ({ disponible, sinSaldoInicial }) o null si no se pudo consultar.
+ */
+function FormMovimiento({ esPago, banco, onGuardar, guardando }) {
   const [monto, setMonto] = useState('')
   const [descripcion, setDescripcion] = useState('')
   const [desdeBanco, setDesdeBanco] = useState(true)
+  const valor = parsePrecio(monto)
+  const superaBanco = esPago && desdeBanco && banco != null && valor > banco.disponible
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
+        if (
+          superaBanco &&
+          !window.confirm(
+            `El banco de hoy tiene ${fmt(banco.disponible)} y el pago es de ${fmt(valor)}: quedaría en negativo.\n\n¿Registrar el pago igual?`,
+          )
+        )
+          return
         onGuardar({
-          monto: parsePrecio(monto),
+          monto: valor,
           descripcion: descripcion.trim() || null,
           ...(esPago ? { desdeBanco } : {}),
         })
       }}
     >
+      {esPago && desdeBanco && banco && (
+        <div className="rounded-lg bg-blue-50 px-3 py-2 mb-3 text-sm" aria-live="polite">
+          <div className="flex justify-between gap-2">
+            <span className="text-slate-700">Disponible en el banco hoy</span>
+            <span
+              className={`font-bold ${banco.disponible < 0 ? 'text-red-700' : 'text-blue-800'}`}
+            >
+              {fmt(banco.disponible)}
+            </span>
+          </div>
+          {banco.sinSaldoInicial && (
+            <p className="text-xs text-slate-500 mt-1">
+              Sin contar el saldo inicial: se pone al guardar el primer banco en Liquidación.
+            </p>
+          )}
+          {superaBanco && (
+            <p className="text-xs text-red-700 mt-1">
+              El pago es mayor que lo que hay en el banco.
+            </p>
+          )}
+        </div>
+      )}
+      {!esPago && <CalculadoraCarro onUsarCosto={(c) => setMonto(fmtMiles(c))} />}
       <Input
         label="Monto"
         inputMode="numeric"
@@ -183,6 +220,8 @@ export default function Proveedores() {
   const [guardando, setGuardando] = useState(false)
   const [movimientos, setMovimientos] = useState([])
   const [fechasEditables, setFechasEditables] = useState([])
+  const [fechaAbierta, setFechaAbierta] = useState(null)
+  const [banco, setBanco] = useState(null)
 
   const cargar = async () => setProveedores(await listarProveedores())
 
@@ -192,7 +231,10 @@ export default function Proveedores() {
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false))
     obtenerEstadoJornadas()
-      .then((j) => setFechasEditables([j?.abierta?.fecha, j?.enCierre?.fecha].filter(Boolean)))
+      .then((j) => {
+        setFechasEditables([j?.abierta?.fecha, j?.enCierre?.fecha].filter(Boolean))
+        setFechaAbierta(j?.abierta?.fecha ?? null)
+      })
       .catch(() => setFechasEditables([]))
   }, [])
 
@@ -229,6 +271,22 @@ export default function Proveedores() {
       setMovimientos(await movimientosProveedor(p.id))
     } catch (e) {
       setError(e.message)
+    }
+  }
+
+  // Lo que queda en el banco del día con los pagos ya registrados, para saber cuánto se puede abonar
+  const abrirPago = async (p) => {
+    setBanco(null)
+    setModal({ tipo: 'pago', p })
+    if (!fechaAbierta) return
+    try {
+      const b = await obtenerBancoDia(fechaAbierta)
+      setBanco({
+        disponible: Number(b.disponible),
+        sinSaldoInicial: b.requiereSaldoInicial && !b.guardado,
+      })
+    } catch {
+      setBanco(null)
     }
   }
 
@@ -316,7 +374,7 @@ export default function Proveedores() {
                       <Button onClick={() => setModal({ tipo: 'cargo', p })}>Deuda nueva</Button>
                       <Button
                         variant="success"
-                        onClick={() => setModal({ tipo: 'pago', p })}
+                        onClick={() => abrirPago(p)}
                         disabled={Number(p.saldo) <= 0}
                       >
                         Pagar
@@ -375,6 +433,7 @@ export default function Proveedores() {
         {modal?.tipo === 'pago' && (
           <FormMovimiento
             esPago
+            banco={banco}
             guardando={guardando}
             onGuardar={(d) =>
               ejecutar(() => registrarPagoProveedor(modal.p.id, d), 'Pago registrado')

@@ -2,6 +2,7 @@ package com.distribuidora.huevos.application.dto.response;
 
 import com.distribuidora.huevos.domain.entities.BancoDia;
 import com.distribuidora.huevos.domain.enums.ConceptoBanco;
+import com.distribuidora.huevos.domain.valueobjects.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,6 +19,8 @@ import java.util.List;
  *       inicial.
  *   <li>{@code desactualizado}: lo guardado ya no coincide con los datos actuales (se registró o
  *       anuló algo después); hay que volver a guardar.
+ *   <li>{@code disponible}: lo que hay en el banco con los datos de ahora (pagos a proveedores
+ *       incluidos), aunque lo guardado esté desactualizado. Es lo que se puede abonar.
  * </ul>
  */
 public record BancoDiaResponse(
@@ -29,12 +32,18 @@ public record BancoDiaResponse(
         LocalDateTime guardadoEn,
         BigDecimal saldoAnterior,
         List<Linea> lineas,
-        BigDecimal saldoFinal) {
+        BigDecimal saldoFinal,
+        BigDecimal disponible) {
 
     public record Linea(ConceptoBanco concepto, boolean suma, BigDecimal monto) {}
 
     public static BancoDiaResponse de(
-            BancoDia banco, boolean guardado, boolean editable, boolean requiereSaldoInicial, boolean desactualizado) {
+            BancoDia banco,
+            boolean guardado,
+            boolean editable,
+            boolean requiereSaldoInicial,
+            boolean desactualizado,
+            Dinero disponible) {
         return new BancoDiaResponse(
                 banco.getFecha(),
                 guardado,
@@ -46,6 +55,7 @@ public record BancoDiaResponse(
                 Arrays.stream(ConceptoBanco.values())
                         .map(c -> new Linea(c, c.isSuma(), banco.monto(c).getValor()))
                         .toList(),
-                banco.saldoFinal().getValor());
+                banco.saldoFinal().getValor(),
+                disponible.getValor());
     }
 }
