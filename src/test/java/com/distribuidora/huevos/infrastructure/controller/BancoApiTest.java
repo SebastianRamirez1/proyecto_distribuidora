@@ -131,13 +131,25 @@ class BancoApiTest {
         // Un abono posterior deja la hoja desactualizada hasta volver a guardar
         enviar(post("/api/mayoristas/" + mayorista + "/abonos"), "{\"monto\":10000,\"medioPago\":\"EFECTIVO\"}")
                 .andExpect(status().isCreated());
-        assertThat(banco(fecha).get("desactualizado").asBoolean()).isTrue();
+        JsonNode desactualizado = banco(fecha);
+        assertThat(desactualizado.get("desactualizado").asBoolean()).isTrue();
+        // Lo guardado sigue igual, pero lo disponible ya cuenta el abono (y un pago desde el banco lo baja)
+        assertThat(desactualizado.get("saldoFinal").decimalValue())
+                .isEqualByComparingTo(guardado.get("saldoFinal").decimalValue());
+        assertThat(desactualizado.get("disponible").decimalValue())
+                .isEqualByComparingTo(guardado.get("saldoFinal").decimalValue().add(new BigDecimal("10000")));
+        enviar(post("/api/proveedores/" + proveedor + "/pagos"), "{\"monto\":4000,\"desdeBanco\":true}")
+                .andExpect(status().isCreated());
+        assertThat(banco(fecha).get("disponible").decimalValue())
+                .isEqualByComparingTo(guardado.get("saldoFinal").decimalValue().add(new BigDecimal("6000")));
         JsonNode recalculado =
                 leer(enviar(put("/api/banco?fecha=" + fecha), "{}").andExpect(status().isOk()));
         assertThat(recalculado.get("saldoAnterior").decimalValue()).isEqualByComparingTo("1000000");
         assertThat(recalculado.get("saldoFinal").decimalValue())
-                .isEqualByComparingTo(guardado.get("saldoFinal").decimalValue().add(new BigDecimal("10000")));
-        assertThat(deudaProveedores()).isEqualByComparingTo(deuda);
+                .isEqualByComparingTo(guardado.get("saldoFinal").decimalValue().add(new BigDecimal("6000")));
+        assertThat(recalculado.get("disponible").decimalValue())
+                .isEqualByComparingTo(recalculado.get("saldoFinal").decimalValue());
+        assertThat(deudaProveedores()).isEqualByComparingTo(deuda.subtract(new BigDecimal("4000")));
         assertThat(banco(fecha).get("desactualizado").asBoolean()).isFalse();
 
         // El día siguiente arrastra el saldo final

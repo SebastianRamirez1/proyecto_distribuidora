@@ -78,11 +78,14 @@ public class BancoDiaService {
         if (guardado.isPresent()) {
             Dinero saldoAnterior =
                     anterior.map(BancoDia::saldoFinal).orElse(guardado.get().getSaldoAnterior());
-            boolean desactualizado = editable && !guardado.get().mismosValores(calcular(fecha, saldoAnterior));
-            return BancoDiaResponse.de(guardado.get(), true, editable, requiereSaldoInicial, desactualizado);
+            BancoDia actual = calcular(fecha, saldoAnterior);
+            boolean desactualizado = editable && !guardado.get().mismosValores(actual);
+            return BancoDiaResponse.de(
+                    guardado.get(), true, editable, requiereSaldoInicial, desactualizado, actual.saldoFinal());
         }
         Dinero saldoAnterior = anterior.map(BancoDia::saldoFinal).orElse(Dinero.cero());
-        return BancoDiaResponse.de(calcular(fecha, saldoAnterior), false, editable, requiereSaldoInicial, false);
+        BancoDia actual = calcular(fecha, saldoAnterior);
+        return BancoDiaResponse.de(actual, false, editable, requiereSaldoInicial, false, actual.saldoFinal());
     }
 
     public BancoDiaResponse guardar(LocalDate fecha, GuardarBancoDiaCommand command) {
@@ -105,7 +108,8 @@ public class BancoDiaService {
         BancoDia calculado = calcular(fecha, saldoAnterior);
         Long id = bancoRepository.findByFecha(fecha).map(BancoDia::getId).orElse(null);
         BancoDia banco = BancoDia.crear(id, fecha, saldoAnterior, calculado.getMontos());
-        return BancoDiaResponse.de(bancoRepository.save(banco), true, true, anterior.isEmpty(), false);
+        BancoDia guardado = bancoRepository.save(banco);
+        return BancoDiaResponse.de(guardado, true, true, anterior.isEmpty(), false, guardado.saldoFinal());
     }
     /** Montos con los datos registrados ahora mismo en esa jornada. */
     private BancoDia calcular(LocalDate fecha, Dinero saldoAnterior) {
