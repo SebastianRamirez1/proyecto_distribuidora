@@ -34,8 +34,10 @@ import java.util.stream.Collectors;
  *       inventario distinto de la app).
  *   <li>{@code revisar}: bloques guardados que quedaron desactualizados (inventario, banco): hay
  *       que volver a guardarlos.
- *   <li>{@code menudaEstimadaSugerida}: monedas de 200, 100 y 50 de la hoja anterior, para no
- *       contarlas cada día; nulo si no hay.
+ *   <li>{@code menudaEstimadaSugerida}: monedas de 200, 100 y 50 de la hoja anterior (con las que
+ *       entraron o salieron hoy), para no contarlas cada día; nulo si no hay.
+ *   <li>{@code monedas}: las que entraron (positivo) o salieron (negativo) hoy de cada renglón de la
+ *       menuda; el banco ya las descuenta del efectivo.
  *   <li>{@code retiros}: lo que el dueño sacó ese día (del banco del día).
  *   <li>{@code diagnostico}: dónde buscar lo que no cuadra (huevo sin deuda, conteo, un registro
  *       repetido o con un cero de más, banco en negativo), del hallazgo de más peso al de menos.
@@ -59,6 +61,7 @@ public record HojaLiquidacionResponse(
         BigDecimal umbral,
         BigDecimal regueroRuta,
         BigDecimal menudaEstimadaSugerida,
+        Map<ConceptoHoja, BigDecimal> monedas,
         BigDecimal retiros,
         List<ConceptoHoja> revisar,
         List<Hallazgo> diagnostico) {
@@ -87,6 +90,7 @@ public record HojaLiquidacionResponse(
             HojaLiquidacion anterior,
             BigDecimal regueroRuta,
             BigDecimal menudaEstimadaSugerida,
+            Map<ConceptoHoja, Dinero> monedas,
             Dinero retiros,
             CuadreHoja cuadre,
             DiagnosticoHoja diagnostico,
@@ -106,15 +110,7 @@ public record HojaLiquidacionResponse(
                 pendientes,
                 anterior == null
                         ? null
-                        : new Anterior(
-                                anterior.getFecha(),
-                                anterior.total().getValor(),
-                                anterior.getMontos().entrySet().stream()
-                                        .collect(Collectors.toMap(
-                                                Map.Entry::getKey,
-                                                e -> e.getValue().getValor(),
-                                                (a, b) -> a,
-                                                () -> new EnumMap<>(ConceptoHoja.class)))),
+                        : new Anterior(anterior.getFecha(), anterior.total().getValor(), valores(anterior.getMontos())),
                 diferencia == null ? null : diferencia.getValor(),
                 cuadre.explicado().entrySet().stream()
                         .filter(e -> e.getValue().getValor().signum() != 0)
@@ -128,10 +124,20 @@ public record HojaLiquidacionResponse(
                 CuadreHoja.TOLERANCIA.getValor(),
                 regueroRuta,
                 menudaEstimadaSugerida,
+                valores(monedas),
                 retiros.getValor(),
                 revisar,
                 diagnostico.hallazgos().stream()
                         .map(h -> new Hallazgo(h.tipo(), h.donde(), h.monto().getValor(), h.mensaje(), h.accion()))
                         .toList());
+    }
+
+    private static Map<ConceptoHoja, BigDecimal> valores(Map<ConceptoHoja, Dinero> montos) {
+        return montos.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        e -> e.getValue().getValor(),
+                        (a, b) -> a,
+                        () -> new EnumMap<>(ConceptoHoja.class)));
     }
 }

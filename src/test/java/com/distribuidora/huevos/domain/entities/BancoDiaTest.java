@@ -38,6 +38,21 @@ class BancoDiaTest {
     }
 
     @Test
+    void lasMonedasGuardadasEnLaMenudaSalenDelEfectivoYLosBilletesQueLlegaronPorEllasEntran() {
+        BancoDia banco = BancoDia.crear(
+                null,
+                HOY,
+                pesos(1_000_000),
+                Map.of(
+                        ConceptoBanco.EFECTIVO_BODEGA, pesos(400_000),
+                        ConceptoBanco.MONEDAS_A_MENUDA, pesos(120_000),
+                        ConceptoBanco.BILLETES_POR_MONEDAS, pesos(50_000)));
+
+        // 1.000.000 + 400.000 − 120.000 + 50.000
+        assertThat(banco.saldoFinal()).isEqualTo(pesos(1_330_000));
+    }
+
+    @Test
     void conceptosSinMovimientoValenCeroYElSaldoPuedeQuedarNegativo() {
         BancoDia banco = BancoDia.crear(null, HOY, pesos(100), Map.of(ConceptoBanco.PAGOS_PROVEEDORES, pesos(300)));
         assertThat(banco.monto(ConceptoBanco.EFECTIVO_RUTA)).isEqualTo(Dinero.cero());

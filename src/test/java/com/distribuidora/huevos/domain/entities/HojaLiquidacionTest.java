@@ -56,6 +56,14 @@ class HojaLiquidacionTest {
     }
 
     @Test
+    void laMenudaSumaLosTresRenglonesQueSeEscriben() {
+        Map<ConceptoHoja, Dinero> m = montos();
+        m.put(ConceptoHoja.MENUDA_ESTIMADA, pesos(200_000));
+        // C 1.500.000 + R 300.000 + tarro de monedas pequeñas 200.000
+        assertThat(HojaLiquidacion.crear(null, HOY, m).menuda()).isEqualTo(pesos(2_000_000));
+    }
+
+    @Test
     void laMenudaEsObligatoriaYNoNegativa() {
         Map<ConceptoHoja, Dinero> sinMenuda = montos();
         sinMenuda.remove(ConceptoHoja.REGUERO);

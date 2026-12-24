@@ -11,6 +11,8 @@ const CONCEPTOS = {
   GANANCIA_BODEGA: 'Ganancia bodega',
   EFECTIVO_RUTA: 'Efectivo ruta (ya sin ganancia)',
   EFECTIVO_MAYORISTAS: 'Abonos mayoristas en efectivo',
+  MONEDAS_A_MENUDA: 'Monedas que pasaron a la menuda',
+  BILLETES_POR_MONEDAS: 'Billetes recibidos por monedas',
   TRANSFERENCIAS_BODEGA: 'Transferencias bodega',
   TRANSFERENCIAS_RUTA: 'Transferencias ruta',
   TRANSFERENCIAS_MAYORISTAS: 'Transferencias mayoristas',

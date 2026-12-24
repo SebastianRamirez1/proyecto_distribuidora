@@ -37,6 +37,8 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
         COINCIDE_REGISTRO,
         /** Lo sin explicar se va si a un registro le sobra o le falta un cero. */
         CERO_DE_MAS,
+        /** En la menuda sobra o falta lo mismo que no cuadra: monedas sin anotar o mal contadas. */
+        MENUDA_NO_CUADRA,
         /** El banco del día terminó en negativo. */
         BANCO_NEGATIVO
     }
@@ -50,6 +52,9 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
         CONTEO,
         GASTOS,
         RETIROS,
+        /** Pagos en monedas y cambios de monedas por billetes. */
+        MONEDAS,
+        /** La menuda escrita en la hoja (C y R). */
         MENUDA,
         BANCO
     }
@@ -64,7 +69,7 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
     /**
      * Algo registrado en el día que mueve lo sin explicar si está mal. {@code signo}: +1 si al
      * registrarlo de más lo sin explicar sube (gastos, retiros, pagos desde el banco, menuda); −1 si
-     * baja (deuda nueva a proveedores).
+     * baja (deuda nueva a proveedores, pagos en monedas).
      */
     public record Registro(String descripcion, Dinero monto, int signo, Donde donde) {}
 
@@ -73,8 +78,10 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
      * @param inventario liquidación del inventario del día; sin ella no hay precio para el huevo
      * @param entradas huevo cargado a la bodega en el día
      * @param cargos deuda nueva registrada hoy a proveedores, sumada
-     * @param registros gastos, retiros, pagos desde el banco, deuda nueva y menuda del día
+     * @param registros gastos, retiros, pagos desde el banco, deuda nueva, monedas y menuda del día
      * @param banco saldo final del banco del día; nulo si no se ha guardado
+     * @param cambioMenuda lo que sobra (positivo) o falta en la menuda frente a la de la hoja anterior
+     *     con el reguero de la ruta y las monedas anotadas hoy; nulo si no se sabe
      */
     public record Datos(
             Dinero sinExplicar,
@@ -82,7 +89,8 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
             List<EntradaInventario> entradas,
             Dinero cargos,
             List<Registro> registros,
-            Dinero banco) {}
+            Dinero banco,
+            Dinero cambioMenuda) {}
 
     private static final BigDecimal NUEVE_DECIMOS = new BigDecimal("0.9");
     private static final BigDecimal NUEVE = BigDecimal.valueOf(9);
@@ -99,6 +107,7 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
         conteo(d.inventario(), hallazgos);
         if (d.sinExplicar() != null && CuadreHoja.descuadre(d.sinExplicar())) {
             coincidencias(d.sinExplicar().getValor(), d.registros(), hallazgos);
+            menuda(d.sinExplicar(), d.cambioMenuda(), hallazgos);
         }
         if (d.banco() != null && d.banco().getValor().signum() < 0) {
             hallazgos.add(new Hallazgo(
@@ -198,6 +207,31 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
                 });
     }
 
+    /**
+     * En la menuda sobra o falta plata y, sin esa diferencia, la hoja cuadra: entraron o salieron
+     * monedas sin anotar, o las anotadas no se contaron.
+     */
+    private static void menuda(Dinero sinExplicar, Dinero cambioMenuda, List<Hallazgo> hallazgos) {
+        if (cambioMenuda == null
+                || !CuadreHoja.descuadre(cambioMenuda)
+                || CuadreHoja.descuadre(sinExplicar.restar(cambioMenuda))) {
+            return;
+        }
+        BigDecimal cambio = cambioMenuda.getValor();
+        boolean sobra = cambio.signum() > 0;
+        hallazgos.add(new Hallazgo(
+                Tipo.MENUDA_NO_CUADRA,
+                Donde.MONEDAS,
+                cambioMenuda,
+                "En la menuda (C y R) hay " + pesos(cambio.abs()) + (sobra ? " más" : " menos")
+                        + " de lo esperado: la de la hoja anterior, el reguero de la ruta y las monedas de hoy.",
+                sobra
+                        ? "Si te pagaron con monedas, anótalo en Monedas: se descuentan del efectivo del día."
+                                + " Si no, vuelve a contar C y R."
+                        : "Si cambiaste monedas por billetes, anótalo en Monedas. Si ya las anotaste, revisa que"
+                                + " estén contadas en C o R."));
+    }
+
     /** Registros del día que, repetidos, faltantes o con un cero de más, explicarían lo sin explicar. */
     private static void coincidencias(BigDecimal sinExplicar, List<Registro> registros, List<Hallazgo> hallazgos) {
         for (Registro r : registros) {
@@ -216,7 +250,7 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
                         Tipo.COINCIDE_REGISTRO,
                         r.donde(),
                         Dinero.de(m.multiply(signo)),
-                        "Lo sin explicar es casi igual a " + que
+                        "Lo sin explicar es casi igual " + conA(que)
                                 + (iguales > 1 ? ", que está registrado " + iguales + " veces." : "."),
                         iguales > 1
                                 ? "Si se registró dos veces, anula uno."
@@ -226,7 +260,7 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
                         Tipo.COINCIDE_REGISTRO,
                         r.donde(),
                         Dinero.de(m.multiply(signo).negate()),
-                        "Lo sin explicar es casi igual a " + que + ", pero al revés.",
+                        "Lo sin explicar es casi igual " + conA(que) + ", pero al revés.",
                         "Puede faltar otro registro igual a ese, o estar anotado como lo contrario."));
             } else if (cerca(sinExplicar, m.multiply(NUEVE_DECIMOS).multiply(signo))) {
                 BigDecimal real = m.divide(BigDecimal.TEN, 0, RoundingMode.HALF_UP);
@@ -242,7 +276,7 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
                         Tipo.CERO_DE_MAS,
                         r.donde(),
                         Dinero.de(m.multiply(NUEVE).multiply(signo).negate()),
-                        "¿A " + que + " le falta un cero?",
+                        "¿" + capitalizar(conA(que)) + " le falta un cero?",
                         "Si era " + pesos(real) + ", corrígelo y lo sin explicar casi desaparece."));
             }
         }
@@ -255,6 +289,11 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
     private static boolean cerca(BigDecimal a, BigDecimal b) {
         BigDecimal margen = b.abs().multiply(UN_POR_CIENTO).max(MARGEN_MINIMO).min(CuadreHoja.TOLERANCIA.getValor());
         return a.subtract(b).abs().compareTo(margen) <= 0;
+    }
+
+    /** «al gasto», «a la menuda». */
+    private static String conA(String que) {
+        return que.startsWith("el ") ? "al " + que.substring(3) : "a " + que;
     }
 
     private static String capitalizar(String s) {

@@ -220,6 +220,126 @@ describe('HojaLiquidacion', () => {
     })
   })
 
+  it('recuerda las monedas anotadas hoy y actualiza el tarro que no se cuenta', async () => {
+    const conEstimada = {
+      ...BASE,
+      lineas: [...BASE.lineas, linea('MENUDA_ESTIMADA', 0, true)],
+      menudaEstimadaSugerida: 120000,
+    }
+    obtenerHojaLiquidacion.mockResolvedValue(conEstimada)
+    const { rerender } = render(<HojaLiquidacion fecha="2026-11-02" version={0} />)
+    const estimada = await screen.findByLabelText(/Tarro de \$200, \$100 y \$50/)
+    expect(estimada).toHaveValue('120.000')
+    await userEvent.type(screen.getByLabelText(/Menuda contada/), '900.000')
+
+    // Se anotan monedas en el paso 4: la hoja se recarga
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...conEstimada,
+      menudaEstimadaSugerida: 150000,
+      monedas: { MENUDA_CONTADA: 50000, REGUERO: -20000, MENUDA_ESTIMADA: 30000 },
+    })
+    rerender(<HojaLiquidacion fecha="2026-11-02" version={1} />)
+
+    expect(
+      await screen.findByText('Hoy entraron $ 50.000 en monedas: cuéntalas aquí.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Hoy salieron $ 20.000 en monedas.')).toBeInTheDocument()
+    expect(screen.getByText('Con las monedas de hoy queda en $ 150.000.')).toBeInTheDocument()
+    expect(estimada).toHaveValue('150.000')
+    // Lo que ya se había contado no se toca
+    expect(screen.getByLabelText(/Menuda contada/)).toHaveValue('900.000')
+  })
+
+  it('si el tarro de monedas pequeñas se corrigió a mano, no lo cambia', async () => {
+    const conEstimada = {
+      ...BASE,
+      lineas: [...BASE.lineas, linea('MENUDA_ESTIMADA', 0, true)],
+      menudaEstimadaSugerida: 120000,
+    }
+    obtenerHojaLiquidacion.mockResolvedValue(conEstimada)
+    const { rerender } = render(<HojaLiquidacion fecha="2026-11-02" version={0} />)
+    const estimada = await screen.findByLabelText(/Tarro de \$200, \$100 y \$50/)
+    await userEvent.clear(estimada)
+    await userEvent.type(estimada, '80.000')
+
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...conEstimada,
+      menudaEstimadaSugerida: 150000,
+      monedas: { MENUDA_ESTIMADA: 30000 },
+    })
+    rerender(<HojaLiquidacion fecha="2026-11-02" version={1} />)
+
+    expect(
+      await screen.findByText('Con las monedas de hoy queda en $ 150.000.'),
+    ).toBeInTheDocument()
+    expect(estimada).toHaveValue('80.000')
+  })
+
+  it('lleva a Monedas cuando la menuda cambió sin que nadie lo anotara', async () => {
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...BASE,
+      guardada: true,
+      umbral: 50000,
+      anterior: { ...BASE.anterior, total: 149880000 },
+      diagnostico: [
+        {
+          tipo: 'MENUDA_NO_CUADRA',
+          donde: 'MONEDAS',
+          monto: 120000,
+          mensaje: 'En la menuda (C y R) hay $ 120.000 más de lo esperado.',
+          accion: 'Si te pagaron con monedas, anótalo en Monedas.',
+        },
+      ],
+    })
+    render(<HojaLiquidacion fecha="2026-11-02" />)
+
+    const revisar = await screen.findByRole('region', { name: /Dónde revisar/ })
+    expect(within(revisar).getByRole('link', { name: /Ir a monedas/ })).toHaveAttribute(
+      'href',
+      '#monedas-titulo',
+    )
+  })
+
+  it('con el banco viejo pide volver a guardarlo antes de buscar el error', async () => {
+    const conMonedas = {
+      ...BASE,
+      guardada: true,
+      umbral: 50000,
+      anterior: { ...BASE.anterior, total: 149880000 },
+      diagnostico: [
+        {
+          tipo: 'COINCIDE_REGISTRO',
+          donde: 'MONEDAS',
+          monto: 120000,
+          mensaje: 'Lo sin explicar es casi igual al pago en monedas de $ 120.000, pero al revés.',
+          accion: 'Puede faltar otro registro igual a ese.',
+        },
+      ],
+    }
+    obtenerHojaLiquidacion.mockResolvedValue({ ...conMonedas, revisar: ['BANCO'] })
+    const { rerender } = render(<HojaLiquidacion fecha="2026-11-02" version={0} />)
+
+    expect(await screen.findByText(/Vuelve a guardar el banco \(paso 5\)/)).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /Dónde revisar/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/No cuadra con la hoja anterior/)).not.toBeInTheDocument()
+
+    // Con el banco al día falta guardar la hoja: la cuenta que muestra todavía es la vieja
+    obtenerHojaLiquidacion.mockResolvedValue({
+      ...conMonedas,
+      revisar: [],
+      desactualizada: true,
+    })
+    rerender(<HojaLiquidacion fecha="2026-11-02" version={1} />)
+    expect(await screen.findByText(/Vuelve a guardarla/)).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /Dónde revisar/ })).not.toBeInTheDocument()
+
+    // Con todo guardado, si algo no cuadra lo dice
+    obtenerHojaLiquidacion.mockResolvedValue({ ...conMonedas, revisar: [] })
+    rerender(<HojaLiquidacion fecha="2026-11-02" version={2} />)
+    expect(await screen.findByRole('region', { name: /Dónde revisar/ })).toBeInTheDocument()
+    expect(screen.queryByText(/Vuelve a guardar el banco/)).not.toBeInTheDocument()
+  })
+
   it('la primera vez pide escribir las monedas pequeñas', async () => {
     obtenerHojaLiquidacion.mockResolvedValue({
       ...BASE,
