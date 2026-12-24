@@ -90,7 +90,8 @@ public class Inventario {
 
     /**
      * Establece el stock exacto para cada tipo.
-     * Úsese para correcciones manuales (mermas, tomas sin venta registrada, conteo físico).
+     * Úsese para correcciones manuales (tomas sin venta registrada, conteo físico). El huevo dañado
+     * se anota como {@link Merma}, para que la hoja explique por qué bajó.
      */
     public void ajustar(double stockExtra, double stockAA, int stockA, int stockB) {
         if (stockExtra < 0 || stockAA < 0 || stockA < 0 || stockB < 0) {

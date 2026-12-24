@@ -37,6 +37,7 @@ const MOTIVOS = {
   GANANCIA_MAYORISTAS: 'Ganancia en ventas a mayoristas',
   CARGOS_PROVEEDORES: 'Huevo que llegó fiado',
   ABONOS_PROVEEDORES: 'Abonos a proveedores desde el banco',
+  MERMAS: 'Huevo dañado o repuesto',
 }
 
 const conSigno = (n) => `${n > 0 ? '+ ' : n < 0 ? '− ' : ''}${fmt(Math.abs(n))}`

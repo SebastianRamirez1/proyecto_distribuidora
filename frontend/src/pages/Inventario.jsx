@@ -4,6 +4,7 @@ import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import Alert from '../components/ui/Alert'
 import Spinner from '../components/ui/Spinner'
+import HuevoDanado from '../components/HuevoDanado'
 import OtrasUbicaciones from '../components/OtrasUbicaciones'
 
 const TIPOS = [
@@ -39,7 +40,8 @@ export default function Inventario() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [saving, setSaving] = useState(false)
-  const [tab, setTab] = useState('agregar') // 'agregar' | 'ajustar'
+  const [tab, setTab] = useState('agregar') // 'agregar' | 'danado' | 'ajustar'
+  const [danados, setDanados] = useState(0) // al anotar huevo dañado se recargan las ubicaciones
 
   // form "Agregar" — cantidades a sumar
   const [formAgregar, setFormAgregar] = useState(initAgregar)
@@ -214,6 +216,12 @@ export default function Inventario() {
                 📦 Agregar canastas
               </button>
               <button
+                onClick={() => setTab('danado')}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'danado' ? 'bg-white shadow text-amber-700' : 'text-slate-600 hover:text-slate-700'}`}
+              >
+                🗑️ Huevo dañado
+              </button>
+              <button
                 onClick={() => setTab('ajustar')}
                 className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${tab === 'ajustar' ? 'bg-white shadow text-rose-600' : 'text-slate-600 hover:text-slate-700'}`}
               >
@@ -265,12 +273,20 @@ export default function Inventario() {
                   </Button>
                 </form>
               </Card>
+            ) : tab === 'danado' ? (
+              <HuevoDanado
+                onCambio={() => {
+                  load()
+                  setDanados((n) => n + 1)
+                }}
+              />
             ) : (
               <Card>
                 <h3 className="font-semibold text-slate-700 mb-1">Ajustar stock</h3>
                 <p className="text-xs text-slate-500 mb-4">
                   Corrige el stock a un valor exacto. Úsalo cuando alguien tomó canastas sin
-                  registrar una venta, hubo una merma, o el conteo físico no coincide.
+                  registrar una venta o el conteo físico no coincide. Si el huevo se dañó, anótalo
+                  en Huevo dañado: así la liquidación sabe por qué bajó.
                 </p>
                 <form onSubmit={handleAjustar}>
                   {TIPOS.map(({ key, label, tieneMedia }) => {
@@ -321,7 +337,7 @@ export default function Inventario() {
         </div>
       )}
 
-      <OtrasUbicaciones onCambioBodega={load} />
+      <OtrasUbicaciones key={danados} onCambioBodega={load} />
     </div>
   )
 }

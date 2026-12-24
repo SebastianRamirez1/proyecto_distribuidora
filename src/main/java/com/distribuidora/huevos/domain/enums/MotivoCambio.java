@@ -20,5 +20,7 @@ public enum MotivoCambio {
      */
     CARGOS_PROVEEDORES,
     /** Abonos a la deuda con proveedores desde el banco: bajan el banco. */
-    ABONOS_PROVEEDORES
+    ABONOS_PROVEEDORES,
+    /** Huevo dañado, que baja el inventario, y el que repuso el proveedor, que lo sube. */
+    MERMAS
 }

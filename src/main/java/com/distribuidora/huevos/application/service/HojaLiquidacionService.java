@@ -23,6 +23,7 @@ import com.distribuidora.huevos.domain.repositories.GastoRepository;
 import com.distribuidora.huevos.domain.repositories.HojaLiquidacionRepository;
 import com.distribuidora.huevos.domain.repositories.LiquidacionInventarioRepository;
 import com.distribuidora.huevos.domain.repositories.MayoristaRepository;
+import com.distribuidora.huevos.domain.repositories.MermaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMenudaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoProveedorRepository;
@@ -75,6 +76,7 @@ public class HojaLiquidacionService {
     private final RetiroRepository retiroRepository;
     private final ProveedorRepository proveedorRepository;
     private final MovimientoMenudaRepository movimientoMenudaRepository;
+    private final MermaRepository mermaRepository;
 
     public HojaLiquidacionService(
             HojaLiquidacionRepository hojaRepository,
@@ -93,7 +95,8 @@ public class HojaLiquidacionService {
             GastoRepository gastoRepository,
             RetiroRepository retiroRepository,
             ProveedorRepository proveedorRepository,
-            MovimientoMenudaRepository movimientoMenudaRepository) {
+            MovimientoMenudaRepository movimientoMenudaRepository,
+            MermaRepository mermaRepository) {
         this.hojaRepository = hojaRepository;
         this.creditoRepository = creditoRepository;
         this.cierreRutaRepository = cierreRutaRepository;
@@ -111,6 +114,7 @@ public class HojaLiquidacionService {
         this.retiroRepository = retiroRepository;
         this.proveedorRepository = proveedorRepository;
         this.movimientoMenudaRepository = movimientoMenudaRepository;
+        this.mermaRepository = mermaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -283,7 +287,7 @@ public class HojaLiquidacionService {
 
     /**
      * Lo que explica el cambio del total: retiros, gastos de la caja, ventas a mayoristas, huevo fiado
-     * que llegó y abonos a proveedores desde el banco.
+     * que llegó, huevo dañado o repuesto y abonos a proveedores desde el banco.
      */
     private CuadreHoja cuadre(LocalDate fecha, Calculo calculo) {
         return CuadreHoja.calcular(
@@ -292,6 +296,7 @@ public class HojaLiquidacionService {
                         .orElse(BigDecimal.ZERO)),
                 movimientoMayoristaRepository.findByFecha(fecha),
                 movimientoProveedorRepository.findByFecha(fecha),
+                mermaRepository.findByFecha(fecha),
                 liquidacionRepository.findByFecha(fecha).orElse(null));
     }
 

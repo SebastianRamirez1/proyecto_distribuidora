@@ -5,6 +5,7 @@ import BancoDia from '../components/BancoDia'
 import CarroRuta from '../components/CarroRuta'
 import CierreRuta from '../components/CierreRuta'
 import HojaLiquidacion from '../components/HojaLiquidacion'
+import HuevoDanado from '../components/HuevoDanado'
 import LiquidacionInventario from '../components/LiquidacionInventario'
 import MonedasDelDia from '../components/MonedasDelDia'
 import { Paso, ResumenPasos } from '../components/PasosLiquidacion'
@@ -75,7 +76,12 @@ export default function Liquidacion() {
   const actual = pasoActual(pasos)
   const bloques = {
     1: <CarroRuta fecha={fecha} onCambio={bloqueGuardado} />,
-    2: <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} version={version} />,
+    2: (
+      <div className="space-y-6">
+        <LiquidacionInventario fecha={fecha} onGuardado={bloqueGuardado} version={version} />
+        <HuevoDanado fecha={fecha} onCambio={bloqueGuardado} editable={!soloConsulta} />
+      </div>
+    ),
     3: <CierreRuta fecha={fecha} onGuardado={bloqueGuardado} />,
     4: (
       <div className="space-y-6">

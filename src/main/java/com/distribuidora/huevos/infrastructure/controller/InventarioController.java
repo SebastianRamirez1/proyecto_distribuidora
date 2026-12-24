@@ -50,7 +50,7 @@ public class InventarioController {
 
     /**
      * Corrige el stock directamente a los valores indicados.
-     * Úsese para mermas, tomas sin registro de venta o conteo físico.
+     * Úsese para tomas sin registro de venta o conteo físico. El huevo dañado va en {@code /api/mermas}.
      */
     @PutMapping("/ajustar")
     public ResponseEntity<InventarioResponse> ajustar(@Valid @RequestBody AjustarInventarioCommand command) {
