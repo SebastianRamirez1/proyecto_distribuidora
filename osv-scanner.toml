@@ -16,3 +16,38 @@ reason = "spring-webmvc: corrupción de streams Server-Sent Events. La app no us
 id = "GHSA-549f-4rpc-3rw9"
 ignoreUntil = 2027-03-01
 reason = "spring-web (CVE-2026-59281): XSS al pintar errores con EscapedErrors en vistas HTML del servidor. La app es una API JSON sin JSP/Thymeleaf: usa BindingResult normal y React escapa el texto. La corrección libre solo está en Spring 7 (Spring Boot 4)."
+
+[[IgnoredVulns]]
+id = "GHSA-qrf8-rpgm-gx6r"
+ignoreUntil = 2027-03-01
+reason = "spring-boot-autoconfigure: reglas de seguridad con EndpointRequest/PathRequest. La app no usa ninguna de las dos. Solo se corrige gratis en Spring 7 (Spring Boot 4)."
+
+[[IgnoredVulns]]
+id = "GHSA-vj7f-9q44-g5xv"
+ignoreUntil = 2027-03-01
+reason = "spring-security-core y web: filtro Digest, KeyBasedPersistenceTokenService, codificadores Password4j y servicio OAuth2 en memoria. La app no usa ninguno: entra con JWT y compara la clave con MessageDigest.isEqual. Solo se corrige gratis en Spring 7 (Spring Boot 4)."
+
+[[IgnoredVulns]]
+id = "GHSA-jvvm-h938-83p5"
+ignoreUntil = 2027-03-01
+reason = "spring-security-web: ELRequestMatcher. La app no lo usa. Solo se corrige gratis en Spring 7 (Spring Boot 4)."
+
+[[IgnoredVulns]]
+id = "GHSA-96vf-qc2m-7q49"
+ignoreUntil = 2027-03-01
+reason = "spring-beans: enlace de datos por rutas de propiedades. La app no usa @ModelAttribute ni DataBinder: recibe JSON con @RequestBody y parámetros simples. Solo se corrige gratis en Spring 7 (Spring Boot 4)."
+
+[[IgnoredVulns]]
+id = "GHSA-53cv-4frm-9p27"
+ignoreUntil = 2027-03-01
+reason = "spring-web: WebFlux sobre Jetty. La app usa Spring MVC sobre Tomcat; ni WebFlux ni Jetty están en el pom. Solo se corrige gratis en Spring 7 (Spring Boot 4)."
+
+[[IgnoredVulns]]
+id = "GHSA-cqhh-73qg-8434"
+ignoreUntil = 2027-03-01
+reason = "spring-webmvc: Server-Sent Events con endpoints funcionales. La app no usa RouterFunction ni ServerResponse. Solo se corrige gratis en Spring 7 (Spring Boot 4)."
+
+[[IgnoredVulns]]
+id = "GHSA-j78m-9g88-c867"
+ignoreUntil = 2027-03-01
+reason = "jjwt-impl: agotamiento de memoria al descomprimir tokens cifrados (JWE). La app solo acepta tokens firmados con HMAC (verifyWith + parseSignedClaims). Sin versión corregida a 2026-12-24."
