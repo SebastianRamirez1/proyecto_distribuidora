@@ -26,7 +26,7 @@ Sistema de gestión integral para una distribuidora de huevos. Cubre ventas, inv
 | Módulo | Descripción |
 |--------|-------------|
 | **Ventas** | Registro, historial y anulación de ventas; soporte para canasta entera y media canasta (EXTRA_MEDIA / AA_MEDIA); descuento por volumen automático |
-| **Inventario** | Control de stock en tiempo real por tipo de huevo (EXTRA, AA, A, B); carga bulk; ajuste manual para mermas y correcciones |
+| **Inventario** | Control de stock en tiempo real por tipo de huevo (EXTRA, AA, A, B); carga bulk; huevo dañado o repuesto por el proveedor; ajuste manual para correcciones |
 | **Clientes** | Gestión de clientes normales y especiales con precios personalizados; notas internas; edición y eliminación |
 | **Créditos (fiado)** | Control de saldo pendiente, historial de abonos, listado de deudores y estado de cuenta completo por cliente |
 | **Migración digital** | Carga de saldo anterior desde cuadernos físicos sin crear ventas artificiales |
@@ -121,7 +121,8 @@ proyecto_distribuidora/
     │   │   ├── ActualizarPrecioCostoService
     │   │   ├── CargarInventarioService
     │   │   ├── CargarInventarioBulkService  ← Los 4 tipos en una sola transacción
-    │   │   ├── AjustarInventarioService     ← Corrección directa (mermas, conteo físico)
+    │   │   ├── AjustarInventarioService     ← Corrección directa (conteo físico)
+    │   │   ├── MermaService                 ← Huevo dañado o repuesto: mueve el stock y deja el motivo
     │   │   ├── CargarSaldoService           ← Migración digital desde cuadernos
     │   │   ├── ObtenerEstadoCuentaService   ← Historial unificado de cuenta por cliente
     │   │   ├── GenerarFacturaService        ← Crea factura con consecutivo atómico
@@ -450,7 +451,10 @@ POST /api/ventas/abono
 | GET | `/api/inventario` | Stock actual por tipo |
 | POST | `/api/inventario/cargar` | Sumar canastas de un tipo al stock |
 | POST | `/api/inventario/cargar-bulk` | Sumar canastas de múltiples tipos en una sola transacción |
-| PUT | `/api/inventario/ajustar` | Establecer el stock exacto (mermas, conteo físico, correcciones) |
+| PUT | `/api/inventario/ajustar` | Establecer el stock exacto (conteo físico, correcciones) |
+| GET | `/api/mermas?fecha=` | Huevo dañado o repuesto de una jornada (sin fecha: la abierta) |
+| POST | `/api/mermas?fecha=` | Anotar huevo dañado (sale del stock) o repuesto por el proveedor (entra) |
+| DELETE | `/api/mermas/{id}` | Anular lo anotado y deshacer su efecto en el stock |
 
 **Cargar un tipo:**
 ```json
@@ -485,8 +489,21 @@ PUT /api/inventario/ajustar
 
 Reemplaza el stock actual con los valores exactos indicados. Acepta `0.5` para representar una canasta abierta (media canasta en existencia). No genera movimiento de caja ni venta.
 
-> **¿Cuándo usar ajustar vs anular?**
-> Usa **ajustar** cuando la diferencia no fue una venta registrada (merma, rotura, error de conteo, toma sin registro). Usa **anular venta** cuando sí hubo una venta registrada con cantidad incorrecta.
+**Anotar huevo dañado o repuesto:**
+```json
+POST /api/mermas
+{
+  "motivo": "ROTO",
+  "tipoProducto": "EXTRA",
+  "cantidad": 2,
+  "nota": "Se cayó al descargar"
+}
+```
+
+`motivo`: `ROTO`, `PODRIDO`, `CAMBIO_CLIENTE` (se le dio huevo bueno a cambio del malo) u `OTRO` sacan huevo del stock; `REPUESTO` (lo repuso el proveedor) lo suma, sin deuda nueva. `tipoProducto` admite `EXTRA_MEDIA` y `AA_MEDIA`. Con `ubicacionId` se mueve el stock de esa ubicación, en canastas enteras.
+
+> **¿Cuándo usar ajustar, huevo dañado o anular?**
+> Usa **ajustar** cuando la diferencia no fue una venta registrada (error de conteo, toma sin registro). Si el huevo se rompió, se pudrió o se cambió, anótalo como **huevo dañado**: queda el motivo y la hoja de liquidación explica la diferencia. Usa **anular venta** cuando sí hubo una venta registrada con cantidad incorrecta.
 
 ---
 

@@ -24,6 +24,7 @@ const { bloque } = vi.hoisted(() => ({
 }))
 vi.mock('../components/CarroRuta', () => ({ default: bloque('carro') }))
 vi.mock('../components/LiquidacionInventario', () => ({ default: bloque('inventario') }))
+vi.mock('../components/HuevoDanado', () => ({ default: bloque('huevo dañado') }))
 vi.mock('../components/CierreRuta', () => ({ default: bloque('cierre') }))
 vi.mock('../components/RetirosDelDia', () => ({ default: bloque('retiros') }))
 vi.mock('../components/MonedasDelDia', () => ({ default: bloque('monedas') }))
@@ -114,6 +115,10 @@ describe('Liquidacion por pasos', () => {
     expect(
       within(screen.getByRole('region', { name: /Paso 3/ })).getByText('Sigue este'),
     ).toBeInTheDocument()
+    // El huevo dañado se anota junto al conteo del inventario
+    const paso2 = screen.getByRole('region', { name: /Paso 2/ })
+    expect(within(paso2).getByRole('region', { name: 'inventario' })).toBeInTheDocument()
+    expect(within(paso2).getByRole('region', { name: 'huevo dañado' })).toBeInTheDocument()
     // Las monedas se anotan con los retiros, antes de guardar el banco
     const paso4 = screen.getByRole('region', { name: /Paso 4/ })
     expect(within(paso4).getByRole('region', { name: 'retiros' })).toBeInTheDocument()

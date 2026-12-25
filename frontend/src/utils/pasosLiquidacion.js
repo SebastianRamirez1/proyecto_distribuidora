@@ -25,7 +25,8 @@ export const armarPasos = (hoja) => {
       emoji: '🥚',
       titulo: 'Inventario',
       estado: obligatorio('INVENTARIO'),
-      ayuda: 'Cuenta el huevo de la bodega, compáralo con el sistema y guarda la liquidación.',
+      ayuda:
+        'Cuenta el huevo de la bodega, compáralo con el sistema y guarda la liquidación. Si falta porque se dañó, anótalo abajo antes de guardar.',
     },
     {
       numero: 3,

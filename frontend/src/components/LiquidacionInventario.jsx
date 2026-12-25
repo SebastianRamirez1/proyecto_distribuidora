@@ -164,7 +164,7 @@ export default function LiquidacionInventario({ fecha, onGuardado, version = 0 }
         {datos.desactualizada && (
           <Alert
             type="warning"
-            message="Cambió el inventario después de guardar (un traslado, el carro…). La columna App y Otras ubic. ya muestran lo actual: revisa el conteo y vuelve a guardar."
+            message="Cambió el inventario después de guardar (un traslado, el carro, huevo dañado…). La columna App y Otras ubic. ya muestran lo actual: revisa el conteo y vuelve a guardar."
           />
         )}
         <p className="text-sm text-slate-600 mb-3">

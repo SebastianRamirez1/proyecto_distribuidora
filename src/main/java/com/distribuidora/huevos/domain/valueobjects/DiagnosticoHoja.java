@@ -201,7 +201,8 @@ public record DiagnosticoHoja(List<Hallazgo> hallazgos) {
                                     + l.tipo() + " frente a lo que dice la app.",
                             n < 0
                                     ? "Vuelve a contar " + l.tipo()
-                                            + ". Si se vendió sin registrar, regístralo en Ventas."
+                                            + ". Si se dañó, anótalo en Huevo dañado. Si se vendió sin"
+                                            + " registrar, regístralo en Ventas."
                                     : "Vuelve a contar " + l.tipo()
                                             + ". Si llegó huevo sin cargar, cárgalo en Inventario."));
                 });

@@ -523,3 +523,20 @@ CREATE TABLE IF NOT EXISTS movimientos_menuda (
     registrado_en  TIMESTAMP      NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_mov_menuda_fecha ON movimientos_menuda (fecha);
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- Feature: huevo dañado (roto, podrido, cambiado a un cliente) o repuesto por
+-- el proveedor. Mueve el inventario sin venta ni deuda; en la hoja explica
+-- cuánto cambió su valor. ubicacion_id nulo = bodega principal.
+-- ─────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS mermas (
+    id             BIGSERIAL     PRIMARY KEY,
+    fecha          DATE          NOT NULL,
+    motivo         VARCHAR(20)   NOT NULL,
+    tipo_producto  VARCHAR(20)   NOT NULL,
+    cantidad       INTEGER       NOT NULL CHECK (cantidad > 0),
+    ubicacion_id   BIGINT        REFERENCES ubicaciones(id),
+    nota           VARCHAR(100),
+    registrada_en  TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_mermas_fecha ON mermas (fecha);
