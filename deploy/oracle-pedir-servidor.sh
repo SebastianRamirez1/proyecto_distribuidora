@@ -22,7 +22,14 @@ primero() {
 # Id del recurso llamado $N que siga vivo (grupo, configuración o rearme)
 vivo() { primero "$@" -c "$T" --all --query "data[?\"display-name\"=='$N' && !starts_with(\"lifecycle-state\" || 'x', 'TERMINAT')].id | [0]"; }
 # Máquina que ya tiene el grupo
-maquina() { primero compute-management instance-pool list-instances -c "$T" --instance-pool-id "$1" --all --query 'data[0].id'; }
+del_grupo() { [ -z "$1" ] || primero compute-management instance-pool list-instances -c "$T" --instance-pool-id "$1" --all --query 'data[0].id'; }
+# La del grupo o, si ya está suelta, la que se llama $N
+maquina() {
+  local id
+  id=$(del_grupo "$1")
+  [ -n "$id" ] || id=$(vivo compute instance list)
+  echo "$id"
+}
 
 crear_red() {
   local red salida rutas lista
@@ -61,6 +68,8 @@ pedir() {
   if [ -f "$llave" ]; then cp "$llave" "$TRABAJO/llave.pub"; else printf '%s\n' "$llave" > "$TRABAJO/llave.pub"; fi
   ! grep -q 'PRIVATE KEY' "$TRABAJO/llave.pub" || { echo "Esa es la llave PRIVADA: usa la que termina en .pub" >&2; exit 1; }
   ssh-keygen -lf "$TRABAJO/llave.pub" >/dev/null || { echo "La llave pública no es válida" >&2; exit 1; }
+  grupo=$(vivo compute-management instance-pool list)
+  [ -z "$(maquina "$grupo")" ] || { estado; return; }
   crear_red
 
   AD=$(oci iam availability-domain list --query 'data[0].name' --raw-output)
@@ -90,7 +99,6 @@ PY
   config=$(vivo compute-management instance-configuration list)
   [ -n "$config" ] || config=$(oci compute-management instance-configuration create -c "$T" --display-name "$N" \
     --instance-details "file://$TRABAJO/maquina.json" --query 'data.id' --raw-output)
-  grupo=$(vivo compute-management instance-pool list)
   [ -n "$grupo" ] || grupo=$(oci compute-management instance-pool create -c "$T" --display-name "$N" \
     --instance-configuration-id "$config" --placement-configurations "file://$TRABAJO/lugar.json" --size 1 \
     --query 'data.id' --raw-output)
@@ -121,14 +129,14 @@ rearme_id() {
 estado() {
   local grupo id peticiones ultima
   grupo=$(vivo compute-management instance-pool list)
-  [ -n "$grupo" ] || { echo "No hay ninguna petición en marcha."; return; }
   id=$(maquina "$grupo")
   if [ -n "$id" ]; then
     echo "✅ Hay máquina: $(oci compute instance get --instance-id "$id" --query 'data."lifecycle-state"' --raw-output)"
     echo "   IP pública: $(oci compute instance list-vnics --instance-id "$id" --query 'data[0]."public-ip"' --raw-output)"
-    echo "   Siguiente paso:  bash $0 soltar"
+    [ -z "$grupo" ] || echo "   Siguiente paso:  bash $0 soltar"
     return
   fi
+  [ -n "$grupo" ] || { echo "No hay ninguna petición en marcha."; return; }
   peticiones=$(oci work-requests work-request list -c "$T" --resource-id "$grupo" --all --query 'data[].id' --output json \
     | grep -o 'ocid1[^"]*' || true)
   echo "⏳ Todavía no hay espacio. Intentos de Oracle: $(grep -c . <<<"$peticiones" || true)"
@@ -147,8 +155,8 @@ soltar() {
   [ -n "$id" ] || { echo "Todavía no hay máquina: no cambio nada." >&2; exit 1; }
   rearme=$(rearme_id)
   [ -z "$rearme" ] || oci autoscaling configuration delete --auto-scaling-configuration-id "$rearme" --force
-  oci compute-management instance-pool-instance detach --instance-pool-id "$grupo" --instance-id "$id" \
-    --is-decrement-size true --is-auto-terminate false --wait-for-state SUCCEEDED >/dev/null
+  [ -z "$(del_grupo "$grupo")" ] || oci compute-management instance-pool-instance detach --instance-pool-id "$grupo" \
+    --instance-id "$id" --is-decrement-size true --is-auto-terminate false --wait-for-state SUCCEEDED >/dev/null
   # Borrar un grupo borra sus máquinas: solo se borra si Oracle confirma que ya está vacío
   quedan=$(oci compute-management instance-pool list-instances -c "$T" --instance-pool-id "$grupo" --all --query 'length(data)' --raw-output)
   [ "$quedan" = 0 ] || { echo "El grupo aún tiene máquinas ($quedan): no lo borro. Repite en un minuto." >&2; exit 1; }
