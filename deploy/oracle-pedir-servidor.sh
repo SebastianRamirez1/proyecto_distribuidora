@@ -104,21 +104,25 @@ PY
     --query 'data.id' --raw-output)
   echo "✅ Oracle ya está pidiendo la máquina"
 
-  # A las 24 horas Oracle se rinde y deja el grupo en 0: cada hora se vuelve a poner en 1
+  # Por su cuenta, Oracle espacia cada vez más los intentos y a las 24 horas se rinde. Dos horarios lo evitan:
+  # "encender" el grupo cada 5 minutos fuerza un intento (a una máquina ya creada no le hace nada) y, por si
+  # se rindió y lo dejó en 0, cada hora vuelve a ponerse en 1
   rearme=$(rearme_id)
   if [ -z "$rearme" ]; then
     GRUPO="$grupo" python3 - > "$TRABAJO/rearme.json" <<'PY'
 import json, os
 e = os.environ
+def horario(nombre, cron, **accion):
+    return {"policyType": "scheduled", "displayName": nombre, "isEnabled": True, **accion,
+            "executionSchedule": {"type": "cron", "timezone": "UTC", "expression": cron}}
 print(json.dumps({"compartmentId": e["T"], "displayName": e["N"] + "-rearme", "isEnabled": True,
-    "coolDownInSeconds": 300, "resource": {"type": "instancePool", "id": e["GRUPO"]},
-    "policies": [{"policyType": "scheduled", "displayName": "volver-a-pedir", "isEnabled": True,
-        "capacity": {"initial": 1, "min": 1, "max": 1},
-        "executionSchedule": {"type": "cron", "timezone": "UTC", "expression": "0 7 * * * ? *"}}]}))
+    "coolDownInSeconds": 300, "resource": {"type": "instancePool", "id": e["GRUPO"]}, "policies": [
+        horario("insistir", "0 0/5 * * * ? *", resourceAction={"actionType": "power", "action": "START"}),
+        horario("volver-a-pedir", "0 7 * * * ? *", capacity={"initial": 1, "min": 1, "max": 1})]}))
 PY
     oci autoscaling configuration create --from-json "file://$TRABAJO/rearme.json" >/dev/null
   fi
-  echo "✅ Si Oracle se rinde, lo vuelve a pedir cada hora"
+  echo "✅ Si no hay espacio, lo intenta cada 5 minutos, día y noche"
   echo "   Mira cómo va con:  bash $0 estado"
 }
 
@@ -127,7 +131,7 @@ rearme_id() {
 }
 
 estado() {
-  local grupo id peticiones ultima
+  local grupo id intentos
   grupo=$(vivo compute-management instance-pool list)
   id=$(maquina "$grupo")
   if [ -n "$id" ]; then
@@ -137,14 +141,10 @@ estado() {
     return
   fi
   [ -n "$grupo" ] || { echo "No hay ninguna petición en marcha."; return; }
-  peticiones=$(oci work-requests work-request list -c "$T" --resource-id "$grupo" --all --query 'data[].id' --output json \
-    | grep -o 'ocid1[^"]*' || true)
-  echo "⏳ Todavía no hay espacio. Intentos de Oracle: $(grep -c . <<<"$peticiones" || true)"
-  ultima=$(for p in $peticiones; do
-    oci work-requests work-request-error list --work-request-id "$p" --all --query 'data[].message' --output json 2>/dev/null \
-      | grep -oE 'will be after [0-9-]+ [0-9:]+' || true
-  done | sort | tail -1)
-  [ -z "$ultima" ] || echo "   Próximo intento: después de ${ultima#will be after } (hora UTC)"
+  intentos=$(oci work-requests work-request list -c "$T" --resource-id "$grupo" --all --query 'data[]."time-accepted"' \
+    --output json | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]+' | sort || true)
+  echo "⏳ Todavía no hay espacio. Oracle lo intenta cada 5 minutos."
+  [ -z "$intentos" ] || echo "   Último intento: $(tail -1 <<<"$intentos" | tr T ' ') (hora UTC)"
 }
 
 soltar() {
@@ -156,7 +156,8 @@ soltar() {
   rearme=$(rearme_id)
   [ -z "$rearme" ] || oci autoscaling configuration delete --auto-scaling-configuration-id "$rearme" --force
   [ -z "$(del_grupo "$grupo")" ] || oci compute-management instance-pool-instance detach --instance-pool-id "$grupo" \
-    --instance-id "$id" --is-decrement-size true --is-auto-terminate false --wait-for-state SUCCEEDED >/dev/null
+    --instance-id "$id" --is-decrement-size true --is-auto-terminate false --wait-for-state SUCCEEDED >/dev/null \
+    || { echo "Oracle está ocupado con el grupo: no cambié la máquina. Repite en un minuto." >&2; exit 1; }
   # Borrar un grupo borra sus máquinas: solo se borra si Oracle confirma que ya está vacío
   quedan=$(oci compute-management instance-pool list-instances -c "$T" --instance-pool-id "$grupo" --all --query 'length(data)' --raw-output)
   [ "$quedan" = 0 ] || { echo "El grupo aún tiene máquinas ($quedan): no lo borro. Repite en un minuto." >&2; exit 1; }

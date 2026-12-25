@@ -66,8 +66,8 @@ ssh-keygen -t ed25519 -C deploy -f ~/.ssh/distribuidora
    bash oracle-pedir-servidor.sh pedir "ssh-ed25519 AAAA... deploy"
    ```
    Crea la red, abre los puertos 22, 80 y 443, y deja a Oracle pidiendo una máquina de
-   1 OCPU / 4 GB. Ya puedes cerrar la página y apagar el PC: Oracle repite la petición por su
-   cuenta, cada vez con más espera entre intentos. Puede tardar horas o días.
+   1 OCPU / 4 GB. Ya puedes cerrar la página y apagar el PC: Oracle lo intenta cada 5 minutos,
+   día y noche. Puede tardar horas o días.
 3. Vuelve cuando quieras a ver si ya está:
    ```bash
    bash oracle-pedir-servidor.sh estado
