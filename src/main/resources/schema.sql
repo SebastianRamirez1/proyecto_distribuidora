@@ -505,3 +505,21 @@ ALTER TABLE movimientos_mayorista ADD COLUMN IF NOT EXISTS ubicacion_id BIGINT R
 -- se abonan desde el banco). Quita ese renglón de las hojas que alcanzaron a
 -- guardarlo. Idempotente.
 DELETE FROM hoja_liquidacion_linea WHERE concepto = 'PROVEEDORES';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- Feature: monedas que entran a la menuda (un pago en monedas) o salen de
+-- ella (monedas cambiadas por billetes). lugar = renglón de la hoja donde se
+-- cuentan (C, R o el tarro de monedas pequeñas). En la hoja de banco restan
+-- (MONEDAS_A_MENUDA) o suman (BILLETES_POR_MONEDAS), para que esa plata no se
+-- cuente dos veces.
+-- ─────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS movimientos_menuda (
+    id             BIGSERIAL      PRIMARY KEY,
+    fecha          DATE           NOT NULL,
+    tipo           VARCHAR(20)    NOT NULL,
+    lugar          VARCHAR(40)    NOT NULL,
+    monto          DECIMAL(14,2)  NOT NULL CHECK (monto > 0),
+    nota           VARCHAR(100),
+    registrado_en  TIMESTAMP      NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_mov_menuda_fecha ON movimientos_menuda (fecha);

@@ -7,6 +7,7 @@ const DESTINOS = {
   CONTEO: { href: '#paso-2', texto: 'Ir al conteo (paso 2)' },
   GASTOS: { href: '/reportes', texto: 'Ir a los gastos' },
   RETIROS: { href: '#paso-4', texto: 'Ir a retiros (paso 4)' },
+  MONEDAS: { href: '#monedas-titulo', texto: 'Ir a monedas (paso 4)' },
   BANCO: { href: '#paso-5', texto: 'Ir al banco (paso 5)' },
   MENUDA: { href: '#hoja-MENUDA_CONTADA', texto: 'Ir a la menuda' },
 }

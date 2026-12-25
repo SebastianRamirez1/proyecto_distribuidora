@@ -44,12 +44,18 @@ const conSigno = (n) => `${n > 0 ? '+ ' : n < 0 ? '− ' : ''}${fmt(Math.abs(n))
 // Hallazgos que se muestran aunque la hoja cuadre: casi siempre son un registro que falta
 const SIEMPRE = ['HUEVO_SIN_DEUDA', 'DEUDA_SIN_HUEVO', 'BANCO_NEGATIVO']
 
+// Bloques guardados antes de un movimiento: hay que volver a guardarlos
+const BLOQUES = { INVENTARIO: 'el inventario (paso 2)', BANCO: 'el banco (paso 5)' }
+
 const fmtFechaCorta = (fecha) =>
   new Date(fecha + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })
 
+/** El tarro de monedas pequeñas que propone la app: el de la hoja anterior con las monedas de hoy. */
+const sugerida = (d) => (d.menudaEstimadaSugerida != null ? fmtMiles(d.menudaEstimadaSugerida) : '')
+
 /**
  * Menuda guardada para los inputs. Sin guardar, C y R vacíos (se cuentan cada día) y el tarro de
- * monedas pequeñas con lo de la hoja anterior (no se cuenta: se estima).
+ * monedas pequeñas con lo que propone la app (no se cuenta: se estima).
  */
 const aFormulario = (d) => {
   const monto = (c) => d.lineas.find((l) => l.concepto === c)?.monto
@@ -58,13 +64,25 @@ const aFormulario = (d) => {
         menudaContada: fmtMiles(monto('MENUDA_CONTADA')),
         menudaEstimada: fmtMiles(monto('MENUDA_ESTIMADA') ?? 0),
         reguero: fmtMiles(monto('REGUERO')),
+        sugerida: sugerida(d),
       }
     : {
         menudaContada: '',
-        menudaEstimada: d.menudaEstimadaSugerida != null ? fmtMiles(d.menudaEstimadaSugerida) : '',
+        menudaEstimada: sugerida(d),
         reguero: '',
+        sugerida: sugerida(d),
       }
 }
+
+/**
+ * Al recargar por otro bloque se conserva lo escrito. El tarro de monedas pequeñas, si tenía lo que
+ * proponía la app, pasa a lo que propone ahora (entraron o salieron monedas de él).
+ */
+const alRecargar = (form, d) => ({
+  ...form,
+  menudaEstimada: form.menudaEstimada === form.sugerida ? sugerida(d) : form.menudaEstimada,
+  sugerida: sugerida(d),
+})
 
 /**
  * Hoja de liquidación del día: fiados + inventario + menuda + mayoristas + banco. El total se
@@ -86,8 +104,7 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
       .then((d) => {
         if (!vigente) return
         setDatos(d)
-        // Al recargar por otro bloque, conserva lo que ya se escribió
-        setForm((f) => f ?? aFormulario(d))
+        setForm((f) => (f ? alRecargar(f, d) : aFormulario(d)))
       })
       .catch((e) => vigente && setError(e.message))
     return () => {
@@ -106,11 +123,26 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
   const esperado = explicado.reduce((a, e) => a + Number(e.monto), 0)
   const sinExplicar = diferencia == null ? null : diferencia - esperado
   const descuadre = sinExplicar != null && Math.abs(sinExplicar) > Number(datos.umbral)
-  const hallazgos = (datos.diagnostico ?? []).filter((h) => descuadre || SIEMPRE.includes(h.tipo))
+  // Con un bloque o la hoja viejos la cuenta aún no sirve para buscar el error: primero se guardan
+  const porGuardar = (datos.revisar ?? []).map((c) => BLOQUES[c] ?? c)
+  const vieja = datos.desactualizada || porGuardar.length > 0
+  const hallazgos = vieja
+    ? []
+    : (datos.diagnostico ?? []).filter((h) => descuadre || SIEMPRE.includes(h.tipo))
   // Cuánto cambió cada renglón frente a la hoja anterior
   const cambio = (l) => {
     const antes = anterior?.montos?.[l.concepto]
     return antes == null ? null : valor(l) - Number(antes)
+  }
+  // Monedas anotadas hoy de cada renglón de la menuda: + entraron, − salieron
+  const avisoMonedas = (concepto) => {
+    const monedas = Number(datos.monedas?.[concepto] ?? 0)
+    if (monedas === 0) return null
+    if (concepto === 'MENUDA_ESTIMADA' && datos.menudaEstimadaSugerida != null)
+      return `Con las monedas de hoy queda en ${fmt(datos.menudaEstimadaSugerida)}.`
+    return monedas > 0
+      ? `Hoy entraron ${fmt(monedas)} en monedas: cuéntalas aquí.`
+      : `Hoy salieron ${fmt(-monedas)} en monedas.`
   }
   const pideEstimada = datos.lineas.some((l) => l.concepto === 'MENUDA_ESTIMADA')
   const menudaCompleta =
@@ -196,6 +228,11 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
                         {l.concepto === 'REGUERO' && datos.regueroRuta != null && (
                           <span className="block text-xs text-slate-500">
                             Incluye el de la ruta: {fmt(datos.regueroRuta)}
+                          </span>
+                        )}
+                        {avisoMonedas(l.concepto) && (
+                          <span className="block text-xs text-slate-500">
+                            {avisoMonedas(l.concepto)}
                           </span>
                         )}
                       </label>
@@ -291,7 +328,13 @@ export default function HojaLiquidacion({ fecha, version = 0, onGuardado }) {
               )}
             </tfoot>
           </table>
-          {anterior && menudaCompleta && (
+          {porGuardar.length > 0 && (
+            <p role="status" className="text-sm mt-2 text-amber-800">
+              Vuelve a guardar {porGuardar.join(' y ')}: se registró algo después de guardarlo y
+              esta cuenta cambia. Luego guarda la hoja.
+            </p>
+          )}
+          {anterior && menudaCompleta && !vieja && (
             <div
               role="status"
               className={`text-sm mt-2 ${descuadre ? 'text-red-700' : 'text-emerald-700'}`}

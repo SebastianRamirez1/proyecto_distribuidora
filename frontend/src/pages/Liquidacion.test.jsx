@@ -26,6 +26,7 @@ vi.mock('../components/CarroRuta', () => ({ default: bloque('carro') }))
 vi.mock('../components/LiquidacionInventario', () => ({ default: bloque('inventario') }))
 vi.mock('../components/CierreRuta', () => ({ default: bloque('cierre') }))
 vi.mock('../components/RetirosDelDia', () => ({ default: bloque('retiros') }))
+vi.mock('../components/MonedasDelDia', () => ({ default: bloque('monedas') }))
 vi.mock('../components/BancoDia', () => ({ default: bloque('banco') }))
 vi.mock('../components/HojaLiquidacion', () => ({ default: bloque('hoja') }))
 
@@ -96,7 +97,7 @@ describe('Liquidacion por pasos', () => {
       'Paso 1 · 🚚 Carro de la ruta',
       'Paso 2 · 🥚 Inventario',
       'Paso 3 · 🛵 Cierre de la ruta',
-      'Paso 4 · 💸 Retiros y otros pagos',
+      'Paso 4 · 💸 Retiros, pagos y monedas',
       'Paso 5 · 🏦 Banco',
       'Paso 6 · 📒 Hoja de liquidación',
     ])
@@ -113,6 +114,10 @@ describe('Liquidacion por pasos', () => {
     expect(
       within(screen.getByRole('region', { name: /Paso 3/ })).getByText('Sigue este'),
     ).toBeInTheDocument()
+    // Las monedas se anotan con los retiros, antes de guardar el banco
+    const paso4 = screen.getByRole('region', { name: /Paso 4/ })
+    expect(within(paso4).getByRole('region', { name: 'retiros' })).toBeInTheDocument()
+    expect(within(paso4).getByRole('region', { name: 'monedas' })).toBeInTheDocument()
   })
 
   it('con todo guardado avisa que la liquidación está completa', async () => {

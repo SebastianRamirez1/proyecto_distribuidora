@@ -37,10 +37,10 @@ export const armarPasos = (hoja) => {
     {
       numero: 4,
       emoji: '💸',
-      titulo: 'Retiros y otros pagos',
+      titulo: 'Retiros, pagos y monedas',
       estado: 'opcional',
       ayuda:
-        'Si el dueño sacó plata del efectivo o del banco, anótala aquí antes de guardar el banco.',
+        'Si el dueño sacó plata del efectivo o del banco, o si te pagaron con monedas, anótalo aquí antes de guardar el banco.',
     },
     {
       numero: 5,
@@ -48,7 +48,7 @@ export const armarPasos = (hoja) => {
       titulo: 'Banco',
       estado: obligatorio('BANCO'),
       ayuda:
-        'Revisa lo que entra y sale del banco hoy y guárdalo. Hazlo después de la ruta y los retiros.',
+        'Revisa lo que entra y sale del banco hoy y guárdalo. Hazlo después de la ruta, los retiros y las monedas.',
     },
     {
       numero: 6,

@@ -12,6 +12,7 @@ import com.distribuidora.huevos.domain.entities.MovimientoProveedor;
 import com.distribuidora.huevos.domain.entities.Proveedor;
 import com.distribuidora.huevos.domain.enums.ConceptoBanco;
 import com.distribuidora.huevos.domain.enums.ConceptoHoja;
+import com.distribuidora.huevos.domain.enums.TipoMovimientoMenuda;
 import com.distribuidora.huevos.domain.enums.TipoMovimientoProveedor;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.repositories.BancoDiaRepository;
@@ -23,6 +24,7 @@ import com.distribuidora.huevos.domain.repositories.HojaLiquidacionRepository;
 import com.distribuidora.huevos.domain.repositories.LiquidacionInventarioRepository;
 import com.distribuidora.huevos.domain.repositories.MayoristaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
+import com.distribuidora.huevos.domain.repositories.MovimientoMenudaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoProveedorRepository;
 import com.distribuidora.huevos.domain.repositories.ProveedorRepository;
 import com.distribuidora.huevos.domain.repositories.RetiroRepository;
@@ -72,6 +74,7 @@ public class HojaLiquidacionService {
     private final GastoRepository gastoRepository;
     private final RetiroRepository retiroRepository;
     private final ProveedorRepository proveedorRepository;
+    private final MovimientoMenudaRepository movimientoMenudaRepository;
 
     public HojaLiquidacionService(
             HojaLiquidacionRepository hojaRepository,
@@ -89,7 +92,8 @@ public class HojaLiquidacionService {
             EntradaInventarioRepository entradaRepository,
             GastoRepository gastoRepository,
             RetiroRepository retiroRepository,
-            ProveedorRepository proveedorRepository) {
+            ProveedorRepository proveedorRepository,
+            MovimientoMenudaRepository movimientoMenudaRepository) {
         this.hojaRepository = hojaRepository;
         this.creditoRepository = creditoRepository;
         this.cierreRutaRepository = cierreRutaRepository;
@@ -106,6 +110,7 @@ public class HojaLiquidacionService {
         this.gastoRepository = gastoRepository;
         this.retiroRepository = retiroRepository;
         this.proveedorRepository = proveedorRepository;
+        this.movimientoMenudaRepository = movimientoMenudaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -127,10 +132,11 @@ public class HojaLiquidacionService {
                     calculo.pendientes(),
                     anterior,
                     calculo.regueroRuta(),
-                    menudaEstimadaSugerida(anterior),
+                    menudaEstimadaSugerida(anterior, calculo.monedas()),
+                    calculo.monedas(),
                     calculo.retiros(),
                     cuadre,
-                    diagnostico(fecha, guardada.get(), anterior, cuadre),
+                    diagnostico(fecha, guardada.get(), anterior, cuadre, calculo),
                     revisar);
         }
         HojaLiquidacion propuesta = new HojaLiquidacion(null, fecha, calculo.montos(), null);
@@ -142,10 +148,11 @@ public class HojaLiquidacionService {
                 calculo.pendientes(),
                 anterior,
                 calculo.regueroRuta(),
-                menudaEstimadaSugerida(anterior),
+                menudaEstimadaSugerida(anterior, calculo.monedas()),
+                calculo.monedas(),
                 calculo.retiros(),
                 cuadre,
-                diagnostico(fecha, propuesta, anterior, cuadre),
+                diagnostico(fecha, propuesta, anterior, cuadre, calculo),
                 revisar);
     }
 
@@ -168,13 +175,14 @@ public class HojaLiquidacionService {
         }
         Map<ConceptoHoja, Dinero> montos = new EnumMap<>(calculo.montos());
         montos.put(ConceptoHoja.MENUDA_CONTADA, Dinero.de(command.menudaContada()));
-        // Las monedas pequeñas no se cuentan: si no se escriben, se arrastran de la hoja anterior
+        // Las monedas pequeñas no se cuentan: si no se escriben, van las de la hoja anterior más las
+        // que entraron (o menos las que salieron) hoy
         montos.put(
                 ConceptoHoja.MENUDA_ESTIMADA,
                 command.menudaEstimada() != null
                         ? Dinero.de(command.menudaEstimada())
                         : Dinero.de(Optional.ofNullable(menudaEstimadaSugerida(
-                                        hojaRepository.findUltimaAntesDe(fecha).orElse(null)))
+                                        hojaRepository.findUltimaAntesDe(fecha).orElse(null), calculo.monedas()))
                                 .orElse(BigDecimal.ZERO)));
         montos.put(ConceptoHoja.REGUERO, Dinero.de(command.reguero()));
         Long id = hojaRepository.findByFecha(fecha).map(HojaLiquidacion::getId).orElse(null);
@@ -189,10 +197,11 @@ public class HojaLiquidacionService {
                 List.of(),
                 anterior,
                 calculo.regueroRuta(),
-                menudaEstimadaSugerida(anterior),
+                menudaEstimadaSugerida(anterior, calculo.monedas()),
+                calculo.monedas(),
                 calculo.retiros(),
                 cuadre,
-                diagnostico(fecha, hoja, anterior, cuadre),
+                diagnostico(fecha, hoja, anterior, cuadre, calculo),
                 revisar(fecha));
     }
 
@@ -235,19 +244,41 @@ public class HojaLiquidacionService {
         Dinero retiros = banco.map(
                         b -> b.monto(ConceptoBanco.RETIROS_EFECTIVO).sumar(b.monto(ConceptoBanco.RETIROS_BANCO)))
                 .orElse(Dinero.cero());
-        return new Calculo(montos, List.copyOf(pendientes), regueroRuta, retiros);
+        Map<ConceptoHoja, Dinero> monedas = new EnumMap<>(ConceptoHoja.class);
+        movimientoMenudaRepository.findByFecha(fecha).forEach(m -> monedas.merge(m.lugar(), m.efecto(), Dinero::sumar));
+        return new Calculo(montos, List.copyOf(pendientes), regueroRuta, retiros, monedas);
     }
 
     /**
-     * Monedas de 200, 100 y 50 que se proponen: las de la hoja anterior. Nulo si esa hoja no las
-     * tenía separadas (antes iban dentro de la menuda contada): la primera vez se escriben.
+     * Monedas de 200, 100 y 50 que se proponen: las de la hoja anterior más las que entraron (o menos
+     * las que salieron) hoy. Nulo si esa hoja no las tenía separadas (antes iban dentro de la menuda
+     * contada): la primera vez se escriben.
      */
-    private static BigDecimal menudaEstimadaSugerida(HojaLiquidacion anterior) {
+    private static BigDecimal menudaEstimadaSugerida(HojaLiquidacion anterior, Map<ConceptoHoja, Dinero> monedas) {
         if (anterior == null) {
             return null;
         }
         BigDecimal valor = anterior.monto(ConceptoHoja.MENUDA_ESTIMADA).getValor();
-        return valor.signum() > 0 ? valor : null;
+        if (valor.signum() <= 0) {
+            return null;
+        }
+        Dinero deHoy = monedas.getOrDefault(ConceptoHoja.MENUDA_ESTIMADA, Dinero.cero());
+        return valor.add(deHoy.getValor()).max(BigDecimal.ZERO);
+    }
+
+    /**
+     * Cuánto cambió la menuda (C, R y el tarro de monedas pequeñas) frente a la hoja anterior, sin el
+     * reguero que trajo la ruta ni las monedas anotadas hoy. Nulo si no se puede saber: es la primera
+     * hoja o la menuda de hoy aún no se ha guardado.
+     */
+    private static Dinero cambioMenuda(HojaLiquidacion hoja, HojaLiquidacion anterior, Calculo calculo) {
+        if (anterior == null || hoja.getGuardadaEn() == null) {
+            return null;
+        }
+        Dinero regueroRuta =
+                Dinero.de(Optional.ofNullable(calculo.regueroRuta()).orElse(BigDecimal.ZERO));
+        Dinero anotado = calculo.monedas().values().stream().reduce(regueroRuta, Dinero::sumar);
+        return hoja.menuda().restar(anterior.menuda()).restar(anotado);
     }
 
     /**
@@ -266,10 +297,10 @@ public class HojaLiquidacionService {
 
     /**
      * Dónde buscar lo que no cuadra: cruza lo sin explicar con el huevo que entró, la deuda nueva, el
-     * conteo, los gastos, retiros, pagos desde el banco y la menuda de la hoja.
+     * conteo, los gastos, retiros, pagos desde el banco, las monedas y la menuda de la hoja.
      */
     private DiagnosticoHoja diagnostico(
-            LocalDate fecha, HojaLiquidacion hoja, HojaLiquidacion anterior, CuadreHoja cuadre) {
+            LocalDate fecha, HojaLiquidacion hoja, HojaLiquidacion anterior, CuadreHoja cuadre, Calculo calculo) {
         Dinero sinExplicar = anterior == null ? null : cuadre.sinExplicar(hoja.diferenciaCon(anterior));
         Map<Long, String> proveedores = proveedorRepository.findAll().stream()
                 .collect(Collectors.toMap(Proveedor::getId, Proveedor::getNombre));
@@ -294,6 +325,12 @@ public class HojaLiquidacionService {
                 cargos = cargos.sumar(m.getMonto());
             }
         }
+        movimientoMenudaRepository
+                .findByFecha(fecha)
+                .forEach(m -> registros.add(
+                        m.tipo() == TipoMovimientoMenuda.ENTRA
+                                ? new Registro("el pago en monedas", m.monto(), -1, Donde.MONEDAS)
+                                : new Registro("el cambio de monedas por billetes", m.monto(), 1, Donde.MONEDAS)));
         registros.add(new Registro("la menuda contada (C)", hoja.monto(ConceptoHoja.MENUDA_CONTADA), 1, Donde.MENUDA));
         registros.add(new Registro("los regueros (R)", hoja.monto(ConceptoHoja.REGUERO), 1, Donde.MENUDA));
         registros.add(new Registro(
@@ -304,7 +341,8 @@ public class HojaLiquidacionService {
                 entradaRepository.findByFecha(fecha),
                 cargos,
                 registros,
-                bancoRepository.findByFecha(fecha).map(BancoDia::saldoFinal).orElse(null)));
+                bancoRepository.findByFecha(fecha).map(BancoDia::saldoFinal).orElse(null),
+                cambioMenuda(hoja, anterior, calculo)));
     }
 
     /** Bloques guardados que quedaron viejos: se movió huevo o dinero después de guardarlos. */
@@ -328,6 +366,11 @@ public class HojaLiquidacionService {
         };
     }
 
+    /** {@code monedas}: las que entraron (positivo) o salieron (negativo) hoy de cada renglón de la menuda. */
     private record Calculo(
-            Map<ConceptoHoja, Dinero> montos, List<ConceptoHoja> pendientes, BigDecimal regueroRuta, Dinero retiros) {}
+            Map<ConceptoHoja, Dinero> montos,
+            List<ConceptoHoja> pendientes,
+            BigDecimal regueroRuta,
+            Dinero retiros,
+            Map<ConceptoHoja, Dinero> monedas) {}
 }

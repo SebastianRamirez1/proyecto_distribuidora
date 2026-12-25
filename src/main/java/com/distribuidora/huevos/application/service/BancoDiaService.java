@@ -6,17 +6,20 @@ import com.distribuidora.huevos.application.dto.response.ReporteCajaResponse;
 import com.distribuidora.huevos.domain.entities.BancoDia;
 import com.distribuidora.huevos.domain.entities.CierreRuta;
 import com.distribuidora.huevos.domain.entities.MovimientoMayorista;
+import com.distribuidora.huevos.domain.entities.MovimientoMenuda;
 import com.distribuidora.huevos.domain.entities.MovimientoProveedor;
 import com.distribuidora.huevos.domain.entities.Retiro;
 import com.distribuidora.huevos.domain.enums.ConceptoBanco;
 import com.distribuidora.huevos.domain.enums.OrigenRetiro;
 import com.distribuidora.huevos.domain.enums.TipoMovimientoMayorista;
+import com.distribuidora.huevos.domain.enums.TipoMovimientoMenuda;
 import com.distribuidora.huevos.domain.enums.TipoMovimientoProveedor;
 import com.distribuidora.huevos.domain.enums.TipoPago;
 import com.distribuidora.huevos.domain.exceptions.OperacionNoPermitidaException;
 import com.distribuidora.huevos.domain.repositories.BancoDiaRepository;
 import com.distribuidora.huevos.domain.repositories.CierreRutaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoMayoristaRepository;
+import com.distribuidora.huevos.domain.repositories.MovimientoMenudaRepository;
 import com.distribuidora.huevos.domain.repositories.MovimientoProveedorRepository;
 import com.distribuidora.huevos.domain.repositories.RetiroRepository;
 import com.distribuidora.huevos.domain.valueobjects.Dinero;
@@ -38,6 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>Mayoristas: abonos en efectivo y por transferencia (no pasan por la caja).
  *   <li>Proveedores: pagos marcados como hechos desde el banco.
  *   <li>Retiros y otros pagos del dueño, del efectivo o del banco.
+ *   <li>Monedas: las que se guardaron en la menuda salen del efectivo (se cuentan en C y R) y los
+ *       billetes recibidos a cambio de monedas entran.
  * </ul>
  */
 @Service
@@ -50,6 +55,7 @@ public class BancoDiaService {
     private final MovimientoMayoristaRepository movimientoMayoristaRepository;
     private final MovimientoProveedorRepository movimientoProveedorRepository;
     private final RetiroRepository retiroRepository;
+    private final MovimientoMenudaRepository movimientoMenudaRepository;
     private final JornadaVigente jornadaVigente;
 
     public BancoDiaService(
@@ -59,6 +65,7 @@ public class BancoDiaService {
             MovimientoMayoristaRepository movimientoMayoristaRepository,
             MovimientoProveedorRepository movimientoProveedorRepository,
             RetiroRepository retiroRepository,
+            MovimientoMenudaRepository movimientoMenudaRepository,
             JornadaVigente jornadaVigente) {
         this.bancoRepository = bancoRepository;
         this.reporteCaja = reporteCaja;
@@ -66,6 +73,7 @@ public class BancoDiaService {
         this.movimientoMayoristaRepository = movimientoMayoristaRepository;
         this.movimientoProveedorRepository = movimientoProveedorRepository;
         this.retiroRepository = retiroRepository;
+        this.movimientoMenudaRepository = movimientoMenudaRepository;
         this.jornadaVigente = jornadaVigente;
     }
 
@@ -142,6 +150,10 @@ public class BancoDiaService {
         List<Retiro> retiros = retiroRepository.findByFecha(fecha);
         montos.put(ConceptoBanco.RETIROS_EFECTIVO, retiros(retiros, OrigenRetiro.EFECTIVO));
         montos.put(ConceptoBanco.RETIROS_BANCO, retiros(retiros, OrigenRetiro.BANCO));
+
+        List<MovimientoMenuda> monedas = movimientoMenudaRepository.findByFecha(fecha);
+        montos.put(ConceptoBanco.MONEDAS_A_MENUDA, monedas(monedas, TipoMovimientoMenuda.ENTRA));
+        montos.put(ConceptoBanco.BILLETES_POR_MONEDAS, monedas(monedas, TipoMovimientoMenuda.SALE));
         return new BancoDia(null, fecha, saldoAnterior, montos, null);
     }
 
@@ -149,6 +161,13 @@ public class BancoDiaService {
         return retiros.stream()
                 .filter(r -> r.getOrigen() == origen)
                 .map(Retiro::getMonto)
+                .reduce(Dinero.cero(), Dinero::sumar);
+    }
+
+    private static Dinero monedas(List<MovimientoMenuda> movimientos, TipoMovimientoMenuda tipo) {
+        return movimientos.stream()
+                .filter(m -> m.tipo() == tipo)
+                .map(MovimientoMenuda::monto)
                 .reduce(Dinero.cero(), Dinero::sumar);
     }
 

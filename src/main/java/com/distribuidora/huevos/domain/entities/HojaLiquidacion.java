@@ -58,6 +58,14 @@ public class HojaLiquidacion {
         return montos.values().stream().reduce(Dinero.cero(), Dinero::sumar);
     }
 
+    /** Lo que se escribe a mano: menuda contada (C), regueros (R) y el tarro de monedas pequeñas. */
+    public Dinero menuda() {
+        return montos.entrySet().stream()
+                .filter(e -> e.getKey().isManual())
+                .map(Map.Entry::getValue)
+                .reduce(Dinero.cero(), Dinero::sumar);
+    }
+
     /** Diferencia con el total de la hoja anterior (positiva: hoy hay más). */
     public Dinero diferenciaCon(HojaLiquidacion anterior) {
         return total().restar(anterior.total());

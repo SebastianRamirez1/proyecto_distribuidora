@@ -43,13 +43,24 @@ class DiagnosticoHojaTest {
 
     private static List<Hallazgo> diagnosticar(
             Long sinExplicar, List<EntradaInventario> entradas, long cargos, List<Registro> registros, Long banco) {
+        return diagnosticar(sinExplicar, entradas, cargos, registros, banco, null);
+    }
+
+    private static List<Hallazgo> diagnosticar(
+            Long sinExplicar,
+            List<EntradaInventario> entradas,
+            long cargos,
+            List<Registro> registros,
+            Long banco,
+            Long cambioMenuda) {
         return DiagnosticoHoja.diagnosticar(new Datos(
                         sinExplicar == null ? null : pesos(sinExplicar),
                         inventario(),
                         entradas,
                         pesos(cargos),
                         registros,
-                        banco == null ? null : pesos(banco)))
+                        banco == null ? null : pesos(banco),
+                        cambioMenuda == null ? null : pesos(cambioMenuda)))
                 .hallazgos();
     }
 
@@ -153,6 +164,52 @@ class DiagnosticoHojaTest {
         assertThat(diagnosticar(100_000L, List.of(), 0, List.of(otro), 0L))
                 .extracting(Hallazgo::tipo)
                 .doesNotContain(Tipo.COINCIDE_REGISTRO, Tipo.CERO_DE_MAS);
+    }
+
+    private static List<Hallazgo> monedas(long sinExplicar, Long cambioMenuda) {
+        return diagnosticar(sinExplicar, List.of(), 0, List.of(), 0L, cambioMenuda).stream()
+                .filter(h -> h.tipo() == Tipo.MENUDA_NO_CUADRA)
+                .toList();
+    }
+
+    @Test
+    void siLaMenudaCambioLoMismoQueNoCuadraFaltanMonedasPorAnotar() {
+        // Pagaron 120.000 en monedas, están en C y también en el efectivo del día
+        assertThat(monedas(118_000, 120_000L)).singleElement().satisfies(h -> {
+            assertThat(h.donde()).isEqualTo(Donde.MONEDAS);
+            assertThat(h.monto()).isEqualTo(pesos(120_000));
+            assertThat(h.mensaje()).contains("$ 120.000 más");
+            assertThat(h.accion()).contains("pagaron con monedas");
+        });
+        // Cambiaron 200.000 en monedas por billetes sin anotarlo, o las anotadas no se contaron
+        assertThat(monedas(-200_000, -200_000L)).singleElement().satisfies(h -> {
+            assertThat(h.mensaje()).contains("$ 200.000 menos");
+            assertThat(h.accion()).contains("cambiaste monedas por billetes", "contadas en C o R");
+        });
+    }
+
+    @Test
+    void laMenudaNoTieneLaCulpaSiSuCambioNoExplicaElDescuadre() {
+        // Faltan 900.000 y la menuda solo cambió 120.000 (o cambió al revés): el problema es otro
+        assertThat(monedas(-900_000, -120_000L)).isEmpty();
+        assertThat(monedas(-120_000, 120_000L)).isEmpty();
+        // Un cambio dentro de la tolerancia es el cambio normal de cada día
+        assertThat(monedas(60_000, 45_000L)).isEmpty();
+        // Si la hoja cuadra no hay nada que señalar, ni si aún no se sabe cuánto cambió
+        assertThat(monedas(10_000, 120_000L)).isEmpty();
+        assertThat(monedas(120_000, null)).isEmpty();
+    }
+
+    @Test
+    void unPagoEnMonedasAnotadoDosVecesHaceFaltarPlata() {
+        Registro monedas = new Registro("el pago en monedas", pesos(120_000), -1, Donde.MONEDAS);
+        assertThat(diagnosticar(-120_000L, List.of(), 0, List.of(monedas, monedas), 0L))
+                .filteredOn(x -> x.tipo() == Tipo.COINCIDE_REGISTRO)
+                .hasSize(2)
+                .allSatisfy(x -> {
+                    assertThat(x.mensaje()).contains("casi igual al pago en monedas");
+                    assertThat(x.accion()).contains("anula uno");
+                });
     }
 
     @Test
