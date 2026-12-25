@@ -8,10 +8,10 @@ Dos opciones gratuitas permanentes:
 
 | | Oracle Cloud (A1.Flex) | Google Cloud (e2-micro) |
 |---|---|---|
-| Memoria | 6 GB o más | 1 GB (+ 2 GB de swap que crea `preparar-servidor.sh`) |
+| Memoria | 4 GB (hasta 12 GB gratis) | 1 GB (+ 2 GB de swap que crea `preparar-servidor.sh`) |
 | Regiones | La de tu cuenta | Solo Estados Unidos (`us-west1`, `us-central1`, `us-east1`) |
-| Disponibilidad | A menudo *Out of capacity* | Inmediata |
-| Pasos | 1 a 3 | 2-G y 3-G |
+| Disponibilidad | A menudo sin espacio; Oracle la sigue pidiendo solo | Inmediata |
+| Pasos | 1 y 2 (3 solo si la creas a mano) | 2-G y 3-G |
 
 Desde el paso 4 todo es igual en los dos.
 
@@ -25,6 +25,7 @@ Internet ──443──► Caddy (HTTPS) ──► app (Spring Boot + React) �
 | `Dockerfile` | Imagen de producción: compila frontend y backend y deja solo el JRE, sin root |
 | `docker-compose.yml` | PostgreSQL + app + Caddy. Solo Caddy expone puertos |
 | `Caddyfile` | HTTPS automático (Let's Encrypt) y proxy hacia la app |
+| `oracle-pedir-servidor.sh` | En Cloud Shell de Oracle: pide la máquina gratuita y la sigue pidiendo mientras no haya espacio |
 | `preparar-servidor.sh` | Una vez: Docker, firewall, SSH solo con llave, fail2ban, actualizaciones automáticas y copia diaria |
 | `generar-env.sh` | Crea `deploy/.env` con secretos aleatorios nuevos y la clave de las copias |
 | `backup.sh` | Copia cifrada de la base (la ejecuta un timer cada día a las 3:00 a. m.) |
@@ -38,11 +39,13 @@ Internet ──443──► Caddy (HTTPS) ──► app (Spring Boot + React) �
 
 ## 1. Cuenta de Oracle 🖱️
 
-1. Pasa la cuenta a **Pay As You Go** (Billing → Upgrade). Sigue siendo gratis mientras uses
-   solo recursos *Always Free*, y evita que Oracle **recupere la máquina** por estar
-   "inactiva" (una app pequeña usa muy poca CPU y en cuentas gratuitas eso pasa).
-2. Crea una **alerta de presupuesto** de 1 USD (Billing → Budgets) para enterarte al instante
-   si algo empieza a cobrar.
+1. Con la **cuenta gratuita** basta; no hace falta pasarla a *Pay As You Go*. Ten en cuenta:
+   - Las máquinas ARM gratuitas suelen estar agotadas. El paso 2 lo resuelve.
+   - Oracle puede **recuperar una máquina gratuita inactiva**: la que durante 7 días usa menos
+     del 20 % de CPU (percentil 95), de red y, en las ARM, de memoria. Por eso se piden 4 GB y
+     no el máximo: con menos memoria total, la app ocupa un porcentaje mayor.
+2. Si algún día la pasas a *Pay As You Go* (Billing → Upgrade), crea antes una **alerta de
+   presupuesto** de 1 USD (Billing → Budgets) para enterarte al instante si algo empieza a cobrar.
 3. Cuando crees recursos, fíjate que digan **Always Free-eligible**.
 
 ## 2. Crear el servidor 🖱️
@@ -53,22 +56,51 @@ Primero crea en tu PC una llave SSH propia (no la subas nunca a ningún sitio sa
 ssh-keygen -t ed25519 -C deploy -f ~/.ssh/distribuidora
 ```
 
+### A. Que Oracle la pida por ti (recomendado)
+
+1. En la consola de Oracle abre **Cloud Shell** (icono `>_`, arriba a la derecha). Ya entra con
+   tu sesión, así que no hay que crear claves de API.
+2. Baja el script y pide la máquina con el contenido de `~/.ssh/distribuidora.pub`:
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/SebastianRamirez1/proyecto_distribuidora/main/deploy/oracle-pedir-servidor.sh
+   bash oracle-pedir-servidor.sh pedir "ssh-ed25519 AAAA... deploy"
+   ```
+   Crea la red, abre los puertos 22, 80 y 443, y deja a Oracle pidiendo una máquina de
+   1 OCPU / 4 GB. Ya puedes cerrar la página y apagar el PC.
+3. Vuelve cuando quieras a ver si ya está:
+   ```bash
+   bash oracle-pedir-servidor.sh estado
+   ```
+4. Cuando la haya, anota la **IP pública** que muestra y sepárala del grupo:
+   ```bash
+   bash oracle-pedir-servidor.sh soltar
+   ```
+   Sigue en el paso 4.
+
+> ⚠️ Hasta que la sueltes, la máquina pertenece a un grupo (*instance pool*). **No borres ese
+> grupo a mano**: Oracle borraría también la máquina con todo lo que tenga.
+
+### B. A mano
+
 Compute → Instances → **Create instance**:
 
 - **Image:** Canonical Ubuntu 24.04.
-- **Shape:** Ampere → `VM.Standard.A1.Flex`, por ejemplo 1 OCPU / 6 GB o 2 OCPU / 12 GB
-  (el límite gratis es 4 OCPU / 24 GB en total).
+- **Shape:** Ampere → `VM.Standard.A1.Flex`, 1 OCPU / 4 GB (el límite gratis es 2 OCPU / 12 GB
+  en total). Si tu región ofrece la AMD gratuita (`VM.Standard.E2.1.Micro`, 1 GB), también sirve;
+  no está en todas: en Bogotá, por ejemplo, no existe.
 - **Networking:** VCN nueva con subred **pública**. Si el asistente deja la IPv4 pública en
   "No", asígnala después en la VNIC de la instancia (*Ephemeral public IP*).
 - **SSH keys:** *Paste public key* con el contenido de `~/.ssh/distribuidora.pub`.
 - **Boot volume:** el tamaño por defecto (~47 GB) basta (el límite gratis es 200 GB en total).
 
-Si sale *Out of capacity* (capacidad insuficiente), no se crea nada: vuelve a intentarlo más
-tarde (suele haber capacidad de madrugada).
+Si sale *Out of capacity* (capacidad insuficiente), no se crea nada: usa la opción A para no
+tener que repetirlo a mano.
 
 Anota la **IP pública** de la instancia.
 
 ## 3. Abrir HTTP y HTTPS en la red de Oracle 🖱️
+
+Solo si creaste el servidor a mano: el script del paso 2 ya los abre.
 
 Instance → Subnet → Security List → **Add Ingress Rules**:
 
